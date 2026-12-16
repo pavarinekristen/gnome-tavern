@@ -4,8 +4,10 @@
     python video/montar.py --listar   # just show the running order and timing
 
 Each slide is held for the time its narration line needs, crossfaded into the
-next one. There is no voice track yet: the narration lines are written to an
-SRT so a recorded voice can be dropped in later without touching the picture.
+next one. The narration comes from video/voz.py, one file per scene, placed at
+the moment its scene starts and normalised as one track. The same script also
+writes the subtitles, so the words on screen and the words spoken cannot drift
+apart.
 
 A slide whose text still contains PLACEHOLDER is skipped and reported. That is
 how the settlement scene waits for the rebuttal window to actually close
@@ -21,6 +23,7 @@ from narracao import ROTEIRO  # noqa: E402
 
 AQUI = Path(__file__).parent
 SLIDES = AQUI / "slides"
+AUDIO = AQUI / "audio"
 SAIDA = AQUI / "saida"
 TRANSICAO = 0.6  # seconds of crossfade between slides
 FPS = 30
@@ -138,6 +141,18 @@ def montar(prontas, destino: Path):
     entradas, filtros = [], []
     for _, caminho, dur in prontas:
         entradas += ["-loop", "1", "-t", f"{dur:.2f}", "-i", str(caminho)]
+
+    # Narration, one file per scene, placed at the moment its scene starts.
+    # A scene with no audio file simply contributes nothing to the mix.
+    vozes, t = [], 0.0
+    for chave, _, dur in prontas:
+        caminho = AUDIO / f"{chave}.mp3"
+        if caminho.exists() and caminho.stat().st_size > 0:
+            vozes.append((len(prontas) + len(vozes), caminho, t))
+        t += dur - TRANSICAO
+    for _, caminho, _ in vozes:
+        entradas += ["-i", str(caminho)]
+
     for i, (_, _, dur) in enumerate(prontas):
         filtros.append(
             f"[{i}:v]scale=1920:1080,format=yuv420p,fps={FPS},"
@@ -156,13 +171,31 @@ def montar(prontas, destino: Path):
     total = sum(d for _, _, d in prontas) - TRANSICAO * (len(prontas) - 1)
     filtros.append(f"[{atual}]fade=t=in:st=0:d=0.5,fade=t=out:st={total - 0.8:.2f}:d=0.8[vout]")
 
+    mapa = ["-map", "[vout]"]
+    if vozes:
+        # Each line is delayed to its own scene, then they are summed. The
+        # delay is in milliseconds and has to be given once per channel.
+        for n, (idx, _, inicio) in enumerate(vozes):
+            ms = int(inicio * 1000)
+            filtros.append(
+                f"[{idx}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
+                f"adelay={ms}|{ms}[a{n}]")
+        soma = "".join(f"[a{n}]" for n in range(len(vozes)))
+        filtros.append(
+            f"{soma}amix=inputs={len(vozes)}:normalize=0:dropout_transition=0,"
+            f"loudnorm=I=-16:TP=-1.5:LRA=11,"
+            f"apad,atrim=0:{total:.2f},afade=t=out:st={total - 0.6:.2f}:d=0.6[aout]")
+        mapa += ["-map", "[aout]"]
+
     cmd = ["ffmpeg", "-y", *entradas,
            "-filter_complex", ";".join(filtros),
-           "-map", "[vout]",
+           *mapa,
            "-c:v", "libx264", "-preset", "medium", "-crf", "19",
            "-pix_fmt", "yuv420p", "-r", str(FPS),
+           "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+           "-shortest",
            str(destino)]
-    print(f"montando {len(prontas)} cenas, {total:.1f} s")
+    print(f"montando {len(prontas)} cenas, {total:.1f} s, {len(vozes)} falas")
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     return total
 

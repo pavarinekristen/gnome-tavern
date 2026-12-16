@@ -29,7 +29,7 @@ ROTEIRO = {
         "Anyone can contest that declaration with evidence. The declarer has twenty "
         "four hours to answer. Silence breaks the seal, permanently. There is no "
         "judge and no admin key, not even ours.",
-        14,
+        16,
     ),
     "selo-proprio": (
         "Here is the registry sealing itself. It declares that it has no admin key "
@@ -54,7 +54,7 @@ ROTEIRO = {
     "quebrado": (
         "Twenty four hours later, nobody answered. Anyone can settle, nobody can "
         "stop it, and nothing can undo it. The seal is broken forever.",
-        12,
+        13,
     ),
     "prova": (
         "You do not have to take any of this on faith. Three minutes, four commands, "
@@ -63,7 +63,7 @@ ROTEIRO = {
     ),
     "honesto": (
         "And the limits are written down too, including the one that hurts.",
-        8,
+        7,
     ),
     "fecho": (
         "Seal of Powers. Who can drain this realm? The seal answers, and records "
