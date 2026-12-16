@@ -8,10 +8,10 @@ expected: the chain refuses with "no seal for this realm"
 ## what the CLI returned on broadcast
 GAS WANTED: 10000000
 GAS USED:   3117271
-HEIGHT:     1907799
+HEIGHT:     1910372
 EVENTS:     []
 INFO:       vm.version=v1.9.0-rc.2
-TX HASH:    rVyGCXvxjd5wWJZKud9dExOEU1psRlT0QxR3Bdt2DzE=
+TX HASH:    CpURqV+zGJFHAf6t3At/XFhHun7D147y3Pm8QNmZq1M=
 --= Error =--
 Data: selo: no seal for this realm: gno.land/r/demo/selo-nao-existe
 Msg Traces:
@@ -39,4 +39,4 @@ where:   mustGet at gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/sel
 
 ## verdict
 OK: the transaction failed, and failed by the right rule.
-link: https://gnoscan.io/transactions/details?txhash=rVyGCXvxjd5wWJZKud9dExOEU1psRlT0QxR3Bdt2DzE=&chainId=onyx-1
+link: https://gnoscan.io/transactions/details?txhash=CpURqV+zGJFHAf6t3At/XFhHun7D147y3Pm8QNmZq1M=&chainId=onyx-1

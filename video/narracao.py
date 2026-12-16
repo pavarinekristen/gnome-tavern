@@ -42,8 +42,8 @@ ROTEIRO = {
         11,
     ),
     "ataques": (
-        "Five attacks, signed and broadcast on purpose. The chain refused every one "
-        "and recorded the exact source line that stopped it.",
+        "Five attacks, signed and broadcast on purpose. The chain refused every one, "
+        "and recorded the line of source that stopped each one.",
         11,
     ),
     "relogio": (

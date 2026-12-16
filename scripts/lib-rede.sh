@@ -166,7 +166,16 @@ tx_result() {
     echo "result:  refused by the chain, the transaction is in a block and failed"
     echo "message: $err"
     # The chain keeps even the source line that refused. Worth more than the message.
-    printf '%s' "$json" | sed -n 's/.*\\npanic: [^\\]*\\n\([A-Za-z_]* at [^\\]*\).*/where:   \1/p'
+    # Matched with grep rather than sed, because a panic message can itself
+    # contain escaped characters. The earlier sed pattern treated the first
+    # backslash as the end of the field, so the attack whose message quoted a
+    # path with <name> in it silently lost its source line, and a slide in the
+    # demo video then claimed something the evidence did not show.
+    # The leading \n is part of the match on purpose: without it the n of the
+    # escaped newline gets taken for the first letter of the function name.
+    printf '%s' "$json" \
+      | grep -o '\\n[A-Za-z_][A-Za-z0-9_]* at gno\.land[^\\"]*\.gno:[0-9]*' \
+      | head -1 | sed 's/^\\n//; s/^/where:   /'
   elif printf '%s' "$json" | grep -q 'success:true'; then
     echo "result:  accepted by the chain"
   else

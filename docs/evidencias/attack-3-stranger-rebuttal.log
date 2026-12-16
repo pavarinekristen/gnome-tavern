@@ -8,10 +8,10 @@ expected: the chain refuses with "only the declarer can rebut"
 ## what the CLI returned on broadcast
 GAS WANTED: 10000000
 GAS USED:   3421731
-HEIGHT:     1907811
+HEIGHT:     1910383
 EVENTS:     []
 INFO:       vm.version=v1.9.0-rc.2
-TX HASH:    Ath1Mb4uMkOymytPhv/4Gy8YFhZOPLRcVRPVfVqzMBQ=
+TX HASH:    +KmKiPA4ilzMlozDxx/mY4XNwpr14jJpfBRL6EJS8IU=
 --= Error =--
 Data: selo: only the declarer can rebut
 Msg Traces:
@@ -39,4 +39,4 @@ where:   Rebut at gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/selo.
 
 ## verdict
 OK: the transaction failed, and failed by the right rule.
-link: https://gnoscan.io/transactions/details?txhash=Ath1Mb4uMkOymytPhv/4Gy8YFhZOPLRcVRPVfVqzMBQ=&chainId=onyx-1
+link: https://gnoscan.io/transactions/details?txhash=+KmKiPA4ilzMlozDxx/mY4XNwpr14jJpfBRL6EJS8IU=&chainId=onyx-1

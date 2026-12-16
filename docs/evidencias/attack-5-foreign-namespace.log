@@ -8,10 +8,10 @@ expected: the chain refuses with "you can only seal a path in your own namespace
 ## what the CLI returned on broadcast
 GAS WANTED: 10000000
 GAS USED:   3232190
-HEIGHT:     1907822
+HEIGHT:     1910394
 EVENTS:     []
 INFO:       vm.version=v1.9.0-rc.2
-TX HASH:    TpS3edVgm8k0ukslYv8bf2gmPDQRxm4j1l0HxV2wxi4=
+TX HASH:    8KVfdIRSYW+1E3/mG6D/0fK52SuCz3/fvobZsxT8RbY=
 --= Error =--
 Data: selo: you can only seal a path in your own namespace, gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/<name>
 Msg Traces:
@@ -35,7 +35,8 @@ Stack Trace:
 ## what the chain decided
 result:  refused by the chain, the transaction is in a block and failed
 message: selo: you can only seal a path in your own namespace, gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/\u003cname\u003e
+where:   Register at gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/selo.gno:129
 
 ## verdict
 OK: the transaction failed, and failed by the right rule.
-link: https://gnoscan.io/transactions/details?txhash=TpS3edVgm8k0ukslYv8bf2gmPDQRxm4j1l0HxV2wxi4=&chainId=onyx-1
+link: https://gnoscan.io/transactions/details?txhash=8KVfdIRSYW+1E3/mG6D/0fK52SuCz3/fvobZsxT8RbY=&chainId=onyx-1

@@ -8,10 +8,10 @@ expected: the chain refuses with "rebuttal window is still open"
 ## what the CLI returned on broadcast
 GAS WANTED: 10000000
 GAS USED:   3618056
-HEIGHT:     1907816
+HEIGHT:     1910388
 EVENTS:     []
 INFO:       vm.version=v1.9.0-rc.2
-TX HASH:    6DO3KjSU3PgbyCZ+wqfea3JiybPeZtVkpIaBnLrg0Rc=
+TX HASH:    cFS6TfPaLD/e0EYsi6e2Rqws74iEpDCCDV+B5guSP8s=
 --= Error =--
 Data: selo: the rebuttal window is still open, wait for the deadline
 Msg Traces:
@@ -39,4 +39,4 @@ where:   Settle at gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/selo
 
 ## verdict
 OK: the transaction failed, and failed by the right rule.
-link: https://gnoscan.io/transactions/details?txhash=6DO3KjSU3PgbyCZ+wqfea3JiybPeZtVkpIaBnLrg0Rc=&chainId=onyx-1
+link: https://gnoscan.io/transactions/details?txhash=cFS6TfPaLD/e0EYsi6e2Rqws74iEpDCCDV+B5guSP8s=&chainId=onyx-1

@@ -18,7 +18,7 @@ keeps, and nothing can undo it.
 |---|---|
 | **Mainnet** | `TODO: replace before submitting, see "Mainnet status" below` |
 | **A transaction that worked**, the registry sealing itself | <https://gnoscan.io/transactions/details?txhash=X1ZHcsljfRX3WNRHDIVLnn4XQNtgbYHQlVDNCk9Owk8=&chainId=onyx-1> |
-| **A transaction that failed on purpose**, contesting a realm that has no seal | <https://gnoscan.io/transactions/details?txhash=rVyGCXvxjd5wWJZKud9dExOEU1psRlT0QxR3Bdt2DzE=&chainId=onyx-1> |
+| **A transaction that failed on purpose**, contesting a realm that has no seal | <https://gnoscan.io/transactions/details?txhash=CpURqV+zGJFHAf6t3At/XFhHun7D147y3Pm8QNmZq1M=&chainId=onyx-1> |
 
 | **Demo video**, 2 minutes | `TODO: unlisted link goes here before submitting` |
 
@@ -231,11 +231,11 @@ so the chain, not the CLI, is what refused it. One log per attack, in `docs/evid
 
 | # | Attack | What the chain recorded | Where it stopped |
 |---|---|---|---|
-| 1 | contest a realm that has no seal | `selo: no seal for this realm: gno.land/r/demo/selo-nao-existe` | `mustGet at .../selo.gno:280` |
+| 1 | contest a realm that has no seal | `selo: no seal for this realm: gno.land/r/demo/selo-nao-existe` | `mustGet at .../selo.gno:288` |
 | 2 | the same address stacking a second contest | `selo: you already have an open contest on this seal: ...` | `OpenContest at .../selo.gno:176` |
-| 3 | rebut on someone else's behalf | `selo: only the declarer can rebut` | `Rebut at .../selo.gno:225` |
-| 4 | settle before the deadline | `selo: the rebuttal window is still open, wait for the deadline` | `Settle at .../selo.gno:258` |
-| 5 | **seal a path in somebody else's namespace** | `selo: you can only seal a path in your own namespace, ...` | `Register` |
+| 3 | rebut on someone else's behalf | `selo: only the declarer can rebut` | `Rebut at .../selo.gno:233` |
+| 4 | settle before the deadline | `selo: the rebuttal window is still open, wait for the deadline` | `Settle at .../selo.gno:266` |
+| 5 | **seal a path in somebody else's namespace** | `selo: you can only seal a path in your own namespace, ...` | `Register at .../selo.gno:129` |
 
 A sixth rule has no attack transaction because it is not an attack, it is a bug the review found in
 the fix itself: an accusation filed in the same block as a rebuttal used to end up neither
@@ -243,11 +243,11 @@ answerable nor settleable, with the seal stuck showing "contested" forever. Ever
 block shares one block time, and the watermark comparison was strict. It is one character in the
 source and a regression test; the story is in the friction log below.
 
-Links: [1](<https://gnoscan.io/transactions/details?txhash=rVyGCXvxjd5wWJZKud9dExOEU1psRlT0QxR3Bdt2DzE=&chainId=onyx-1>)
-· [2](<https://gnoscan.io/transactions/details?txhash=DgeFZrKILWDud02Gg3GC7IS0BL0MMI3c0/4RNNNDn7g=&chainId=onyx-1>)
-· [3](<https://gnoscan.io/transactions/details?txhash=Ath1Mb4uMkOymytPhv/4Gy8YFhZOPLRcVRPVfVqzMBQ=&chainId=onyx-1>)
-· [4](<https://gnoscan.io/transactions/details?txhash=6DO3KjSU3PgbyCZ+wqfea3JiybPeZtVkpIaBnLrg0Rc=&chainId=onyx-1>)
-· [5](<https://gnoscan.io/transactions/details?txhash=TpS3edVgm8k0ukslYv8bf2gmPDQRxm4j1l0HxV2wxi4=&chainId=onyx-1>)
+Links: [1](<https://gnoscan.io/transactions/details?txhash=CpURqV+zGJFHAf6t3At/XFhHun7D147y3Pm8QNmZq1M=&chainId=onyx-1>)
+· [2](<https://gnoscan.io/transactions/details?txhash=+aTPkCR8jCkovRwv9IcMCkdn2LDBHxPMx2EIpnDRf/U=&chainId=onyx-1>)
+· [3](<https://gnoscan.io/transactions/details?txhash=+KmKiPA4ilzMlozDxx/mY4XNwpr14jJpfBRL6EJS8IU=&chainId=onyx-1>)
+· [4](<https://gnoscan.io/transactions/details?txhash=cFS6TfPaLD/e0EYsi6e2Rqws74iEpDCCDV+B5guSP8s=&chainId=onyx-1>)
+· [5](<https://gnoscan.io/transactions/details?txhash=8KVfdIRSYW+1E3/mG6D/0fK52SuCz3/fvobZsxT8RbY=&chainId=onyx-1>)
 
 Attack 5 is the important one. It is the squatting attack described above, attempted for real
 against an address we also control, and refused on chain. The chain stores the failing source line

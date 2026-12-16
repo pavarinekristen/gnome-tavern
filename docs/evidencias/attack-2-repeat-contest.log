@@ -8,10 +8,10 @@ expected: the chain refuses with "you already have an open contest"
 ## what the CLI returned on broadcast
 GAS WANTED: 10000000
 GAS USED:   3436423
-HEIGHT:     1907805
+HEIGHT:     1910378
 EVENTS:     []
 INFO:       vm.version=v1.9.0-rc.2
-TX HASH:    DgeFZrKILWDud02Gg3GC7IS0BL0MMI3c0/4RNNNDn7g=
+TX HASH:    +aTPkCR8jCkovRwv9IcMCkdn2LDBHxPMx2EIpnDRf/U=
 --= Error =--
 Data: selo: you already have an open contest on this seal: gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
 Msg Traces:
@@ -39,4 +39,4 @@ where:   OpenContest at gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
 
 ## verdict
 OK: the transaction failed, and failed by the right rule.
-link: https://gnoscan.io/transactions/details?txhash=DgeFZrKILWDud02Gg3GC7IS0BL0MMI3c0/4RNNNDn7g=&chainId=onyx-1
+link: https://gnoscan.io/transactions/details?txhash=+aTPkCR8jCkovRwv9IcMCkdn2LDBHxPMx2EIpnDRf/U=&chainId=onyx-1
