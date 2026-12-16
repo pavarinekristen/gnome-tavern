@@ -2,7 +2,7 @@
 
 **Who can drain this realm? The seal answers, and records forever who answered wrong.**
 
-A registry where any realm on Gno.land declares, on chain, who controls it — who holds admin powers,
+A registry where any realm on Gno.land declares, on chain, who controls it: who holds admin powers,
 who can move funds out, whether the code can still change. Anyone can contest a declaration by
 pointing at the published source that contradicts it. The declarer has 24 hours to rebut. Silence
 settles the contest against them, and the seal is marked broken, permanently.
@@ -16,12 +16,19 @@ keeps, and nothing can undo it.
 
 | What | Where |
 |---|---|
-| **Mainnet** | `TODO: replace before submitting — see "Mainnet status" below` |
-| **A transaction that worked** — the registry sealing itself | <https://gnoscan.io/transactions/details?txhash=X1ZHcsljfRX3WNRHDIVLnn4XQNtgbYHQlVDNCk9Owk8=&chainId=onyx-1> |
-| **A transaction that failed on purpose** — contesting a realm that has no seal | <https://gnoscan.io/transactions/details?txhash=rVyGCXvxjd5wWJZKud9dExOEU1psRlT0QxR3Bdt2DzE=&chainId=onyx-1> |
+| **Mainnet** | `TODO: replace before submitting, see "Mainnet status" below` |
+| **A transaction that worked**, the registry sealing itself | <https://gnoscan.io/transactions/details?txhash=X1ZHcsljfRX3WNRHDIVLnn4XQNtgbYHQlVDNCk9Owk8=&chainId=onyx-1> |
+| **A transaction that failed on purpose**, contesting a realm that has no seal | <https://gnoscan.io/transactions/details?txhash=rVyGCXvxjd5wWJZKud9dExOEU1psRlT0QxR3Bdt2DzE=&chainId=onyx-1> |
+
+| **Demo video**, 2 minutes | `TODO: unlisted link goes here before submitting` |
 
 Testnet (Onyx, `onyx-1`), live now:
 <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo>
+
+That testnet deployment is hours old, and the reason is in the commit log rather than in a
+marketing decision. A package path on Gno.land is immutable, so every security fix in the list
+below forced a fresh path. The realm was republished each time a review found something worth
+fixing, which is the opposite of the usual reason a demo is freshly deployed.
 
 The failed transaction is the point, not an accident. The whole value of this registry is that a
 wrong move is refused in public and the refusal is permanent. A chain that only shows you the
@@ -32,7 +39,7 @@ happy path is not showing you the product.
 ## Start here
 
 ```sh
-git clone <REPO URL> && cd gnome-tavern
+git clone https://github.com/pavarinekristen/gnome-tavern && cd gnome-tavern
 
 # one-time: build the Gno toolchain in a container, 145 s measured from scratch
 # (see "Why a container" below)
@@ -141,7 +148,7 @@ Measured on a laptop, wall clock, nothing cached:
 
 Run it again later and the first row drops to zero, leaving 28 seconds.
 
-### 1. The tests pass, and they have teeth — 3 s + 19 s
+### 1. The tests pass, and they have teeth, 3 s + 19 s
 
 ```sh
 docker run --rm -v "$PWD:/work" -v "$PWD/realm/selo:/gno/examples/gno.land/r/selo" \
@@ -169,7 +176,7 @@ removed is a comment, not a rule.
 
 The script restores the file itself, and fails if a sabotage slips through or trips the wrong test.
 
-### 2. The code on chain is this code — 3 s
+### 2. The code on chain is this code, 3 s
 
 ```sh
 docker run --rm -v "$PWD:/work" \n  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo \n  gno-dev:local sh /work/scripts/diff-fonte.sh
@@ -194,7 +201,7 @@ hiding, because that stamp is the proof of who published.
 
 Exit code is 0 only on `VERIFIED`, so it works as a CI step unchanged.
 
-### 3. The public state matches the public page — 3 s
+### 3. The public state matches the public page, 3 s
 
 ```sh
 docker run --rm -v "$PWD:/work" \
@@ -216,11 +223,11 @@ It asks `Count()` through `vm/qeval`, asks the page through `vm/qrender`, and ch
 the other. No key, no signature, nothing trusted. If the page ever showed one number while the
 state held another, this is where it would surface.
 
-### 4. The rules are enforced by the chain, not by the tests — five failed transactions
+### 4. The rules are enforced by the chain, not by the tests, five failed transactions
 
 Local tests convince someone who reads the code. A red transaction in the explorer convinces
 someone who does not. Each attack below was signed and broadcast with `-simulate skip` on purpose,
-so the chain — not the CLI — is what refused it. One log per attack, in `docs/evidencias/`.
+so the chain, not the CLI, is what refused it. One log per attack, in `docs/evidencias/`.
 
 | # | Attack | What the chain recorded | Where it stopped |
 |---|---|---|---|
@@ -247,7 +254,7 @@ against an address we also control, and refused on chain. The chain stores the f
 as well as the message, which is stronger evidence than any test log, and is why the refusals are
 presented here as a feature.
 
-### 5. The whole lifecycle happened on chain — five signed transactions
+### 5. The whole lifecycle happened on chain, five signed transactions
 
 | # | Step | Signer | Cost | Transaction |
 |---|---|---|---|---|
@@ -295,7 +302,7 @@ cannot be true. The accusation against it says so, and the declarer will say not
 
 The storage deposit is 98% of the cost and does not appear as a fee anywhere in the `addpkg`
 output; only `vm/qstorage` shows it. A `call`, by contrast, prints `STORAGE FEE` and
-`TOTAL TX COST` right there — the one place the number is hidden is the one place it is largest.
+`TOTAL TX COST` right there. The one place the number is hidden is the one place it is largest.
 
 **Storage is charged for state too, not only for code.** The realm reported 16,352 units right
 after the deploy, before any seal existed, and 25,623 after the five lifecycle transactions, each
@@ -317,7 +324,7 @@ as it is today. `scripts/deploy.sh` writes the deposit down at deploy time and r
 
 > **TODO before submitting.** The mainnet deployment is pending the purchase of GNOT. Mainnet has
 > no faucet, and both organizer GNOT batches closed on 16 December at 01:00 UTC, before this build
-> existed — which the rules explicitly cover: *"Builds that pass later need to get mainnet GNOT on
+> existed, which the rules explicitly cover: *"Builds that pass later need to get mainnet GNOT on
 > their own."* The key is created, the scripts are the same ones proven on Onyx, and they take
 > `REDE=main`. When the deploy lands, these go here: the gnoweb link, the realm path, and the
 > transaction hash.
@@ -367,8 +374,8 @@ No piece of this is unprecedented. The combination is what is new.
 - **Challenge periods** are standard in optimistic rollups and in TCRs (token-curated registries).
   Those usually need a bond, a token, or a jury. This one needs none: there is no stake, no fee,
   no token, and no voter.
-- Among the Gnome Tavern projects I was able to read — roughly 30 repositories out of 874 builds,
-  so a small sample and not a claim of being unique — `ReActRailGun/tavernboard`, `Mofofk/keel` and
+- Among the Gnome Tavern projects I was able to read, roughly 30 repositories out of 874 builds,
+  so a small sample and not a claim of being unique, `ReActRailGun/tavernboard`, `Mofofk/keel` and
   `edycutjong/crowdpad` are the strongest neighbours, and none of them does this.
 
 What is genuinely unusual here: **the registry refuses to hold the power it asks about.** Most
@@ -390,13 +397,13 @@ it is more useful to the Gno.land team than to me.
 | 4 | `PanicsWithMessage` does not work for a panic crossing a realm boundary, and the failure does not suggest `AbortsWithMessage` | ~15 min | test failure log |
 | 5 | `Render` cannot learn its own package path without importing `runtime/unsafe`, which that package's own documentation tells you to avoid | ~20 min | `selfPath` / `rememberSelf` in `selo.gno` |
 | 6 | `vm/qfile` answers "package is not available" for a package published seconds earlier, pointing the reader at the wrong problem | ~15 min | `docs/evidencias/deploy-onyx-v1-janela-por-blocos.log` |
-| 7 | `addpkg` never shows the storage deposit it charged, while `call` shows `STORAGE FEE` and `TOTAL TX COST` — the largest cost is the one that is not printed | ~20 min | `deploy-onyx.log` vs `provas-onyx.log` |
+| 7 | `addpkg` never shows the storage deposit it charged, while `call` shows `STORAGE FEE` and `TOTAL TX COST`, the largest cost is the one that is not printed | ~20 min | `deploy-onyx.log` vs `provas-onyx.log` |
 | 8 | the fee charged is the full `-gas-fee` value, not the gas consumed, and nothing in the output says so. 1 GNOT was paid where 0.015 would do | ~10 min | `deploy-onyx.taxa`, and the balance before and after |
 | 9 | `vm/qstorage` reports a number that is not the source size and is not documented: 10,623 bytes of source reported 15,572, while 14,989 and 15,482 bytes both reported 16,352 | ~15 min | four deployments of this realm, same query |
 | 10 | a broadcast can time out on the reply after the transaction was already accepted, leaving the CLI printing an error and no hash for a transaction that succeeded | ~20 min | `provas-onyx.log`, the note in step 4 |
 
 Item 8 is the one worth reporting upstream: three commands reproduce it, it hits everybody who
-deploys, and the loss is silent. **This is a friction log, not an accepted contribution** — no pull
+deploys, and the loss is silent. **This is a friction log, not an accepted contribution**, no pull
 request to `gnolang/gno` has been merged as part of this project, and none is claimed.
 
 ---
@@ -405,15 +412,15 @@ request to `gnolang/gno` has been merged as part of this project, and none is cl
 
 The Gno toolchain is not installed on the host on purpose. `Dockerfile.gno` clones `gnolang/gno`
 and builds `gno` and `gnokey` from source with `GNOROOT` set, which is the only way the standard
-libraries resolve — see friction items 1 and 2. Nothing to install, nothing to uninstall.
+libraries resolve, see friction items 1 and 2. Nothing to install, nothing to uninstall.
 
 ---
 
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs four checks on every push: the tests, the sabotage proof, the
-on-chain source diff, and the public state audit. None of them needs a key or a secret — the two
-that touch the chain only read — so CI verifies against the live network with nothing stored in
+on-chain source diff, and the public state audit. None of them needs a key or a secret, the two
+that touch the chain only read, so CI verifies against the live network with nothing stored in
 the repository settings.
 
 First run: **all four green in 1m 54s**, of which most is building the toolchain from source.
@@ -426,8 +433,8 @@ reader who does not want to run anything still sees the output the checks produc
 
 ## Use of AI
 
-This project was built with Claude (Anthropic) doing most of the writing — the realm, the tests,
-the scripts, and this README — directed, reviewed and corrected by a human throughout. The
+This project was built with Claude (Anthropic) doing most of the writing, the realm, the tests,
+the scripts, and this README, directed, reviewed and corrected by a human throughout. The
 hackathon rules do not prohibit it, and the organizers list `gnomcp` as an official resource, so it
 is declared here rather than hidden.
 
@@ -456,7 +463,7 @@ and it is the part most likely to fall short.
 What is actually planned, in order:
 
 1. **A package, not just a realm.** Extract the seal lookup into `p/.../selo` so another realm can
-   read a seal in its own code — for example, a launchpad refusing to list a project whose seal is
+   read a seal in its own code, for example, a launchpad refusing to list a project whose seal is
    broken. This is the only honest path to the "another project uses it" criterion, and it is also
    the most useful thing here.
 2. **A CLI helper** that reads a realm's published source, lists every function that moves funds or
@@ -492,7 +499,7 @@ Dockerfile.gno             the toolchain, with the reason written inside
 
 A note on language. The realm, the tests, the scripts and this README are in English. Three logs in
 `docs/evidencias/` are in Portuguese and carry an English note at the top saying why: they were
-produced before the scripts were translated, and the main one — the five lifecycle transactions —
+produced before the scripts were translated, and the main one, the five lifecycle transactions , 
 cannot be regenerated, because `Register` refuses a duplicate seal. That refusal is one of the
 rules this project exists to enforce, so working around it to tidy up a log would have been the
 wrong trade. Every transaction hash in those logs is live on the explorer.
@@ -502,7 +509,7 @@ Every script that talks to a network takes the same variables: `REDE` (`onyx` or
 
 **Keys and secrets.** Each key has two files under `.secrets/`, which is in `.gitignore` and never
 leaves the machine: `<name>.txt` holds the recovery phrase and `<name>.password` holds the password
-that encrypts the key on disk. Neither is ever printed to the screen or written to a log — the
+that encrypts the key on disk. Neither is ever printed to the screen or written to a log, the
 import helper selects the phrase line by shape and pipes it straight into `gnokey`'s stdin. There
 is **no default password anywhere in this repository**: a script that cannot find the password
 stops and says so, instead of guessing. That rule exists because the same helpers sign on mainnet,
@@ -527,7 +534,7 @@ contesta a declaração apontando a função no código publicado que a contradi
 horas para refutar. Silêncio resolve contra ele, e o selo fica marcado como quebrado, para sempre.
 
 **Não existe juiz nem chave de admin neste realm.** Quem decide a contestação é o relógio da cadeia.
-Ninguém apaga selo, ninguém limpa selo quebrado, ninguém decide na mão — nem nós. O argumento é
+Ninguém apaga selo, ninguém limpa selo quebrado, ninguém decide na mão, nem nós. O argumento é
 simples: um registro que pergunta aos outros quem pode te passar a perna não tem moral para ele
 mesmo guardar esse poder.
 

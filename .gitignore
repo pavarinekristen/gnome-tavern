@@ -22,3 +22,12 @@ checklist-envio.html
 Thumbs.db
 desktop.ini
 painel-juizes.html
+
+# Rendered video output: the slides, the script and the montage are versioned,
+# the 1080p render is not. It is published as an unlisted video instead.
+video/saida/
+video/slides/*.png
+video/slides/*.pendente
+
+# The example video from a previous project, kept only as a style reference.
+exemplo-video/

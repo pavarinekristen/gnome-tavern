@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seal of Powers: demo slides</title>
+<style>
+  :root {
+    --navy-0:#0b1430; --navy-1:#0d1b3e; --navy-2:#102350;
+    --amber:#f5c431; --amber-soft:#ffd862;
+    --ink:#ffffff; --muted:#93a7cc; --faint:#64799f;
+    --green:#4fd38a; --red:#ff6b6b; --violet:#9b8cff;
+    --card:rgba(255,255,255,.045); --edge:rgba(255,255,255,.09);
+    --mono:'Cascadia Code','Consolas','DejaVu Sans Mono',monospace;
+    --sans:'Bahnschrift','Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#000; font-family:var(--sans); }
+
+  section.frame {
+    width:1920px; height:1080px; position:relative; overflow:hidden;
+    background:
+      radial-gradient(1200px 700px at 12% 0%, #16306b 0%, rgba(22,48,107,0) 60%),
+      radial-gradient(900px 600px at 95% 100%, #152a5e 0%, rgba(21,42,94,0) 55%),
+      linear-gradient(155deg, var(--navy-1) 0%, var(--navy-0) 55%, var(--navy-2) 100%);
+    color:var(--ink); padding:72px 92px; display:flex; flex-direction:column;
+  }
+  .kicker {
+    font-size:23px; letter-spacing:.34em; text-transform:uppercase;
+    color:var(--amber); font-weight:600;
+  }
+  h1 { font-size:92px; line-height:1.04; font-weight:700; letter-spacing:-.015em; }
+  h1 .amber { color:var(--amber); }
+  h2 { font-size:62px; line-height:1.1; font-weight:700; letter-spacing:-.01em; }
+  p.lede { font-size:31px; line-height:1.5; color:var(--muted); max-width:1180px; }
+
+  /* step header, used on the demo slides */
+  .step { display:flex; align-items:center; gap:26px; }
+  .step .num {
+    width:66px; height:66px; border-radius:50%; background:var(--amber);
+    color:#13203f; font-size:36px; font-weight:700;
+    display:flex; align-items:center; justify-content:center; flex:0 0 auto;
+  }
+  .step .title { font-size:50px; font-weight:700; }
+  .step .sub { font-size:29px; color:var(--muted); font-weight:400; }
+  .dots { margin-left:auto; display:flex; gap:11px; }
+  .dots i { width:13px; height:13px; border-radius:50%; background:rgba(255,255,255,.17); }
+  .dots i.on { background:var(--amber); }
+
+  /* terminal window */
+  .term {
+    margin-top:34px; flex:1; border-radius:16px; overflow:hidden;
+    background:#070f26; border:1px solid var(--edge);
+    box-shadow:0 30px 80px rgba(0,0,0,.45); display:flex; flex-direction:column;
+  }
+  .term .bar {
+    height:52px; background:rgba(255,255,255,.055); display:flex; align-items:center;
+    padding:0 20px; gap:10px; border-bottom:1px solid var(--edge);
+  }
+  .term .bar b { width:14px; height:14px; border-radius:50%; display:inline-block; }
+  .term .bar .t { flex:1; text-align:center; font-size:21px; color:var(--faint);
+                  font-family:var(--mono); letter-spacing:.02em; }
+  .term pre {
+    flex:1; padding:26px 32px; font-family:var(--mono); font-size:24px; line-height:1.52;
+    color:#cfe0ff; white-space:pre-wrap; word-break:break-word;
+  }
+  .term pre.small { font-size:21px; line-height:1.46; }
+  .g { color:var(--green); } .r { color:var(--red); } .y { color:var(--amber); }
+  .m { color:var(--faint); } .v { color:var(--violet); } .w { color:#fff; }
+
+  /* cards */
+  .cards { display:flex; gap:26px; margin-top:auto; }
+  .card {
+    flex:1; background:var(--card); border:1px solid var(--edge); border-radius:16px;
+    padding:28px 30px;
+  }
+  .card .h { font-size:30px; font-weight:700; margin-bottom:8px; }
+  .card .b { font-size:24px; line-height:1.42; color:var(--muted); }
+  .card .n { font-size:72px; font-weight:700; color:var(--amber); line-height:1; }
+  .card .n.small { font-size:56px; }
+
+  .flow { display:flex; align-items:center; gap:18px; margin:48px 0 0; flex-wrap:wrap; }
+  .pill {
+    border:1px solid var(--edge); background:var(--card); border-radius:999px;
+    padding:18px 34px; font-size:31px; font-weight:600;
+  }
+  .pill.amber { border-color:rgba(245,196,49,.5); color:var(--amber); }
+  .pill.red { border-color:rgba(255,107,107,.5); color:var(--red); }
+  .arrow { font-size:28px; color:var(--faint); font-family:var(--mono); }
+
+  .foot {
+    margin-top:auto; display:flex; align-items:baseline; justify-content:space-between;
+    font-size:25px; color:var(--faint); padding-top:26px;
+  }
+  .foot .url { color:var(--amber); font-size:30px; font-weight:600; }
+
+  .big-quote { font-size:46px; line-height:1.3; font-weight:600; max-width:1420px; }
+  .mark { color:var(--amber); }
+</style>
+</head>
+<body>
+
+<!-- 1. problema -->
+<section class="frame">
+  <div class="kicker">Gno.land &middot; Gnome Tavern</div>
+  <h1 style="margin-top:26px">Who can drain<br>this realm?</h1>
+  <p class="lede" style="margin-top:32px">
+    Every contract has an answer. Usually it lives in somebody's head, in a blog post,
+    or in a line of a document nobody updated.
+  </p>
+  <div class="cards">
+    <div class="card"><div class="h">Who is admin?</div>
+      <div class="b">A key you cannot see, held by someone you did not choose.</div></div>
+    <div class="card"><div class="h">Who can withdraw?</div>
+      <div class="b">The function exists or it does not. The README rarely says.</div></div>
+    <div class="card"><div class="h">Can the code change?</div>
+      <div class="b">Upgradable means the contract you read is not the one you get.</div></div>
+  </div>
+</section>
+
+<!-- 2. ideia -->
+<section class="frame">
+  <div class="kicker">The registry</div>
+  <h2 style="margin-top:22px">A realm declares who controls it,<br>on chain, and signs it.</h2>
+  <p class="lede" style="margin-top:30px">
+    Anyone can contest the declaration by pointing at the published source that contradicts it.
+  </p>
+  <div class="flow">
+    <span class="pill">declared</span>
+    <span class="arrow">&#9654;&nbsp;contest</span>
+    <span class="pill amber">contested</span>
+    <span class="arrow">&#9654;&nbsp;rebut in time</span>
+    <span class="pill">declared</span>
+  </div>
+  <div class="flow" style="margin-top:22px">
+    <span style="width:420px"></span>
+    <span class="arrow">&#9654;&nbsp;silence past the deadline</span>
+    <span class="pill red">broken, forever</span>
+  </div>
+  <div class="foot"><span>Rebuttal window: 24 hours of block time</span>
+    <span class="url">gno.land</span></div>
+</section>
+
+<!-- 3. decisao -->
+<section class="frame">
+  <div class="kicker">The design decision</div>
+  <h2 style="margin-top:22px">There is no judge.<br>There is no admin key.</h2>
+  <p class="big-quote" style="margin-top:40px">
+    A registry that asks other people <span class="mark">who can rug them</span>
+    has no business holding that power itself.
+  </p>
+  <div class="cards">
+    <div class="card"><div class="n">0</div>
+      <div class="b" style="margin-top:14px">admin addresses in the source</div></div>
+    <div class="card"><div class="n">0</div>
+      <div class="b" style="margin-top:14px">pause switches or upgrade hooks</div></div>
+    <div class="card"><div class="n">0</div>
+      <div class="b" style="margin-top:14px">ways for the author to clear a broken seal</div></div>
+    <div class="card"><div class="n small">24 h</div>
+      <div class="b" style="margin-top:14px">block time, the only thing that decides</div></div>
+  </div>
+</section>
+
+<!-- 4. selo proprio -->
+<section class="frame">
+  <div class="step">
+    <div class="num">1</div>
+    <div><div class="title">The registry seals itself</div>
+      <div class="sub">signed on the Onyx testnet, not a mockup</div></div>
+    <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="term">
+    <div class="bar"><b style="background:#ff5f57"></b><b style="background:#febc2e"></b>
+      <b style="background:#28c840"></b><span class="t">gnokey maketx call &middot; Register</span></div>
+    <pre>$ gnokey maketx call -func Register \
+    -args "gno.land/r/g1vc66p9.../selo" \
+    -args "nobody: this realm has no admin key and no owner field" \
+    -args "nobody: this realm holds no funds and has no function that moves any" \
+    -args "false"
+
+<span class="g">OK!</span>
+GAS USED:       4052962
+STORAGE FEE:    269000ugnot
+<span class="y">TX HASH:</span>        X1ZHcsljfRX3WNRHDIVLnn4XQNtgbYHQlVDNCk9Owk8=
+
+<span class="m">$ gnokey query vm/qrender --data ".../selo:"</span>
+<span class="w">| Realm                     | Admin  | Can withdraw | Upgradable | Status   |</span>
+| .../g1vc66p9.../selo      | nobody | nobody       | false      | declared |
+
+<span class="m">No admin key exists in this realm. A contest is settled by the clock
+the chain itself keeps, after a rebuttal window of 24 hours.</span></pre>
+  </div>
+</section>
+
+<!-- 5. contestado e refutado -->
+<section class="frame">
+  <div class="step">
+    <div class="num">2</div>
+    <div><div class="title">Contested, and answered in public</div>
+      <div class="sub">the accusation stays on the page next to the reply</div></div>
+    <div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="term">
+    <div class="bar"><b style="background:#ff5f57"></b><b style="background:#febc2e"></b>
+      <b style="background:#28c840"></b><span class="t">the realm's own page in gnoweb</span></div>
+    <pre class="small"><span class="y">### 1. rebutted</span>
+
+- Challenger: g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq
+- <span class="w">Evidence:</span> The declaration says nobody can move funds out. There is no
+  withdraw function, true, but there is also nothing refusing coins sent to
+  this realm's address, and no banker anywhere in the source. Value can enter
+  and can never leave. "Nobody can withdraw" is true in a way the declaration
+  does not admit.
+
+- <span class="w">Rebuttal:</span> Correct, and the declaration stands as written: nobody can
+  withdraw, this realm included. <span class="y">Coins sent here are stuck forever, so do
+  not send any.</span> The accusation is right that the wording undersells the
+  consequence, and it stays on this page beside this answer for exactly
+  that reason.</pre>
+  </div>
+</section>
+
+<!-- 6. ataques -->
+<section class="frame">
+  <div class="step">
+    <div class="num">3</div>
+    <div><div class="title">Five attacks, refused by the chain</div>
+      <div class="sub">broadcast on purpose, so the chain does the refusing, not the CLI</div></div>
+    <div class="dots"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+  </div>
+  <div class="term">
+    <div class="bar"><b style="background:#ff5f57"></b><b style="background:#febc2e"></b>
+      <b style="background:#28c840"></b><span class="t">docs/evidencias/attack-*.log</span></div>
+    <pre class="small"><span class="r">refused</span>  contest a realm that has no seal
+         <span class="m">selo: no seal for this realm: gno.land/r/demo/selo-nao-existe</span>
+         <span class="v">mustGet at .../selo.gno:280</span>
+
+<span class="r">refused</span>  the same address stacking a second contest
+         <span class="m">selo: you already have an open contest on this seal</span>
+         <span class="v">OpenContest at .../selo.gno:176</span>
+
+<span class="r">refused</span>  rebut on someone else's behalf
+         <span class="m">selo: only the declarer can rebut</span>   <span class="v">Rebut at .../selo.gno:225</span>
+
+<span class="r">refused</span>  settle before the deadline
+         <span class="m">selo: the rebuttal window is still open, wait for the deadline</span>
+
+<span class="r">refused</span>  <span class="w">seal a path in somebody else's namespace</span>
+         <span class="m">selo: you can only seal a path in your own namespace</span></pre>
+  </div>
+</section>
+
+<!-- 7. relogio -->
+<section class="frame">
+  <div class="step">
+    <div class="num">4</div>
+    <div><div class="title">A declaration that is false on purpose</div>
+      <div class="sub">our own realm, our own lie, and the clock is running</div></div>
+    <div class="dots"><i></i><i></i><i></i><i class="on"></i><i></i></div>
+  </div>
+  <div class="term">
+    <div class="bar"><b style="background:#ff5f57"></b><b style="background:#febc2e"></b>
+      <b style="background:#28c840"></b><span class="t">one seal, live on Onyx</span></div>
+    <pre class="small"># Seal: gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
+
+- Status: <span class="y">contested</span>
+- Declared by: g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq, at block 1907669
+- Declarer claims the code is upgradable: <span class="r">true</span>
+
+<span class="w">The declarer has until 2026-12-17 19:26 UTC to answer.</span>
+
+<span class="y">### 1. open</span>
+- <span class="w">Evidence:</span> The declaration claims the code can still change. A published
+  package path on Gno.land is immutable: addpkg to an existing path is
+  refused, so no version of this realm can ever replace it. The claim is
+  false and the declarer knows it.</pre>
+  </div>
+</section>
+
+<!-- 8. quebrado: PLACEHOLDER, re-render after the settle -->
+<section class="frame">
+  <div class="step">
+    <div class="num">5</div>
+    <div><div class="title">Nobody answered</div>
+      <div class="sub">anyone can settle, nobody can stop it, nothing can undo it</div></div>
+    <div class="dots"><i></i><i></i><i></i><i></i><i class="on"></i></div>
+  </div>
+  <div class="term">
+    <div class="bar"><b style="background:#ff5f57"></b><b style="background:#febc2e"></b>
+      <b style="background:#28c840"></b><span class="t">gnokey maketx call &middot; Settle</span></div>
+    <pre class="small">PLACEHOLDER_SETTLE</pre>
+  </div>
+</section>
+
+<!-- 9. prova -->
+<section class="frame">
+  <div class="kicker">Check it yourself</div>
+  <h2 style="margin-top:22px">Three minutes. No key, no account,<br>no funds.</h2>
+  <div class="cards" style="margin-top:46px">
+    <div class="card"><div class="n small">26</div>
+      <div class="b" style="margin-top:12px">tests, and 6 sabotaged rules proving they have teeth</div></div>
+    <div class="card"><div class="n small">byte<br>for byte</div>
+      <div class="b" style="margin-top:12px">the source on chain compared with the repository</div></div>
+    <div class="card"><div class="n small">0 keys</div>
+      <div class="b" style="margin-top:12px">the state audit reads only what anyone can read</div></div>
+    <div class="card"><div class="n small">173 s</div>
+      <div class="b" style="margin-top:12px">measured, toolchain built from scratch included</div></div>
+  </div>
+  <div class="foot"><span>CI runs all four on every push, with no secrets</span>
+    <span class="url">github.com/pavarinekristen/gnome-tavern</span></div>
+</section>
+
+<!-- 10. honesto -->
+<section class="frame">
+  <div class="kicker">What it does not guarantee</div>
+  <h2 style="margin-top:22px">The limits are in the README,<br>including the one that hurts.</h2>
+  <div class="cards" style="margin-top:44px">
+    <div class="card"><div class="h">It is a food label</div>
+      <div class="b">Nobody verifies a claim at write time. The value is the recorded consequence
+        of declaring wrong.</div></div>
+    <div class="card"><div class="h">Named namespaces are out</div>
+      <div class="b">Only a path under your own address can be sealed, because that is the only
+        control this realm can prove.</div></div>
+    <div class="card"><div class="h">The broken seal is staged</div>
+      <div class="b">Both addresses are ours. The mechanism is real, the clock is real,
+        the dispute is not.</div></div>
+  </div>
+  <div class="foot"><span>Built with AI assistance, declared in the README</span><span></span></div>
+</section>
+
+<!-- 11. fecho -->
+<section class="frame">
+  <div class="kicker">Seal of Powers</div>
+  <h1 style="margin-top:28px">Who can drain<br>this realm?</h1>
+  <p class="big-quote" style="margin-top:34px;color:var(--muted)">
+    The seal answers, and records forever <span class="mark">who answered wrong.</span>
+  </p>
+  <div class="cards" style="margin-top:50px">
+    <div class="card"><div class="n small">427</div>
+      <div class="b" style="margin-top:12px">lines of Gno, no admin key in any of them</div></div>
+    <div class="card"><div class="n small">10</div>
+      <div class="b" style="margin-top:12px">signed transactions on chain, 5 of them refused on purpose</div></div>
+    <div class="card"><div class="n small">1.67</div>
+      <div class="b" style="margin-top:12px">GNOT to deploy, measured, mostly storage deposit</div></div>
+    <div class="card"><div class="n small">10</div>
+      <div class="b" style="margin-top:12px">items in the friction log, handed back to Gno.land</div></div>
+  </div>
+  <div class="foot">
+    <span class="url">github.com/pavarinekristen/gnome-tavern</span>
+    <span>Gno.land mainnet and Onyx testnet</span>
+  </div>
+</section>
+
+</body>
+</html>
