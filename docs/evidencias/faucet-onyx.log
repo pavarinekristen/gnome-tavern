@@ -1,0 +1,10 @@
+# Faucet da Onyx
+endereco: g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0
+
+## pedido
+{"tx_hash":"bcab70d8d695256717cf610f29fab94083e23903795b037901d8d669c8ffd9cc","amount_ugnot":50000000}
+
+
+## saldo depois
+height: 0
+data: "50000000ugnot"

@@ -1,0 +1,41 @@
+# Deploy of the Seal of Powers
+network:  onyx (onyx-1)
+rpc:      https://rpc.onyx.testnets.gno.land:443
+key:      selo-dev2
+address:  g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0
+pkgpath:  gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo
+balance:  47827400ugnot
+
+## 1. already published
+The path already holds the realm. Nothing was resent: on Gno.land the
+published source is immutable at that path, and republishing would
+only produce a failure.
+transaction that published it: pKnF6S6PY7XhVACV7McfcgMNlomDX1IhGg4p4ih6Vxw=
+
+## 3. what the network says is there
+published files:
+gnomod.toml
+selo.gno
+
+storage charged right now: storage: 24332, deposit: 2433200
+  (bytes and deposit in ugnot, at 100 ugnot per byte. This is the realm
+   today: source plus every seal written since. It is not the cost of
+   the deploy, which is in section 4.)
+
+the realm's page, first lines:
+# Selo de Poderes
+
+Who can drain this realm? The seal answers, and records forever who answered wrong.
+
+2 seals, 1 contested, 0 broken.
+
+
+## 4. deploy cost, added up
+(storage measured right after the deploy, before any seal was written)
+gas fee (full -gas-fee value): 25000 ugnot
+storage deposit:               1557200 ugnot
+total:                         1582200 ugnot = 1.582200 GNOT
+
+## 5. links
+transaction: https://gnoscan.io/transactions/details?txhash=pKnF6S6PY7XhVACV7McfcgMNlomDX1IhGg4p4ih6Vxw=&chainId=onyx-1
+page:        https://onyx.testnets.gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo

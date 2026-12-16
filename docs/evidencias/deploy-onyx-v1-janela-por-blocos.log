@@ -1,0 +1,58 @@
+# NOTE: The abandoned first deploy, the one whose rebuttal window was counted 
+# in blocks. Kept as the record of why the path changed. In Portuguese, 
+# produced before the scripts were translated.
+
+# Deploy do Selo de Poderes
+# rede:      onyx (onyx-1)
+rpc:       https://rpc.onyx.testnets.gno.land:443
+chave:     selo-dev
+endereco:  g1vuzstqxcap2uz0mk60snx9qghp8vzr7m2l9d9n
+pkgpath:   gno.land/r/g1vuzstqxcap2uz0mk60snx9qghp8vzr7m2l9d9n/selo
+saldo antes: 50000000ugnot
+
+## 1. ensaio, sem publicar (-simulate only)
+Enter password.
+
+OK!
+GAS WANTED: 100000000
+GAS USED:   14843733
+HEIGHT:     0
+EVENTS:     []
+INFO:       estimated gas usage: 14843733 (suggested, with 5% margin: 15585920), gas fee: 15586ugnot, current gas price: 1ugnot/1000gas
+
+TX HASH:    
+PKGPATH:    gno.land/r/g1vuzstqxcap2uz0mk60snx9qghp8vzr7m2l9d9n/selo
+
+## 2. publicando de verdade
+Enter password.
+
+OK!
+GAS WANTED: 100000000
+GAS USED:   14843723
+HEIGHT:     1900455
+EVENTS:     []
+INFO:       
+TX HASH:    fjBUdqe3aFwwZUdjaa/fGi0/9hc1AmnEU3N3wUQFmHQ=
+PKGPATH:    gno.land/r/g1vuzstqxcap2uz0mk60snx9qghp8vzr7m2l9d9n/selo
+
+## 3. custo medido
+saldo antes:  0 ugnot
+saldo depois: 0 ugnot
+custo total:  0 ugnot  (taxa de gas + deposito de armazenamento)
+em GNOT:      0,000000
+
+## 4. o realm esta mesmo publicado?
+Log: --= Error =--
+Data: &vm.InvalidPackageError{abciError:vm.abciError{}}
+Msg Traces:
+    0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103 - package "gno.land/r/g1vuzstqxcap2uz0mk60snx9qghp8vzr7m2l9d9n/selo" is not available
+Stack Trace:
+    0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:93
+    1  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103
+    2  github.com/gnolang/gno/gno.land/pkg/sdk/vm/keeper.go:2111
+    3  github.com/gnolang/gno/gno.land/pkg/sdk/vm/handler.go:382
+    4  github.com/gnolang/gno/gno.land/pkg/sdk/vm/handler.go:162
+
+## 5. links
+transacao: https://gnoscan.io/transactions/details?txhash=fjBUdqe3aFwwZUdjaa/fGi0/9hc1AmnEU3N3wUQFmHQ=&chainId=onyx-1
+pagina:    https://gno.land/r/g1vuzstqxcap2uz0mk60snx9qghp8vzr7m2l9d9n/selo

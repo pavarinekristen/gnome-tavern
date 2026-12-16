@@ -1,0 +1,144 @@
+# NOTE: The five lifecycle transactions. This log is in Portuguese: it was 
+# produced before the scripts were translated, and it cannot be regenerated 
+# because Register refuses a duplicate seal, which is the rule it proves. Every 
+# transaction hash in it is live on the explorer, and the English summary is in 
+# the README.
+
+# Transacoes de prova do Selo de Poderes
+rede:        onyx (onyx-1)
+realm:       gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo
+declarante:  selo-dev2  g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0
+contestador: selo-dev  g1vuzstqxcap2uz0mk60snx9qghp8vzr7m2l9d9n
+alvo de demonstracao: gno.land/r/demo/exemplo-didatico-selo
+
+Os dois enderecos sao nossos. O selo que vai quebrar e uma demonstracao
+encenada: o mecanismo e real, a briga nao.
+
+## 1. o realm sela a si mesmo
+
+### Register do proprio realm
+quem assina: selo-dev2 (g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0)
+funcao:      Register
+OK!
+GAS WANTED: 10000000
+GAS USED:   4052962
+HEIGHT:     1900763
+STORAGE DELTA:  2651 bytes
+STORAGE FEE:    265100ugnot
+TOTAL TX COST:  280100ugnot
+EVENTS:     [{"bytes_delta":2651,"fee_delta":{"denom":"ugnot","amount":265100},"pkg_path":"gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo"}]
+INFO:       
+TX HASH:    mdtxvBF30j1srUvttxgBbnyVs19t+dO/Vtaek26lV5Q=
+link: https://gnoscan.io/transactions/details?txhash=mdtxvBF30j1srUvttxgBbnyVs19t+dO/Vtaek26lV5Q=&chainId=onyx-1
+
+## 2. outro endereco contesta a declaracao
+
+### OpenContest contra o proprio realm
+quem assina: selo-dev (g1vuzstqxcap2uz0mk60snx9qghp8vzr7m2l9d9n)
+funcao:      OpenContest
+OK!
+GAS WANTED: 10000000
+GAS USED:   4336279
+HEIGHT:     1900769
+STORAGE DELTA:  1241 bytes
+STORAGE FEE:    124100ugnot
+TOTAL TX COST:  139100ugnot
+EVENTS:     [{"bytes_delta":1241,"fee_delta":{"denom":"ugnot","amount":124100},"pkg_path":"gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo"}]
+INFO:       
+TX HASH:    TQxs8mk1D0pLVNt0HNQ4vzCudZfndN724ziDgInLuN8=
+link: https://gnoscan.io/transactions/details?txhash=TQxs8mk1D0pLVNt0HNQ4vzCudZfndN724ziDgInLuN8=&chainId=onyx-1
+
+## 3. o declarante refuta, dentro do prazo
+
+### Rebut
+quem assina: selo-dev2 (g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0)
+funcao:      Rebut
+OK!
+GAS WANTED: 10000000
+GAS USED:   4441450
+HEIGHT:     1900775
+STORAGE DELTA:  238 bytes
+STORAGE FEE:    23800ugnot
+TOTAL TX COST:  38800ugnot
+EVENTS:     [{"bytes_delta":238,"fee_delta":{"denom":"ugnot","amount":23800},"pkg_path":"gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo"}]
+INFO:       
+TX HASH:    Og2QUJGwXXLP0TdFwipRl8OFG74tR2yQi8qmr0USJPo=
+link: https://gnoscan.io/transactions/details?txhash=Og2QUJGwXXLP0TdFwipRl8OFG74tR2yQi8qmr0USJPo=&chainId=onyx-1
+
+## 4. selo de demonstracao, que vai ficar em silencio
+
+### Register do alvo didatico
+quem assina: selo-dev (g1vuzstqxcap2uz0mk60snx9qghp8vzr7m2l9d9n)
+funcao:      Register
+OK!
+GAS WANTED: 10000000
+GAS USED:   4263817
+HEIGHT:     1900781
+STORAGE DELTA:  3415 bytes
+STORAGE FEE:    341500ugnot
+TOTAL TX COST:  356500ugnot
+EVENTS:     [{"bytes_delta":3415,"fee_delta":{"denom":"ugnot","amount":341500},"pkg_path":"gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo"}]
+INFO:       
+TX HASH:    DHgpb4gKmKRLBY1vAkwJ045I9Hs/yl2qWsvjXA56fFo=
+link: https://gnoscan.io/transactions/details?txhash=DHgpb4gKmKRLBY1vAkwJ045I9Hs/yl2qWsvjXA56fFo=&chainId=onyx-1
+
+### OpenContest contra o alvo didatico
+quem assina: selo-dev2 (g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0)
+funcao:      OpenContest
+OK!
+GAS WANTED: 10000000
+GAS USED:   4544990
+HEIGHT:     1900786
+STORAGE DELTA:  1215 bytes
+STORAGE FEE:    121500ugnot
+TOTAL TX COST:  136500ugnot
+EVENTS:     [{"bytes_delta":1215,"fee_delta":{"denom":"ugnot","amount":121500},"pkg_path":"gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo"}]
+INFO:       
+TX HASH:    p5AxzLM8WD0EiglMSnuE10gomUBnBkKRQOFOpwoyUtE=
+link: https://gnoscan.io/transactions/details?txhash=p5AxzLM8WD0EiglMSnuE10gomUBnBkKRQOFOpwoyUtE=&chainId=onyx-1
+
+## 5. estado publico depois das provas
+contagem (total, contestados, quebrados):
+(2 int)
+(1 int)
+(0 int)
+
+pagina do realm:
+# Selo de Poderes
+
+Who can drain this realm? The seal answers, and records forever who answered wrong.
+
+2 seals, 1 contested, 0 broken.
+
+| Realm | Admin | Can withdraw | Upgradable | Status |
+|---|---|---|---|---|
+| [gno.land/r/demo/exemplo-didatico-selo](/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo:gno.land/r/demo/exemplo-didatico-selo) | nobody | nobody | false | _contested_ |
+| [gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo](/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo:gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo) | nobody: this realm has no admin key and no owner field | nobody: this realm holds no funds and has no function that moves any | false | declared |
+
+No admin key exists in this realm. A contest is settled by the clock the chain itself keeps, after a rebuttal window of 24 hours.
+
+
+pagina do alvo didatico, com a contestacao aberta e o prazo:
+# Seal: gno.land/r/demo/exemplo-didatico-selo
+
+- Status: _contested_
+- Declared by: g1vuzstqxcap2uz0mk60snx9qghp8vzr7m2l9d9n, at block 1900781
+- Admin: nobody
+- Can withdraw: nobody
+- Declarer claims the code is upgradable: false
+
+## Contests (1, kept forever)
+
+### 1. open
+
+- Challenger: g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0
+- Evidence: Drain(to address) in the published source pays any caller, which contradicts 'nobody can withdraw'
+- Opened at block 1900786, 2026-12-16 12:20 UTC
+- Rebuttal window closes 2026-12-17 12:20 UTC
+
+
+
+## 6. o que falta
+A contestacao do passo 4 fica aberta por 24 horas de tempo de bloco.
+Depois disso, rode scripts/liquidar.sh e o selo quebra para sempre.
+pagina: https://onyx.testnets.gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo

@@ -1,0 +1,42 @@
+# Attack 1: unknown-target
+network:  onyx (onyx-1)
+realm:    gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo
+signer:   selo-dev2 (g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0)
+call:     OpenContest
+expected: the chain refuses with "no seal for this realm"
+
+## what the CLI returned on broadcast
+GAS WANTED: 10000000
+GAS USED:   3082931
+HEIGHT:     1901999
+EVENTS:     []
+INFO:       vm.version=v1.9.0-rc.2
+TX HASH:    kAAWZ95GlXw14vHRgPP4xuMdRPRfRfzo1xaqIKvQ9Wo=
+--= Error =--
+Data: selo: no seal for this realm: gno.land/r/demo/selo-nao-existe
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =--
+Data: errors.FmtError{format:"selo: no seal for this realm: gno.land/r/demo/selo-nao-existe", args:[]interface {}(nil)}
+Msg Traces:
+    0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103 - VM panic: selo: no seal for this realm: gno.land/r/demo/selo-nao-existe
+Stacktrace:
+panic: selo: no seal for this realm: gno.land/r/demo/selo-nao-existe
+mustGet at gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo/selo.gno:182
+OpenContest at gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo/selo.gno:115
+Stack Trace:
+    0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:88
+    1  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103
+    2  github.com/gnolang/gno/gno.land/pkg/sdk/vm/keeper.go:1602
+    3  github.com/gnolang/gno/gno.land/pkg/sdk/vm/keeper.go:1556
+    4  runtime/panic.go:783
+... 27 more lines elided,events:[]
+--= /Error =--
+
+## what the chain decided
+result:  refused by the chain, the transaction is in a block and failed
+message: selo: no seal for this realm: gno.land/r/demo/selo-nao-existe
+where:   mustGet at gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo/selo.gno:182
+
+## verdict
+OK: the transaction failed, and failed by the right rule.
+link: https://gnoscan.io/transactions/details?txhash=kAAWZ95GlXw14vHRgPP4xuMdRPRfRfzo1xaqIKvQ9Wo=&chainId=onyx-1

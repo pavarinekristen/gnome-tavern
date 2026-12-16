@@ -1,0 +1,27 @@
+# Audit of the public state
+network: onyx (onyx-1)
+realm:   gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo
+read by: public queries only, no key and no signature
+
+## 1. what Count() answers
+(2 int)
+(1 int)
+(0 int)
+read: total=2 contested=1 broken=0
+
+## 2. what the page shows
+seal rows in the table:  2
+marked as contested:     1
+marked as broken:        0
+page header: 2 seals, 1 contested, 0 broken.
+
+## 3. state against page
+ok    total seals: 2 on both sides
+ok    contested: 1 on both sides
+ok    broken: 0 on both sides
+
+## 4. every seal, on its own page
+ok    gno.land/r/demo/exemplo-didatico-selo: contested, with an open contest and deadline 2026-12-17 12:20 UTC
+ok    gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo: declared, no open contest
+
+VERIFIED: 2 seal(s), 1 contested, 0 broken. State and page agree.

@@ -1,0 +1,42 @@
+# Attack 2: repeat-contest
+network:  onyx (onyx-1)
+realm:    gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo
+signer:   selo-dev (g1vuzstqxcap2uz0mk60snx9qghp8vzr7m2l9d9n)
+call:     OpenContest
+expected: the chain refuses with "already has an open contest"
+
+## what the CLI returned on broadcast
+GAS WANTED: 10000000
+GAS USED:   3243377
+HEIGHT:     1902003
+EVENTS:     []
+INFO:       vm.version=v1.9.0-rc.2
+TX HASH:    VVnvltV3OeJZa2PG1ugRT9hCNnO+mAtDGf9oFnfZ1PA=
+--= Error =--
+Data: selo: this seal already has an open contest: gno.land/r/demo/exemplo-didatico-selo
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =--
+Data: errors.FmtError{format:"selo: this seal already has an open contest: gno.land/r/demo/exemplo-didatico-selo", args:[]interface {}(nil)}
+Msg Traces:
+    0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103 - VM panic: selo: this seal already has an open contest: gno.land/r/demo/exemplo-didatico-selo
+Stacktrace:
+panic: selo: this seal already has an open contest: gno.land/r/demo/exemplo-didatico-selo
+OpenContest at gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo/selo.gno:124
+Stack Trace:
+    0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:88
+    1  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103
+    2  github.com/gnolang/gno/gno.land/pkg/sdk/vm/keeper.go:1602
+    3  github.com/gnolang/gno/gno.land/pkg/sdk/vm/keeper.go:1556
+    4  runtime/panic.go:783
+    5  github.com/gnolang/gno/gnovm/pkg/gnolang/machine.go:1896
+... 26 more lines elided,events:[]
+--= /Error =--
+
+## what the chain decided
+result:  refused by the chain, the transaction is in a block and failed
+message: selo: this seal already has an open contest: gno.land/r/demo/exemplo-didatico-selo
+where:   OpenContest at gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo/selo.gno:124
+
+## verdict
+OK: the transaction failed, and failed by the right rule.
+link: https://gnoscan.io/transactions/details?txhash=VVnvltV3OeJZa2PG1ugRT9hCNnO+mAtDGf9oFnfZ1PA=&chainId=onyx-1

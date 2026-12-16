@@ -1,0 +1,25 @@
+# Sabotaging the rules of the Seal of Powers
+
+## 1. With the code intact, the tests pass
+ok      . 	2.48s
+
+## Sabotage: a duplicate seal stops being refused
+expected: failed
+--- FAIL: TestRegisterRejectsDuplicate (0.00s)
+--- FAIL: TestBrokenSealStaysBroken (0.00s)
+and it failed in the right test: TestRegisterRejectsDuplicate
+
+## Sabotage: the rebuttal window stops being enforced, the seal breaks at once
+expected: failed
+--- FAIL: TestSettleRejectedBeforeDeadline (0.00s)
+and it failed in the right test: TestSettleRejectedBeforeDeadline
+
+## Sabotage: anyone may rebut on the declarer's behalf
+expected: failed
+--- FAIL: TestRebutRejectsStranger (0.00s)
+and it failed in the right test: TestRebutRejectsStranger
+
+## Restoring
+file restored and the tests are green again
+
+VERIFIED: all 3 broken rules brought down the right test. The tests have teeth.

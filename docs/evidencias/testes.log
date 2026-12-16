@@ -1,0 +1,102 @@
+----- page: /r/selo -----
+# Selo de Poderes
+
+Who can drain this realm? The seal answers, and records forever who answered wrong.
+
+15 seals, 5 contested, 3 broken.
+
+| Realm | Admin | Can withdraw | Upgradable | Status |
+|---|---|---|---|---|
+| [gno.land/r/demo/answered](/r/selo:gno.land/r/demo/answered) | g1admin | nobody | false | declared |
+| [gno.land/r/demo/boards](/r/selo:gno.land/r/demo/boards) | g1admin | g1admin | false | declared |
+| [gno.land/r/demo/counted](/r/selo:gno.land/r/demo/counted) | g1admin | g1admin | false | _contested_ |
+| [gno.land/r/demo/dup](/r/selo:gno.land/r/demo/dup) | g1admin | g1admin | false | declared |
+| [gno.land/r/demo/early](/r/selo:gno.land/r/demo/early) | g1admin | nobody | false | _contested_ |
+| [gno.land/r/demo/flood](/r/selo:gno.land/r/demo/flood) | g1admin | nobody | false | _contested_ |
+| [gno.land/r/demo/forever](/r/selo:gno.land/r/demo/forever) | g1admin | g1admin | false | **broken** |
+| [gno.land/r/demo/noevidence](/r/selo:gno.land/r/demo/noevidence) | g1admin | nobody | false | declared |
+| [gno.land/r/demo/open](/r/selo:gno.land/r/demo/open) | g1admin | nobody | false | _contested_ |
+| [gno.land/r/demo/quiet](/r/selo:gno.land/r/demo/quiet) | g1admin | nobody | false | declared |
+| [gno.land/r/demo/rendered](/r/selo:gno.land/r/demo/rendered) | g1admin | g1admin | true | declared |
+| [gno.land/r/demo/shown](/r/selo:gno.land/r/demo/shown) | g1admin | nobody | false | declared |
+| [gno.land/r/demo/silent](/r/selo:gno.land/r/demo/silent) | g1admin | g1admin | false | **broken** |
+| [gno.land/r/demo/snapshot](/r/selo:gno.land/r/demo/snapshot) | g1alice | g1alice | false | **broken** |
+| [gno.land/r/demo/stranger](/r/selo:gno.land/r/demo/stranger) | g1admin | nobody | false | _contested_ |
+
+No admin key exists in this realm. A contest is settled by the clock the chain itself keeps, after a rebuttal window of 24 hours.
+
+----- page: /r/selo:gno.land/r/demo/snapshot -----
+# Seal: gno.land/r/demo/snapshot
+
+- Status: **broken**
+- Declared by: g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh, at block 123
+- Admin: g1alice
+- Can withdraw: g1alice
+- Declarer claims the code is upgradable: false
+
+## Contests (1, kept forever)
+
+### 1. sustained
+
+- Challenger: g1vfhkyh6lta047h6lta047h6lta047h6l03vdhu
+- Evidence: Withdraw() at line 42 pays any caller, the declaration says only g1alice
+- Opened at block 123, 2009-02-13 23:31 UTC
+- Rebuttal window closes 2009-02-14 23:31 UTC
+- Rebuttal: none, the window closed in silence
+
+
+=== RUN   TestRegisterAndRead
+--- PASS: TestRegisterAndRead (0.00s)
+--- GAS:  602885
+=== RUN   TestRegisterRejectsEmptyTarget
+--- PASS: TestRegisterRejectsEmptyTarget (0.00s)
+--- GAS:  539429
+=== RUN   TestRegisterRejectsDuplicate
+--- PASS: TestRegisterRejectsDuplicate (0.00s)
+--- GAS:  698238
+=== RUN   TestContestOpens
+--- PASS: TestContestOpens (0.00s)
+--- GAS:  948766
+=== RUN   TestContestRejectsUnknownTarget
+--- PASS: TestContestRejectsUnknownTarget (0.00s)
+--- GAS:  548714
+=== RUN   TestContestRejectsEmptyEvidence
+--- PASS: TestContestRejectsEmptyEvidence (0.00s)
+--- GAS:  907500
+=== RUN   TestContestRejectsSecondOpenContest
+--- PASS: TestContestRejectsSecondOpenContest (0.00s)
+--- GAS:  1006152
+=== RUN   TestRebutClosesContest
+--- PASS: TestRebutClosesContest (0.00s)
+--- GAS:  1130850
+=== RUN   TestRebutRejectsStranger
+--- PASS: TestRebutRejectsStranger (0.00s)
+--- GAS:  1002098
+=== RUN   TestRebutRejectsWhenNoContestIsOpen
+--- PASS: TestRebutRejectsWhenNoContestIsOpen (0.00s)
+--- GAS:  840767
+=== RUN   TestSettleRejectedBeforeDeadline
+--- PASS: TestSettleRejectedBeforeDeadline (0.00s)
+--- GAS:  1011855
+=== RUN   TestSilenceBreaksTheSeal
+--- PASS: TestSilenceBreaksTheSeal (0.00s)
+--- GAS:  1149626
+=== RUN   TestBrokenSealStaysBroken
+--- PASS: TestBrokenSealStaysBroken (0.00s)
+--- GAS:  1513694
+=== RUN   TestRenderListsSeals
+--- PASS: TestRenderListsSeals (0.02s)
+--- GAS:  23747763
+=== RUN   TestRenderShowsContestAndRebuttal
+--- PASS: TestRenderShowsContestAndRebuttal (0.01s)
+--- GAS:  11716761
+=== RUN   TestRenderUnknownTarget
+--- PASS: TestRenderUnknownTarget (0.00s)
+--- GAS:  896116
+=== RUN   TestCountTracksTotals
+--- PASS: TestCountTracksTotals (0.00s)
+--- GAS:  2120028
+=== RUN   TestRenderSnapshot
+--- PASS: TestRenderSnapshot (0.02s)
+--- GAS:  15252892
+ok      . 	2.44s

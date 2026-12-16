@@ -1,0 +1,23 @@
+# Secrets never enter git: development keys, recovery phrases, the mainnet key,
+# and signed transaction packages. The files under .secrets/ hold the recovery
+# phrase of the address that pays for the mainnet deployment.
+.secrets/
+
+# Raw page captures (may contain a screenshot with account details).
+leituras/
+
+# Screenshots belonging to an unrelated project, kept in this folder by accident.
+shots/
+
+# Internal planning, written in Portuguese and meant for the team, not for
+# readers of the project: go/no-go analysis, competitor notes, prize strategy,
+# submission checklist, and the running context document. Nothing in here is
+# needed to read, run, verify or judge the realm.
+Contexto.md
+plano-de-ataque.html
+anatomia-vencedora.html
+checklist-envio.html
+
+# System noise
+Thumbs.db
+desktop.ini
