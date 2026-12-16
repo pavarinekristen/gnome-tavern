@@ -16,7 +16,7 @@ jobs:
     env:
       # The realm this repository is published as. Change it here if the
       # deployment moves, and the source diff follows.
-      PKGPATH: gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
+      PKGPATH: gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
       REDE: onyx
 
     steps:

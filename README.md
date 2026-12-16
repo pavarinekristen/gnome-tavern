@@ -17,11 +17,11 @@ keeps, and nothing can undo it.
 | What | Where |
 |---|---|
 | **Mainnet** | `TODO: replace before submitting — see "Mainnet status" below` |
-| **A transaction that worked** — the registry sealing itself | <https://gnoscan.io/transactions/details?txhash=fYq0d/l7XZS0dROnOM11eBny68GofGMiLGqvATvMKGo=&chainId=onyx-1> |
-| **A transaction that failed on purpose** — contesting a realm that has no seal | <https://gnoscan.io/transactions/details?txhash=L/S5demDaCutkt5l5F8gW52iZQqRdoCthYiPD32dAlA=&chainId=onyx-1> |
+| **A transaction that worked** — the registry sealing itself | <https://gnoscan.io/transactions/details?txhash=X1ZHcsljfRX3WNRHDIVLnn4XQNtgbYHQlVDNCk9Owk8=&chainId=onyx-1> |
+| **A transaction that failed on purpose** — contesting a realm that has no seal | <https://gnoscan.io/transactions/details?txhash=rVyGCXvxjd5wWJZKud9dExOEU1psRlT0QxR3Bdt2DzE=&chainId=onyx-1> |
 
 Testnet (Onyx, `onyx-1`), live now:
-<https://onyx.testnets.gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo>
+<https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo>
 
 The failed transaction is the point, not an accident. The whole value of this registry is that a
 wrong move is refused in public and the refusal is permanent. A chain that only shows you the
@@ -38,13 +38,13 @@ git clone <REPO URL> && cd gnome-tavern
 # (see "Why a container" below)
 docker build -f Dockerfile.gno -t gno-dev:local .
 
-# 25 tests, with gas per test and a snapshot of the rendered page
+# 26 tests, with gas per test and a snapshot of the rendered page
 docker run --rm -v "$PWD:/work" -v "$PWD/realm/selo:/gno/examples/gno.land/r/selo" \
   gno-dev:local sh /work/scripts/testes.sh
 
 # the source running on chain, compared byte for byte with this repository
 docker run --rm -v "$PWD:/work" \
-  -e PKGPATH=gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo \
+  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo \
   gno-dev:local sh /work/scripts/diff-fonte.sh
 ```
 
@@ -150,7 +150,7 @@ docker run --rm -v "$PWD:/work" -v "$PWD/realm/selo:/gno/examples/gno.land/r/sel
   gno-dev:local sh /work/scripts/sabotagem.sh
 ```
 
-25 tests pass, consuming 121,530,268 gas in total (`docs/evidencias/testes.log`).
+26 tests pass, consuming 126,035,070 gas in total (`docs/evidencias/testes.log`).
 
 Tests that pass against broken code are not evidence, so `sabotagem.sh` breaks one rule at a time
 and checks that the *right* test fails (`docs/evidencias/sabotagem.log`):
@@ -162,6 +162,7 @@ and checks that the *right* test fails (`docs/evidencias/sabotagem.log`):
 | anyone may rebut on the declarer's behalf | `TestRebutRejectsStranger` |
 | a stranger may seal a path they do not control | `TestRegisterRejectsForeignNamespace` |
 | a rebuttal answers only the newest accusation | `TestOneRebuttalAnswersEveryStandingContest` |
+| an accusation filed in the same block as a rebuttal gets stuck | `TestContestInSameBlock` |
 
 The last two guard the fixes described above. A fix without a test that fails when the fix is
 removed is a comment, not a rule.
@@ -171,17 +172,17 @@ The script restores the file itself, and fails if a sabotage slips through or tr
 ### 2. The code on chain is this code — 3 s
 
 ```sh
-docker run --rm -v "$PWD:/work" \n  -e PKGPATH=gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo \n  gno-dev:local sh /work/scripts/diff-fonte.sh
+docker run --rm -v "$PWD:/work" \n  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo \n  gno-dev:local sh /work/scripts/diff-fonte.sh
 ```
 
 ```
-gnomod.toml: identical (80 bytes, sha256 2fb34ba127a94dce...)
+gnomod.toml: identical (80 bytes, sha256 ac62ec5ff2cb7582...)
 gnomod.toml: node stamp, added by the chain and not by us:
     [addpkg]
       creator = "g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq"
-      height = 1906987
+      height = 1907563
       max_deposit = "20000000ugnot"
-selo.gno: identical (14989 bytes, sha256 3faca71f37cb0345...)
+selo.gno: identical (15482 bytes, sha256 841e42ace6b5fb81...)
 
 VERIFIED: the code the network runs is exactly this repository.
 ```
@@ -197,7 +198,7 @@ Exit code is 0 only on `VERIFIED`, so it works as a CI step unchanged.
 
 ```sh
 docker run --rm -v "$PWD:/work" \
-  -e PKGPATH=gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo \
+  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo \
   gno-dev:local sh /work/scripts/auditoria.sh
 ```
 
@@ -205,8 +206,8 @@ docker run --rm -v "$PWD:/work" \
 ok    total seals: 2 on both sides
 ok    contested: 1 on both sides
 ok    broken: 0 on both sides
-ok    gno.land/r/g1c50hcwm5fm9cgkzx6yctzmcxzet0rytzsnn8uq/selo: contested, with an open contest and deadline 2026-12-17 18:49 UTC
-ok    gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo: declared, no open contest
+ok    gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo: contested, with an open contest and deadline 2026-12-17 19:26 UTC
+ok    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo: declared, no open contest
 
 VERIFIED: 2 seal(s), 1 contested, 0 broken. State and page agree.
 ```
@@ -229,11 +230,17 @@ so the chain — not the CLI — is what refused it. One log per attack, in `doc
 | 4 | settle before the deadline | `selo: the rebuttal window is still open, wait for the deadline` | `Settle at .../selo.gno:258` |
 | 5 | **seal a path in somebody else's namespace** | `selo: you can only seal a path in your own namespace, ...` | `Register` |
 
-Links: [1](<https://gnoscan.io/transactions/details?txhash=L/S5demDaCutkt5l5F8gW52iZQqRdoCthYiPD32dAlA=&chainId=onyx-1>)
-· [2](<https://gnoscan.io/transactions/details?txhash=r8+WtuoYC7XUQ2wiqT7oUcynmxzNYSaKm8YJPFe45AY=&chainId=onyx-1>)
-· [3](<https://gnoscan.io/transactions/details?txhash=UZRg790kKJjDTw+1xD5NQj1eaMp/FPrzHAUxIKiOUrc=&chainId=onyx-1>)
-· [4](<https://gnoscan.io/transactions/details?txhash=y6M1E11hyMI8aZQ+RpAtoTKfF1hjeIwcmYcDgGFqrww=&chainId=onyx-1>)
-· [5](<https://gnoscan.io/transactions/details?txhash=2RlmRY89xYudhWavwocpmncRQIwo38tXvK+1tEC3xNw=&chainId=onyx-1>)
+A sixth rule has no attack transaction because it is not an attack, it is a bug the review found in
+the fix itself: an accusation filed in the same block as a rebuttal used to end up neither
+answerable nor settleable, with the seal stuck showing "contested" forever. Every transaction in a
+block shares one block time, and the watermark comparison was strict. It is one character in the
+source and a regression test; the story is in the friction log below.
+
+Links: [1](<https://gnoscan.io/transactions/details?txhash=rVyGCXvxjd5wWJZKud9dExOEU1psRlT0QxR3Bdt2DzE=&chainId=onyx-1>)
+· [2](<https://gnoscan.io/transactions/details?txhash=DgeFZrKILWDud02Gg3GC7IS0BL0MMI3c0/4RNNNDn7g=&chainId=onyx-1>)
+· [3](<https://gnoscan.io/transactions/details?txhash=Ath1Mb4uMkOymytPhv/4Gy8YFhZOPLRcVRPVfVqzMBQ=&chainId=onyx-1>)
+· [4](<https://gnoscan.io/transactions/details?txhash=6DO3KjSU3PgbyCZ+wqfea3JiybPeZtVkpIaBnLrg0Rc=&chainId=onyx-1>)
+· [5](<https://gnoscan.io/transactions/details?txhash=TpS3edVgm8k0ukslYv8bf2gmPDQRxm4j1l0HxV2wxi4=&chainId=onyx-1>)
 
 Attack 5 is the important one. It is the squatting attack described above, attempted for real
 against an address we also control, and refused on chain. The chain stores the failing source line
@@ -244,11 +251,11 @@ presented here as a feature.
 
 | # | Step | Signer | Cost | Transaction |
 |---|---|---|---|---|
-| 1 | the registry seals itself | `g1kudmsg…` | 284,000 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=fYq0d/l7XZS0dROnOM11eBny68GofGMiLGqvATvMKGo=&chainId=onyx-1>) |
-| 2 | a second address contests that declaration | `g1c50hcw…` | 156,100 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=+q6xPnnzNtbXTD5BdeCQRBUE7pUKi5RzrEUAOHT2YvY=&chainId=onyx-1>) |
-| 3 | the declarer rebuts, in time | `g1kudmsg…` | 47,400 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=SikzGxHAq8psuyUMCNH5X6upkmCUFJCBTzdcxOSHQiE=&chainId=onyx-1>) |
-| 4 | a declaration that is false on purpose | `g1c50hcw…` | 364,200 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=NrVuDfAkGLXaEtqxVPJ3ioBnN+PcTFf/QUBfAok5GGc=&chainId=onyx-1>) |
-| 5 | it is contested, and left in silence | `g1kudmsg…` | 150,400 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=pYppELpPcGUH187/6bfK68x4YsxaiCeCeFQJ7T8EZrw=&chainId=onyx-1>) |
+| 1 | the registry seals itself | `g1vc66p9…` | 284,000 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=X1ZHcsljfRX3WNRHDIVLnn4XQNtgbYHQlVDNCk9Owk8=&chainId=onyx-1>) |
+| 2 | a second address contests that declaration | `g1kudmsg…` | 156,100 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=6Bcic/zAbGGZgbR+QvM2ybvV1VYtHb3g59cEJ8XuTQY=&chainId=onyx-1>) |
+| 3 | the declarer rebuts, in time | `g1vc66p9…` | 47,400 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=Kv9XybBdUZ5RfxXdsvekwnnxGYUThAweqMplIap2Jiw=&chainId=onyx-1>) |
+| 4 | a declaration that is false on purpose | `g1kudmsg…` | 364,200 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=fZVfcCvWiVJMD/av9u95xYaz100PO76vKwIn1qT4zVc=&chainId=onyx-1>) |
+| 5 | it is contested, and left in silence | `g1vc66p9…` | 150,400 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=Rvr4uHQ+ELp2hZcW1PrWgSNUMuoHJxR1fPNt99aJwVQ=&chainId=onyx-1>) |
 
 Step 1 is worth reading on the page itself. The registry's own seal declares:
 
@@ -283,16 +290,22 @@ cannot be true. The accusation against it says so, and the declarer will say not
 | Item | ugnot | GNOT |
 |---|---|---|
 | gas fee (the full `-gas-fee` value is charged, not the gas used) | 40,000 | 0.040 |
-| storage deposit, 16,352 bytes at 100 ugnot/byte | 1,635,200 | 1.6352 |
+| storage deposit, 16,352 storage units at 100 ugnot each | 1,635,200 | 1.6352 |
 | **total for one deploy** | **1,675,200** | **1.6752** |
 
 The storage deposit is 98% of the cost and does not appear as a fee anywhere in the `addpkg`
 output; only `vm/qstorage` shows it. A `call`, by contrast, prints `STORAGE FEE` and
 `TOTAL TX COST` right there — the one place the number is hidden is the one place it is largest.
 
-**Storage is charged for state too, not only for code.** The realm reported 16,352 bytes right
-after the deploy, before any seal existed, and the five lifecycle transactions each printed their
-own `STORAGE FEE`. Together they cost 1,002,100 ugnot, storage and gas.
+**Storage is charged for state too, not only for code.** The realm reported 16,352 units right
+after the deploy, before any seal existed, and 25,623 after the five lifecycle transactions, each
+of which printed its own `STORAGE FEE`. Those five cost 1,002,100 ugnot together, storage and gas.
+
+**The unit `vm/qstorage` reports is not the size of the source.** Measured across four deployments
+of this realm: a 10,623 byte source reported 15,572, a 14,989 byte source reported 16,352, and a
+15,482 byte source also reported 16,352. Whatever that number counts, it is not file bytes, and it
+is not documented. The figures above are quoted as what the chain charged, which is the part that
+is verifiable, and no claim is made here about what the unit means.
 
 That also means `vm/qstorage` cannot be asked later what a deploy cost: it answers with the realm
 as it is today. `scripts/deploy.sh` writes the deposit down at deploy time and reads it back from
@@ -379,6 +392,8 @@ it is more useful to the Gno.land team than to me.
 | 6 | `vm/qfile` answers "package is not available" for a package published seconds earlier, pointing the reader at the wrong problem | ~15 min | `docs/evidencias/deploy-onyx-v1-janela-por-blocos.log` |
 | 7 | `addpkg` never shows the storage deposit it charged, while `call` shows `STORAGE FEE` and `TOTAL TX COST` — the largest cost is the one that is not printed | ~20 min | `deploy-onyx.log` vs `provas-onyx.log` |
 | 8 | the fee charged is the full `-gas-fee` value, not the gas consumed, and nothing in the output says so. 1 GNOT was paid where 0.015 would do | ~10 min | `deploy-onyx.taxa`, and the balance before and after |
+| 9 | `vm/qstorage` reports a number that is not the source size and is not documented: 10,623 bytes of source reported 15,572, while 14,989 and 15,482 bytes both reported 16,352 | ~15 min | four deployments of this realm, same query |
+| 10 | a broadcast can time out on the reply after the transaction was already accepted, leaving the CLI printing an error and no hash for a transaction that succeeded | ~20 min | `provas-onyx.log`, the note in step 4 |
 
 Item 8 is the one worth reporting upstream: three commands reproduce it, it hits everybody who
 deploys, and the loss is silent. **This is a friction log, not an accepted contribution** — no pull

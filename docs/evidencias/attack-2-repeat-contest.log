@@ -1,27 +1,27 @@
 # Attack 2: repeat-contest
 network:  onyx (onyx-1)
-realm:    gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
-signer:   selo-dev4 (g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq)
+realm:    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
+signer:   selo-dev5 (g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv)
 call:     OpenContest
 expected: the chain refuses with "you already have an open contest"
 
 ## what the CLI returned on broadcast
 GAS WANTED: 10000000
 GAS USED:   3436423
-HEIGHT:     1907078
+HEIGHT:     1907805
 EVENTS:     []
 INFO:       vm.version=v1.9.0-rc.2
-TX HASH:    r8+WtuoYC7XUQ2wiqT7oUcynmxzNYSaKm8YJPFe45AY=
+TX HASH:    DgeFZrKILWDud02Gg3GC7IS0BL0MMI3c0/4RNNNDn7g=
 --= Error =--
-Data: selo: you already have an open contest on this seal: gno.land/r/g1c50hcwm5fm9cgkzx6yctzmcxzet0rytzsnn8uq/selo
+Data: selo: you already have an open contest on this seal: gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
 Msg Traces:
     0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =--
-Data: errors.FmtError{format:"selo: you already have an open contest on this seal: gno.land/r/g1c50hcwm5fm9cgkzx6yctzmcxzet0rytzsnn8uq/selo", args:[]interface {}(nil)}
+Data: errors.FmtError{format:"selo: you already have an open contest on this seal: gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo", args:[]interface {}(nil)}
 Msg Traces:
-    0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103 - VM panic: selo: you already have an open contest on this seal: gno.land/r/g1c50hcwm5fm9cgkzx6yctzmcxzet0rytzsnn8uq/selo
+    0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103 - VM panic: selo: you already have an open contest on this seal: gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
 Stacktrace:
-panic: selo: you already have an open contest on this seal: gno.land/r/g1c50hcwm5fm9cgkzx6yctzmcxzet0rytzsnn8uq/selo
-OpenContest at gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo/selo.gno:176
+panic: selo: you already have an open contest on this seal: gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
+OpenContest at gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/selo.gno:176
 Stack Trace:
     0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:88
     1  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103
@@ -34,9 +34,9 @@ Stack Trace:
 
 ## what the chain decided
 result:  refused by the chain, the transaction is in a block and failed
-message: selo: you already have an open contest on this seal: gno.land/r/g1c50hcwm5fm9cgkzx6yctzmcxzet0rytzsnn8uq/selo
-where:   OpenContest at gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo/selo.gno:176
+message: selo: you already have an open contest on this seal: gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
+where:   OpenContest at gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/selo.gno:176
 
 ## verdict
 OK: the transaction failed, and failed by the right rule.
-link: https://gnoscan.io/transactions/details?txhash=r8+WtuoYC7XUQ2wiqT7oUcynmxzNYSaKm8YJPFe45AY=&chainId=onyx-1
+link: https://gnoscan.io/transactions/details?txhash=DgeFZrKILWDud02Gg3GC7IS0BL0MMI3c0/4RNNNDn7g=&chainId=onyx-1

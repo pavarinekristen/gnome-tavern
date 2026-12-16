@@ -32,7 +32,11 @@ expected: failed
 --- FAIL: TestRenderShowsContestAndRebuttal (0.02s)
 and it failed in the right test: TestOneRebuttalAnswersEveryStandingContest
 
+## Sabotage: an accusation filed in the same block as a rebuttal gets stuck
+expected: failed
+and it failed in the right test: TestContestInSameBlock
+
 ## Restoring
 file restored and the tests are green again
 
-VERIFIED: all 5 broken rules brought down the right test. The tests have teeth.
+VERIFIED: all 6 broken rules brought down the right test. The tests have teeth.

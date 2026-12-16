@@ -80,6 +80,11 @@ sabotage() {
     'if i == len(s.Contests)-1 { // SABOTAGED' \
     'TestOneRebuttalAnswersEveryStandingContest'
 
+  sabotage "an accusation filed in the same block as a rebuttal gets stuck" \
+    'c.OpenedAt >= s.AnsweredThrough' \
+    'c.OpenedAt > s.AnsweredThrough // SABOTAGED' \
+    'TestContestInSameBlock'
+
   echo
   echo "## Restoring"
   restore
@@ -92,7 +97,7 @@ sabotage() {
 
   echo
   if [ "$failures" -eq 0 ]; then
-    echo "VERIFIED: all 5 broken rules brought down the right test. The tests have teeth."
+    echo "VERIFIED: all 6 broken rules brought down the right test. The tests have teeth."
   else
     echo "FAILED: $failures problem(s). See the marked lines above."
   fi

@@ -30,3 +30,14 @@ address: g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq
 ## balance afterwards
 height: 0
 data: "50000000ugnot"
+
+# Onyx faucet
+address: g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv
+
+## request
+{"tx_hash":"5a729401c1cfc5a50ffd5da8ed75985e56b1bdb0be0edb4de644a46003052164","amount_ugnot":50000000}
+
+
+## balance afterwards
+height: 0
+data: "50000000ugnot"

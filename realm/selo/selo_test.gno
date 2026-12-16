@@ -294,6 +294,40 @@ func TestRebuttalDoesNotCoverLaterContests(cur realm, t *testing.T) {
 	uassert.Equal(t, OutcomeSustained, s.Contests[1].Outcome)
 }
 
+// TestContestInSameBlock is the regression test for a stuck state the rebuttal
+// watermark created. Every transaction in a block shares a block time, so an
+// accusation opened in the same block as a rebuttal has the same timestamp as
+// the watermark. While the comparison was a strict >, that accusation counted
+// as answered by a rebuttal written before it existed, yet its own outcome
+// stayed open, so it could never be rebutted and never be settled, and the
+// seal stayed "contested" with nothing anyone could do about it.
+func TestContestInSameBlock(cur realm, t *testing.T) {
+	testing.SetRealm(testing.NewUserRealm(alice))
+	p := path(alice, "sameblock")
+	Register(cross(cur), p, "g1admin", "nobody", false)
+
+	testing.SetRealm(testing.NewUserRealm(bob))
+	OpenContest(cross(cur), p, "first accusation")
+	testing.SetRealm(testing.NewUserRealm(alice))
+	Rebut(cross(cur), p, "answering the first one")
+
+	// No SkipHeights here on purpose: same block, same block time.
+	testing.SetRealm(testing.NewUserRealm(charlie))
+	OpenContest(cross(cur), p, "written after the answer, in the same block")
+
+	s, _ := Get(p)
+	uassert.True(t, s.firstUnanswered() >= 0,
+		"an accusation nobody has answered must stay answerable")
+	uassert.Equal(t, 1, s.firstUnanswered(), "and it is the new one that stands")
+
+	// It really can be answered, rather than only looking answerable.
+	testing.SetRealm(testing.NewUserRealm(alice))
+	Rebut(cross(cur), p, "answering the second one too")
+	s, _ = Get(p)
+	uassert.Equal(t, OutcomeRebutted, s.Contests[1].Outcome)
+	uassert.Equal(t, StatusDeclared, s.Status)
+}
+
 func TestRebutRejectsStranger(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
 	p := path(alice, "stranger")

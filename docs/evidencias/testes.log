@@ -3,7 +3,7 @@
 
 Who can drain this realm? The seal answers, and records forever who answered wrong.
 
-20 seals, 5 contested, 6 broken.
+21 seals, 5 contested, 6 broken.
 
 | Realm | Admin | Can withdraw | Upgradable | Status |
 |---|---|---|---|---|
@@ -21,6 +21,7 @@ Who can drain this realm? The seal answers, and records forever who answered wro
 | [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/open](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/open) | g1admin | nobody | false | _contested_ |
 | [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/quiet](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/quiet) | g1admin | nobody | false | declared |
 | [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/rendered](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/rendered) | g1admin | g1admin | true | declared |
+| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/sameblock](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/sameblock) | g1admin | nobody | false | declared |
 | [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/selfblock](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/selfblock) | g1admin | nobody | false | **broken** |
 | [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/shown](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/shown) | g1admin | nobody | false | declared |
 | [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/silent](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/silent) | g1admin | g1admin | false | **broken** |
@@ -94,18 +95,21 @@ A seal can only be registered by the address that owns the path, so nobody can b
 === RUN   TestRebuttalDoesNotCoverLaterContests
 --- PASS: TestRebuttalDoesNotCoverLaterContests (0.00s)
 --- GAS:  1685903
+=== RUN   TestContestInSameBlock
+--- PASS: TestContestInSameBlock (0.00s)
+--- GAS:  1625529
 === RUN   TestRebutRejectsStranger
 --- PASS: TestRebutRejectsStranger (0.00s)
---- GAS:  1050222
+--- GAS:  1104831
 === RUN   TestRebutRejectsWhenNoContestIsOpen
 --- PASS: TestRebutRejectsWhenNoContestIsOpen (0.00s)
---- GAS:  801218
+--- GAS:  801173
 === RUN   TestSettleRejectedBeforeDeadline
 --- PASS: TestSettleRejectedBeforeDeadline (0.00s)
 --- GAS:  1119069
 === RUN   TestSilenceBreaksTheSeal
 --- PASS: TestSilenceBreaksTheSeal (0.00s)
---- GAS:  1209632
+--- GAS:  1209644
 === RUN   TestSettleSustainsEveryExpiredContest
 --- PASS: TestSettleSustainsEveryExpiredContest (0.00s)
 --- GAS:  1380175
@@ -114,17 +118,17 @@ A seal can only be registered by the address that owns the path, so nobody can b
 --- GAS:  1743632
 === RUN   TestRenderListsSeals
 --- PASS: TestRenderListsSeals (0.04s)
---- GAS:  54818052
+--- GAS:  56982177
 === RUN   TestRenderShowsContestAndRebuttal
---- PASS: TestRenderShowsContestAndRebuttal (0.03s)
+--- PASS: TestRenderShowsContestAndRebuttal (0.02s)
 --- GAS:  22226594
 === RUN   TestRenderUnknownTarget
 --- PASS: TestRenderUnknownTarget (0.00s)
 --- GAS:  896116
 === RUN   TestCountTracksTotals
 --- PASS: TestCountTracksTotals (0.00s)
---- GAS:  2672817
+--- GAS:  2766003
 === RUN   TestRenderSnapshot
---- PASS: TestRenderSnapshot (0.12s)
---- GAS:  18262797
-ok      . 	2.67s
+--- PASS: TestRenderSnapshot (0.02s)
+--- GAS:  18829705
+ok      . 	2.49s

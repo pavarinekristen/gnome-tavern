@@ -189,11 +189,19 @@ func OpenContest(cur realm, target, evidence string) {
 	s.Status = StatusContested
 }
 
-// unanswered reports whether contest i is still standing: opened after the
-// declarer's latest rebuttal, and not already settled against them.
+// unanswered reports whether contest i is still standing: not already answered
+// or settled, and not older than the declarer's latest rebuttal.
+//
+// The comparison is >= and not >, which is not a detail. Block time is the same
+// for every transaction in a block, so a contest opened in the same block as a
+// rebuttal shares its timestamp. With a strict >, that contest counted as
+// answered by a rebuttal written before it existed, while its own outcome
+// stayed open: it could then never be rebutted and never be settled, and the
+// seal sat in "contested" forever. A review caught it; TestContestInSameBlock
+// keeps it caught.
 func (s *Seal) unanswered(i int) bool {
 	c := s.Contests[i]
-	return c.Outcome == OutcomeOpen && c.OpenedAt > s.AnsweredThrough
+	return c.Outcome == OutcomeOpen && c.OpenedAt >= s.AnsweredThrough
 }
 
 // firstUnanswered returns the index of the oldest contest still standing, or

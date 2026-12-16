@@ -1,9 +1,9 @@
 # Proof transactions for the Seal of Powers
 network:    onyx (onyx-1)
-realm:      gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
-declarer:   selo-dev4  g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq
-challenger: selo-dev3  g1c50hcwm5fm9cgkzx6yctzmcxzet0rytzsnn8uq
-teaching target: gno.land/r/g1c50hcwm5fm9cgkzx6yctzmcxzet0rytzsnn8uq/selo
+realm:      gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
+declarer:   selo-dev5  g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv
+challenger: selo-dev4  g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq
+teaching target: gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
 
 Both addresses are ours, so the dispute is staged. What is not staged:
 the false declaration really is false, the evidence against it really is
@@ -13,53 +13,53 @@ irreversible.
 ## 1. the registry seals itself
 
 ### Register of the realm itself
-signer:   selo-dev4 (g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq)
+signer:   selo-dev5 (g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv)
 function: Register
 OK!
 GAS WANTED: 10000000
 GAS USED:   4198868
-HEIGHT:     1907040
+HEIGHT:     1907653
 STORAGE DELTA:  2690 bytes
 STORAGE FEE:    269000ugnot
 TOTAL TX COST:  284000ugnot
-EVENTS:     [{"bytes_delta":2690,"fee_delta":{"denom":"ugnot","amount":269000},"pkg_path":"gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo"}]
+EVENTS:     [{"bytes_delta":2690,"fee_delta":{"denom":"ugnot","amount":269000},"pkg_path":"gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo"}]
 INFO:       
-TX HASH:    fYq0d/l7XZS0dROnOM11eBny68GofGMiLGqvATvMKGo=
-link: https://gnoscan.io/transactions/details?txhash=fYq0d/l7XZS0dROnOM11eBny68GofGMiLGqvATvMKGo=&chainId=onyx-1
+TX HASH:    X1ZHcsljfRX3WNRHDIVLnn4XQNtgbYHQlVDNCk9Owk8=
+link: https://gnoscan.io/transactions/details?txhash=X1ZHcsljfRX3WNRHDIVLnn4XQNtgbYHQlVDNCk9Owk8=&chainId=onyx-1
 
 ## 2. another address contests the declaration
 
 ### OpenContest against the realm itself
-signer:   selo-dev3 (g1c50hcwm5fm9cgkzx6yctzmcxzet0rytzsnn8uq)
+signer:   selo-dev4 (g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq)
 function: OpenContest
 OK!
 GAS WANTED: 10000000
 GAS USED:   4380233
-HEIGHT:     1907044
+HEIGHT:     1907658
 STORAGE DELTA:  1411 bytes
 STORAGE FEE:    141100ugnot
 TOTAL TX COST:  156100ugnot
-EVENTS:     [{"bytes_delta":1411,"fee_delta":{"denom":"ugnot","amount":141100},"pkg_path":"gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo"}]
+EVENTS:     [{"bytes_delta":1411,"fee_delta":{"denom":"ugnot","amount":141100},"pkg_path":"gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo"}]
 INFO:       
-TX HASH:    +q6xPnnzNtbXTD5BdeCQRBUE7pUKi5RzrEUAOHT2YvY=
-link: https://gnoscan.io/transactions/details?txhash=+q6xPnnzNtbXTD5BdeCQRBUE7pUKi5RzrEUAOHT2YvY=&chainId=onyx-1
+TX HASH:    6Bcic/zAbGGZgbR+QvM2ybvV1VYtHb3g59cEJ8XuTQY=
+link: https://gnoscan.io/transactions/details?txhash=6Bcic/zAbGGZgbR+QvM2ybvV1VYtHb3g59cEJ8XuTQY=&chainId=onyx-1
 
 ## 3. the declarer rebuts, in time
 
 ### Rebut
-signer:   selo-dev4 (g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq)
+signer:   selo-dev5 (g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv)
 function: Rebut
 OK!
 GAS WANTED: 10000000
 GAS USED:   4501834
-HEIGHT:     1907050
+HEIGHT:     1907663
 STORAGE DELTA:  324 bytes
 STORAGE FEE:    32400ugnot
 TOTAL TX COST:  47400ugnot
-EVENTS:     [{"bytes_delta":324,"fee_delta":{"denom":"ugnot","amount":32400},"pkg_path":"gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo"}]
+EVENTS:     [{"bytes_delta":324,"fee_delta":{"denom":"ugnot","amount":32400},"pkg_path":"gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo"}]
 INFO:       
-TX HASH:    SikzGxHAq8psuyUMCNH5X6upkmCUFJCBTzdcxOSHQiE=
-link: https://gnoscan.io/transactions/details?txhash=SikzGxHAq8psuyUMCNH5X6upkmCUFJCBTzdcxOSHQiE=&chainId=onyx-1
+TX HASH:    Kv9XybBdUZ5RfxXdsvekwnnxGYUThAweqMplIap2Jiw=
+link: https://gnoscan.io/transactions/details?txhash=Kv9XybBdUZ5RfxXdsvekwnnxGYUThAweqMplIap2Jiw=&chainId=onyx-1
 
 ## 4. a declaration that is false on purpose, and will stay silent
 The declarer below really does control this path. The 'upgradable: true'
@@ -67,34 +67,39 @@ field is the lie: a published Gno.land package path is immutable, so that
 realm cannot be upgraded by anyone, including its author.
 
 ### Register of the demonstration target
-signer:   selo-dev3 (g1c50hcwm5fm9cgkzx6yctzmcxzet0rytzsnn8uq)
+signer:   selo-dev4 (g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq)
 function: Register
 OK!
 GAS WANTED: 10000000
 GAS USED:   4410629
-HEIGHT:     1907056
+HEIGHT:     1907669
 STORAGE DELTA:  3492 bytes
 STORAGE FEE:    349200ugnot
 TOTAL TX COST:  364200ugnot
-EVENTS:     [{"bytes_delta":3492,"fee_delta":{"denom":"ugnot","amount":349200},"pkg_path":"gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo"}]
+EVENTS:     [{"bytes_delta":3492,"fee_delta":{"denom":"ugnot","amount":349200},"pkg_path":"gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo"}]
 INFO:       
-TX HASH:    NrVuDfAkGLXaEtqxVPJ3ioBnN+PcTFf/QUBfAok5GGc=
-link: https://gnoscan.io/transactions/details?txhash=NrVuDfAkGLXaEtqxVPJ3ioBnN+PcTFf/QUBfAok5GGc=&chainId=onyx-1
+TX HASH:    fZVfcCvWiVJMD/av9u95xYaz100PO76vKwIn1qT4zVc=
+link: https://gnoscan.io/transactions/details?txhash=fZVfcCvWiVJMD/av9u95xYaz100PO76vKwIn1qT4zVc=&chainId=onyx-1
 
 ### OpenContest against the demonstration target
-signer:   selo-dev4 (g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq)
+signer:   selo-dev5 (g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv)
 function: OpenContest
-OK!
-GAS WANTED: 10000000
-GAS USED:   4589717
-HEIGHT:     1907062
-STORAGE DELTA:  1354 bytes
-STORAGE FEE:    135400ugnot
-TOTAL TX COST:  150400ugnot
-EVENTS:     [{"bytes_delta":1354,"fee_delta":{"denom":"ugnot","amount":135400},"pkg_path":"gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo"}]
-INFO:       
-TX HASH:    pYppELpPcGUH187/6bfK68x4YsxaiCeCeFQJ7T8EZrw=
-link: https://gnoscan.io/transactions/details?txhash=pYppELpPcGUH187/6bfK68x4YsxaiCeCeFQJ7T8EZrw=&chainId=onyx-1
+--= Error =--
+Data: RPC error -32603 - Internal error: request timeout
+Msg Traces:
+    0  gno/tm2/pkg/crypto/keys/client/broadcast.go:174 - broadcasting bytes
+    1  gno/tm2/pkg/crypto/keys/client/maketx.go:362 - broadcast tx
+--= /Error =--
+
+NOTE added by hand after the run. The CLI timed out waiting for the broadcast
+reply, so it printed an error and never showed a hash. The transaction itself
+was accepted: block 1907675, success true, hash
+Rvr4uHQ+ELp2hZcW1PrWgSNUMuoHJxR1fPNt99aJwVQ=
+found by asking the indexer for OpenContest calls on this realm above block
+1907600, and confirmed by the contest visible in section 5 below. A timeout on
+the reply is not a failed transaction, and the log says so rather than leaving
+a scary error with no resolution.
+link: https://gnoscan.io/transactions/details?txhash=Rvr4uHQ+ELp2hZcW1PrWgSNUMuoHJxR1fPNt99aJwVQ=&chainId=onyx-1
 
 ## 5. public state after the proofs
 count (total, contested, broken):
@@ -111,8 +116,8 @@ Who can drain this realm? The seal answers, and records forever who answered wro
 
 | Realm | Admin | Can withdraw | Upgradable | Status |
 |---|---|---|---|---|
-| [gno.land/r/g1c50hcwm5fm9cgkzx6yctzmcxzet0rytzsnn8uq/selo](/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo:gno.land/r/g1c50hcwm5fm9cgkzx6yctzmcxzet0rytzsnn8uq/selo) | nobody | nobody | true | _contested_ |
-| [gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo](/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo:gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo) | nobody: this realm has no admin key and no owner field | nobody: this realm holds no funds and has no function that moves any | false | declared |
+| [gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo](/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo:gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo) | nobody | nobody | true | _contested_ |
+| [gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo](/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo:gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo) | nobody: this realm has no admin key and no owner field | nobody: this realm holds no funds and has no function that moves any | false | declared |
 
 No admin key exists in this realm. A contest is settled by the clock the chain itself keeps, after a rebuttal window of 24 hours.
 
@@ -120,28 +125,28 @@ A seal can only be registered by the address that owns the path, so nobody can b
 
 
 the teaching target's page, with the open contest and the deadline:
-# Seal: gno.land/r/g1c50hcwm5fm9cgkzx6yctzmcxzet0rytzsnn8uq/selo
+# Seal: gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
 
 - Status: _contested_
-- Declared by: g1c50hcwm5fm9cgkzx6yctzmcxzet0rytzsnn8uq, at block 1907056
+- Declared by: g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq, at block 1907669
 - Admin: nobody
 - Can withdraw: nobody
 - Declarer claims the code is upgradable: true
 
-The declarer has until 2026-12-17 18:49 UTC to answer. One rebuttal answers every accusation standing at the moment it is written.
+The declarer has until 2026-12-17 19:26 UTC to answer. One rebuttal answers every accusation standing at the moment it is written.
 
 ## Contests (1, kept forever)
 
 ### 1. open
 
-- Challenger: g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq
+- Challenger: g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv
 - Evidence: The declaration claims the code can still change. A published package path on Gno.land is immutable: addpkg to an existing path is refused, so no version of this realm can ever replace it. The claim is false and the declarer knows it.
-- Opened at block 1907062, 2026-12-16 18:49 UTC
-- Rebuttal window closes 2026-12-17 18:49 UTC
+- Opened at block 1907675, 2026-12-16 19:26 UTC
+- Rebuttal window closes 2026-12-17 19:26 UTC
 
 
 
 ## 6. what is left
 The contest from step 4 stays open for 24 hours of block time.
 After that, run scripts/liquidar.sh and the seal breaks forever.
-page: https://onyx.testnets.gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
+page: https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo

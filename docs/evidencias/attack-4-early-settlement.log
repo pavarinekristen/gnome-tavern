@@ -1,17 +1,17 @@
 # Attack 4: early-settlement
 network:  onyx (onyx-1)
-realm:    gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
-signer:   selo-dev4 (g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq)
+realm:    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
+signer:   selo-dev5 (g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv)
 call:     Settle
 expected: the chain refuses with "rebuttal window is still open"
 
 ## what the CLI returned on broadcast
 GAS WANTED: 10000000
 GAS USED:   3618056
-HEIGHT:     1907089
+HEIGHT:     1907816
 EVENTS:     []
 INFO:       vm.version=v1.9.0-rc.2
-TX HASH:    y6M1E11hyMI8aZQ+RpAtoTKfF1hjeIwcmYcDgGFqrww=
+TX HASH:    6DO3KjSU3PgbyCZ+wqfea3JiybPeZtVkpIaBnLrg0Rc=
 --= Error =--
 Data: selo: the rebuttal window is still open, wait for the deadline
 Msg Traces:
@@ -21,7 +21,7 @@ Msg Traces:
     0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103 - VM panic: selo: the rebuttal window is still open, wait for the deadline
 Stacktrace:
 panic: selo: the rebuttal window is still open, wait for the deadline
-Settle at gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo/selo.gno:258
+Settle at gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/selo.gno:266
 Stack Trace:
     0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:88
     1  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103
@@ -35,8 +35,8 @@ Stack Trace:
 ## what the chain decided
 result:  refused by the chain, the transaction is in a block and failed
 message: selo: the rebuttal window is still open, wait for the deadline
-where:   Settle at gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo/selo.gno:258
+where:   Settle at gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/selo.gno:266
 
 ## verdict
 OK: the transaction failed, and failed by the right rule.
-link: https://gnoscan.io/transactions/details?txhash=y6M1E11hyMI8aZQ+RpAtoTKfF1hjeIwcmYcDgGFqrww=&chainId=onyx-1
+link: https://gnoscan.io/transactions/details?txhash=6DO3KjSU3PgbyCZ+wqfea3JiybPeZtVkpIaBnLrg0Rc=&chainId=onyx-1

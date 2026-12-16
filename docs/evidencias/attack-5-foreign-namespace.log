@@ -1,27 +1,27 @@
 # Attack 5: foreign-namespace
 network:  onyx (onyx-1)
-realm:    gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
-signer:   selo-dev4 (g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq)
+realm:    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
+signer:   selo-dev5 (g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv)
 call:     Register
 expected: the chain refuses with "you can only seal a path in your own namespace"
 
 ## what the CLI returned on broadcast
 GAS WANTED: 10000000
 GAS USED:   3232190
-HEIGHT:     1907094
+HEIGHT:     1907822
 EVENTS:     []
 INFO:       vm.version=v1.9.0-rc.2
-TX HASH:    2RlmRY89xYudhWavwocpmncRQIwo38tXvK+1tEC3xNw=
+TX HASH:    TpS3edVgm8k0ukslYv8bf2gmPDQRxm4j1l0HxV2wxi4=
 --= Error =--
-Data: selo: you can only seal a path in your own namespace, gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/<name>
+Data: selo: you can only seal a path in your own namespace, gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/<name>
 Msg Traces:
     0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =--
-Data: errors.FmtError{format:"selo: you can only seal a path in your own namespace, gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/<name>", args:[]interface {}(nil)}
+Data: errors.FmtError{format:"selo: you can only seal a path in your own namespace, gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/<name>", args:[]interface {}(nil)}
 Msg Traces:
-    0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103 - VM panic: selo: you can only seal a path in your own namespace, gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/<name>
+    0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103 - VM panic: selo: you can only seal a path in your own namespace, gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/<name>
 Stacktrace:
-panic: selo: you can only seal a path in your own namespace, gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/<name>
-Register at gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo/selo.gno:129
+panic: selo: you can only seal a path in your own namespace, gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/<name>
+Register at gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/selo.gno:129
 Stack Trace:
     0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:88
     1  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103
@@ -34,8 +34,8 @@ Stack Trace:
 
 ## what the chain decided
 result:  refused by the chain, the transaction is in a block and failed
-message: selo: you can only seal a path in your own namespace, gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/\u003cname\u003e
+message: selo: you can only seal a path in your own namespace, gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/\u003cname\u003e
 
 ## verdict
 OK: the transaction failed, and failed by the right rule.
-link: https://gnoscan.io/transactions/details?txhash=2RlmRY89xYudhWavwocpmncRQIwo38tXvK+1tEC3xNw=&chainId=onyx-1
+link: https://gnoscan.io/transactions/details?txhash=TpS3edVgm8k0ukslYv8bf2gmPDQRxm4j1l0HxV2wxi4=&chainId=onyx-1

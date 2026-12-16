@@ -1,79 +1,62 @@
 # Deploy of the Seal of Powers
 network:  onyx (onyx-1)
 rpc:      https://rpc.onyx.testnets.gno.land:443
-key:      selo-dev4
-address:  g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq
-pkgpath:  gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
-balance:  49960000ugnot
+key:      selo-dev5
+address:  g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv
+pkgpath:  gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
+balance:  50000000ugnot
 
 ## 1. dry run, nothing published (-simulate only)
 Enter password.
 
 OK!
 GAS WANTED: 35000000
-GAS USED:   21978009
+GAS USED:   22300116
 HEIGHT:     0
 EVENTS:     []
-INFO:       estimated gas usage: 21978009 (suggested, with 5% margin: 23076910), gas fee: 23077ugnot, current gas price: 1ugnot/1000gas
+INFO:       estimated gas usage: 22300116 (suggested, with 5% margin: 23415122), gas fee: 23416ugnot, current gas price: 1ugnot/1000gas
 
 TX HASH:    
-PKGPATH:    gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
+PKGPATH:    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
 
 ## 2. publishing for real
 Enter password.
+
+OK!
 GAS WANTED: 35000000
-GAS USED:   1324007
-HEIGHT:     1906998
+GAS USED:   22300106
+HEIGHT:     1907563
 EVENTS:     []
-INFO:       vm.version=v1.9.0-rc.2
-TX HASH:    VYnUdFAojZokBtTknV5rtz+i1z8LrCBLsOTG7JZLXqs=
-PKGPATH:    gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
---= Error =--
-Data: package already exists
-Msg Traces:
-    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =--
-Data: vm.PkgExistError{abciError:vm.abciError{}}
-Msg Traces:
-    0  github.com/gnolang/gno/gno.land/pkg/sdk/vm/errors.go:81 - package already exists: gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
-Stack Trace:
-    0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:93
-    1  github.com/gnolang/gno/gno.land/pkg/sdk/vm/errors.go:81
-    2  github.com/gnolang/gno/gno.land/pkg/sdk/vm/keeper.go:933
-    3  github.com/gnolang/gno/gno.land/pkg/sdk/vm/handler.go:47
-    4  github.com/gnolang/gno/gno.land/pkg/sdk/vm/handler.go:30
-    5  github.com/gnolang/gno/tm2/pkg/sdk/baseapp.go:833
-    6  github.com/gnolang/gno/tm2/pkg/sdk/baseapp.go:1104
-    7  github.com/gnolang/gno/tm2/pkg/sdk/baseapp.go:720
-    8  github.com/gnolang/gno/tm2/pkg/bft/abci/client/local_client.go:95
-    9  github.com/gnolang/gno/tm2/pkg/bft/appconn/app_conn.go:74
-   10  github.com/gnolang/gno/tm2/pkg/bft/state/execution.go:341
-... 12 more lines elided,events:[]
---= /Error =--
+INFO:       
+TX HASH:    /F0a6evRmFS3vrzJW2xIiWadRIlCoFqWsfKoZA/7xOo=
+PKGPATH:    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
 
 ## 3. what the network says is there
 published files:
-gnomod.toml
-selo.gno
+Data: &vm.InvalidPackageError{abciError:vm.abciError{}}
+Msg Traces:
+    0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103 - package "gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo" is not available
+Stack Trace:
+    0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:93
+    1  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103
 
-storage charged right now: storage: 16352, deposit: 1635200
+storage charged right now: 
   (bytes and deposit in ugnot, at 100 ugnot per byte. This is the realm
    today: source plus every seal written since. It is not the cost of
    the deploy, which is in section 4.)
 
 the realm's page, first lines:
-# Selo de Poderes
-
-Who can drain this realm? The seal answers, and records forever who answered wrong.
-
-0 seals, 0 contested, 0 broken.
-
+Data: vm.InvalidPkgPathError{abciError:vm.abciError{}}
+Msg Traces:
+    0  github.com/gnolang/gno/gno.land/pkg/sdk/vm/errors.go:89 - package not found: gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
+Stack Trace:
+    0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:93
+    1  github.com/gnolang/gno/gno.land/pkg/sdk/vm/errors.go:89
 
 ## 4. deploy cost, added up
 (storage measured right after the deploy, before any seal was written)
-gas fee (full -gas-fee value): 40000 ugnot
-storage deposit:               1635200 ugnot
-total:                         1675200 ugnot = 1.675200 GNOT
+could not read the deposit from the network
 
 ## 5. links
-transaction: https://gnoscan.io/transactions/details?txhash=VYnUdFAojZokBtTknV5rtz+i1z8LrCBLsOTG7JZLXqs=&chainId=onyx-1
-page:        https://onyx.testnets.gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
+transaction: https://gnoscan.io/transactions/details?txhash=/F0a6evRmFS3vrzJW2xIiWadRIlCoFqWsfKoZA/7xOo=&chainId=onyx-1
+page:        https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
