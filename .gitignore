@@ -31,3 +31,7 @@ video/slides/*.pendente
 
 # The example video from a previous project, kept only as a style reference.
 exemplo-video/
+
+# Python bytecode
+__pycache__/
+*.pyc
