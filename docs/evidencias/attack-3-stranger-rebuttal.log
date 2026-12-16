@@ -1,17 +1,17 @@
 # Attack 3: stranger-rebuttal
 network:  onyx (onyx-1)
-realm:    gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo
-signer:   selo-dev2 (g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0)
+realm:    gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
+signer:   selo-dev4 (g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq)
 call:     Rebut
 expected: the chain refuses with "only the declarer can rebut"
 
 ## what the CLI returned on broadcast
 GAS WANTED: 10000000
-GAS USED:   3236120
-HEIGHT:     1902008
+GAS USED:   3421731
+HEIGHT:     1907083
 EVENTS:     []
 INFO:       vm.version=v1.9.0-rc.2
-TX HASH:    uUnMkaE7WlIOh+TKQqkjRHU7pq7CMFlaMNE6bwxmdug=
+TX HASH:    UZRg790kKJjDTw+1xD5NQj1eaMp/FPrzHAUxIKiOUrc=
 --= Error =--
 Data: selo: only the declarer can rebut
 Msg Traces:
@@ -21,7 +21,7 @@ Msg Traces:
     0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103 - VM panic: selo: only the declarer can rebut
 Stacktrace:
 panic: selo: only the declarer can rebut
-Rebut at gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo/selo.gno:147
+Rebut at gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo/selo.gno:225
 Stack Trace:
     0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:88
     1  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103
@@ -35,8 +35,8 @@ Stack Trace:
 ## what the chain decided
 result:  refused by the chain, the transaction is in a block and failed
 message: selo: only the declarer can rebut
-where:   Rebut at gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo/selo.gno:147
+where:   Rebut at gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo/selo.gno:225
 
 ## verdict
 OK: the transaction failed, and failed by the right rule.
-link: https://gnoscan.io/transactions/details?txhash=uUnMkaE7WlIOh+TKQqkjRHU7pq7CMFlaMNE6bwxmdug=&chainId=onyx-1
+link: https://gnoscan.io/transactions/details?txhash=UZRg790kKJjDTw+1xD5NQj1eaMp/FPrzHAUxIKiOUrc=&chainId=onyx-1

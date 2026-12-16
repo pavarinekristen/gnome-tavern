@@ -1,0 +1,4 @@
+# The on-chain source is compared byte for byte with this tree, and the chain
+# stores LF. A checkout that introduced CRLF would make every verification
+# script report the repository and the network as different.
+* text=auto eol=lf

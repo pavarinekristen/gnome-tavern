@@ -24,7 +24,8 @@ sabotage() {
   echo
   echo "## Sabotage: $name"
   restore
-  sed -i "s|$from|$to|" "$SRC"
+  # The delimiter is @ because the patterns contain | and / but never @.
+  sed -i "s@$from@$to@" "$SRC"
   if ! grep -q 'SABOTAGED' "$SRC"; then
     echo "ERROR: the sabotage was not applied, the pattern did not match"
     failures=$((failures + 1))
@@ -57,14 +58,27 @@ sabotage() {
     'TestRegisterRejectsDuplicate'
 
   sabotage "the rebuttal window stops being enforced, the seal breaks at once" \
-    'if time.Now().Unix() <= c.Deadline {' \
-    'if false { // SABOTAGED' \
+    'if time.Now().Unix() <= deadline {' \
+    'if false \&\& time.Now().Unix() <= deadline { // SABOTAGED' \
     'TestSettleRejectedBeforeDeadline'
 
   sabotage "anyone may rebut on the declarer's behalf" \
     'if cur.Previous().Address() != s.Declarer {' \
     'if false { // SABOTAGED' \
     'TestRebutRejectsStranger'
+
+  # The two rules below were added after a review found that the registry could
+  # be turned into a weapon. Sabotaging them proves the tests that guard the
+  # fixes would actually catch a regression.
+  sabotage "a stranger may seal a path they do not control" \
+    'if !strings.HasPrefix(target, mine) || len(target) == len(mine) {' \
+    'if false { // SABOTAGED' \
+    'TestRegisterRejectsForeignNamespace'
+
+  sabotage "a rebuttal answers only the newest accusation instead of all of them" \
+    'if s.unanswered(i) {' \
+    'if i == len(s.Contests)-1 { // SABOTAGED' \
+    'TestOneRebuttalAnswersEveryStandingContest'
 
   echo
   echo "## Restoring"
@@ -78,7 +92,7 @@ sabotage() {
 
   echo
   if [ "$failures" -eq 0 ]; then
-    echo "VERIFIED: all 3 broken rules brought down the right test. The tests have teeth."
+    echo "VERIFIED: all 5 broken rules brought down the right test. The tests have teeth."
   else
     echo "FAILED: $failures problem(s). See the marked lines above."
   fi

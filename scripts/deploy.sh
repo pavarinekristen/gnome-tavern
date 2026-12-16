@@ -18,8 +18,10 @@ set -u
 . /work/scripts/lib-rede.sh
 
 # addpkg burns more gas than an ordinary call, so the ceiling goes up here.
-GAS_WANTED="${GAS_WANTED_DEPLOY:-20000000}"
-GAS_FEE="${GAS_FEE_DEPLOY:-25000ugnot}"
+# Measured: 21,670,555 gas for a 419 line realm. The ceiling has room for the
+# realm to grow, and the fee only has to cover the ceiling at 1ugnot/1000gas.
+GAS_WANTED="${GAS_WANTED_DEPLOY:-35000000}"
+GAS_FEE="${GAS_FEE_DEPLOY:-40000ugnot}"
 
 LOG="$OUT/deploy-$REDE.log"
 HASHFILE="$OUT/deploy-$REDE.hash"

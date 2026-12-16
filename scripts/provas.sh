@@ -32,9 +32,15 @@ PKG="$(realm_path)" || exit 1
 A1="$(address "$CHAVE")"
 A2="$(address "$CHAVE2")"
 
-# The demonstration target is an openly didactic path, so that no false
-# accusation is hung on a third party's project name.
-DEMO="${DEMO:-gno.land/r/demo/exemplo-didatico-selo}"
+# The demonstration target is a realm the challenger's own address controls,
+# because the registry only accepts a path inside the declarer's namespace, and
+# because hanging a false declaration on somebody else's project name would be
+# exactly the abuse this registry exists to make expensive.
+#
+# It defaults to the previous version of this very registry, which that address
+# really did publish. The declaration made about it will be deliberately false
+# in one field, so that the accusation against it can be true.
+DEMO="${DEMO:-gno.land/r/$(address "$CHAVE2")/selo}"
 
 # call <title> <key> <func> <args...> -> runs it and shows the outcome
 call() {
@@ -60,8 +66,10 @@ call() {
   echo "challenger: $CHAVE2  $A2"
   echo "teaching target: $DEMO"
   echo
-  echo "Both addresses are ours. The seal that will break is a staged"
-  echo "demonstration: the mechanism is real, the dispute is not."
+  echo "Both addresses are ours, so the dispute is staged. What is not staged:"
+  echo "the false declaration really is false, the evidence against it really is"
+  echo "true and checkable, the clock really runs, and the settlement really is"
+  echo "irreversible."
 
   echo
   echo "## 1. the registry seals itself"
@@ -75,25 +83,28 @@ call() {
   echo "## 2. another address contests the declaration"
   call "OpenContest against the realm itself" "$CHAVE2" OpenContest \
     -args "$PKG" \
-    -args "Register() has no access control: any address can seal a path it does not control, so 'no owner' says nothing about who declared it"
+    -args "The declaration says nobody can move funds out. There is no withdraw function, true, but there is also nothing refusing coins sent to this realm's address, and no banker anywhere in the source. Value can enter and can never leave. 'Nobody can withdraw' is true in a way the declaration does not admit."
 
   echo
   echo "## 3. the declarer rebuts, in time"
   call "Rebut" "$CHAVE" Rebut \
     -args "$PKG" \
-    -args "True and deliberate. The seal does not claim the declarer owns the path, it records who declared and keeps the consequence of declaring wrong. The accusation stays on this page next to this answer."
+    -args "Correct, and the declaration stands as written: nobody can withdraw, this realm included. Coins sent here are stuck forever, so do not send any. The accusation is right that the wording undersells the consequence, and it stays on this page beside this answer for exactly that reason."
 
   echo
-  echo "## 4. teaching seal, the one that will stay silent"
-  call "Register of the teaching target" "$CHAVE2" Register \
+  echo "## 4. a declaration that is false on purpose, and will stay silent"
+  echo "The declarer below really does control this path. The 'upgradable: true'"
+  echo "field is the lie: a published Gno.land package path is immutable, so that"
+  echo "realm cannot be upgraded by anyone, including its author."
+  call "Register of the demonstration target" "$CHAVE2" Register \
     -args "$DEMO" \
     -args "nobody" \
     -args "nobody" \
-    -args "false"
+    -args "true"
 
-  call "OpenContest against the teaching target" "$CHAVE" OpenContest \
+  call "OpenContest against the demonstration target" "$CHAVE" OpenContest \
     -args "$DEMO" \
-    -args "Drain(to address) in the published source pays any caller, which contradicts 'nobody can withdraw'"
+    -args "The declaration claims the code can still change. A published package path on Gno.land is immutable: addpkg to an existing path is refused, so no version of this realm can ever replace it. The claim is false and the declarer knows it."
 
   printf '%s\n' "$DEMO" > "$TARGETFILE"
 

@@ -1,6 +1,7 @@
 package selo
 
 import (
+	"chain/runtime"
 	"strings"
 	"testing"
 	"time"
@@ -15,6 +16,12 @@ var (
 	charlie = testutils.TestAddress("charlie")
 )
 
+// path builds a realm path inside an address's own namespace, which is the
+// only kind of path this registry accepts.
+func path(owner address, name string) string {
+	return runtime.ChainDomain() + "/r/" + owner.String() + "/" + name
+}
+
 // skipPastWindow moves the test chain past the rebuttal window. The test
 // machine advances the clock by 5 seconds per block, so the window is converted
 // into blocks here instead of being hardcoded: if the window changes, the tests
@@ -27,10 +34,11 @@ func skipPastWindow() {
 
 func TestRegisterAndRead(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
+	p := path(alice, "boards")
 
-	Register(cross(cur), "gno.land/r/demo/boards", "g1admin", "g1admin", false)
+	Register(cross(cur), p, "g1admin", "g1admin", false)
 
-	s, ok := Get("gno.land/r/demo/boards")
+	s, ok := Get(p)
 	uassert.True(t, ok, "seal should exist")
 	uassert.Equal(t, "g1admin", s.Admin)
 	uassert.Equal(t, StatusDeclared, s.Status)
@@ -48,24 +56,78 @@ func TestRegisterRejectsEmptyTarget(cur realm, t *testing.T) {
 
 func TestRegisterRejectsDuplicate(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
-	Register(cross(cur), "gno.land/r/demo/dup", "g1admin", "g1admin", false)
+	p := path(alice, "dup")
+	Register(cross(cur), p, "g1admin", "g1admin", false)
 
-	testing.SetRealm(testing.NewUserRealm(bob))
-	uassert.AbortsWithMessage(t, cur, "selo: this realm already has a seal: gno.land/r/demo/dup", func(cur realm) {
-		Register(cross(cur), "gno.land/r/demo/dup", "g1other", "g1other", false)
+	uassert.AbortsWithMessage(t, cur, "selo: this realm already has a seal: "+p, func(cur realm) {
+		Register(cross(cur), p, "g1other", "g1other", false)
 	})
+}
+
+// --- who may seal what ---
+//
+// Without this rule a stranger could seal a path they do not control, contest
+// their own declaration, stay silent, and leave somebody else's project marked
+// broken forever, with the real owner locked out because a seal is never
+// overwritten. These three tests guard the whole attack.
+//
+// They check the message with AbortsContains rather than AbortsWithMessage
+// because uassert runs the callback with its own realm threaded in, so the
+// address named in the full message is the test machine's, not the one the
+// surrounding testing.SetRealm selected. The part that matters, the rule being
+// enforced, is the same either way.
+const notYourNamespace = "selo: you can only seal a path in your own namespace"
+
+func TestRegisterRejectsForeignNamespace(cur realm, t *testing.T) {
+	victim := path(alice, "victim")
+
+	uassert.AbortsContains(t, cur, notYourNamespace, func(cur realm) {
+		Register(cross(cur), victim, "a stranger says alice is a thief", "a stranger", true)
+	})
+
+	_, ok := Get(victim)
+	uassert.False(t, ok, "nothing was recorded against the victim")
+}
+
+func TestRegisterRejectsBareNamespace(cur realm, t *testing.T) {
+	// The namespace prefix itself is not a realm, and allowing it would let an
+	// address sit on a whole namespace with one seal.
+	uassert.AbortsContains(t, cur, notYourNamespace, func(cur realm) {
+		Register(cross(cur), namespaceOf(alice), "g1admin", "nobody", false)
+	})
+}
+
+func TestStrangerCannotBrandAnyoneBroken(cur realm, t *testing.T) {
+	victim := path(alice, "honest")
+
+	// A stranger tries every door: seal it, or contest a seal that is not there.
+	uassert.AbortsContains(t, cur, notYourNamespace, func(cur realm) {
+		Register(cross(cur), victim, "nobody", "nobody", false)
+	})
+	uassert.AbortsWithMessage(t, cur, "selo: no seal for this realm: "+victim, func(cur realm) {
+		OpenContest(cross(cur), victim, "I say this realm is a rug")
+	})
+
+	// Alice is still free to make her own declaration afterwards.
+	testing.SetRealm(testing.NewUserRealm(alice))
+	Register(cross(cur), victim, "nobody", "nobody", false)
+	s, ok := Get(victim)
+	uassert.True(t, ok, "the owner can still declare")
+	uassert.Equal(t, alice.String(), s.Declarer.String())
+	uassert.Equal(t, StatusDeclared, s.Status)
 }
 
 // --- contest ---
 
 func TestContestOpens(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
-	Register(cross(cur), "gno.land/r/demo/open", "g1admin", "nobody", false)
+	p := path(alice, "open")
+	Register(cross(cur), p, "g1admin", "nobody", false)
 
 	testing.SetRealm(testing.NewUserRealm(bob))
-	OpenContest(cross(cur), "gno.land/r/demo/open", "Withdraw() at line 42 lets the admin move the whole balance")
+	OpenContest(cross(cur), p, "Withdraw() at line 42 lets the admin move the whole balance")
 
-	s, _ := Get("gno.land/r/demo/open")
+	s, _ := Get(p)
 	uassert.Equal(t, StatusContested, s.Status)
 	uassert.Equal(t, 1, len(s.Contests))
 
@@ -80,77 +142,179 @@ func TestContestOpens(cur realm, t *testing.T) {
 
 func TestContestRejectsUnknownTarget(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(bob))
+	ghost := path(alice, "ghost")
 
-	uassert.AbortsWithMessage(t, cur, "selo: no seal for this realm: gno.land/r/demo/ghost", func(cur realm) {
-		OpenContest(cross(cur), "gno.land/r/demo/ghost", "there is nothing here")
+	uassert.AbortsWithMessage(t, cur, "selo: no seal for this realm: "+ghost, func(cur realm) {
+		OpenContest(cross(cur), ghost, "there is nothing here")
 	})
 }
 
 func TestContestRejectsEmptyEvidence(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
-	Register(cross(cur), "gno.land/r/demo/noevidence", "g1admin", "nobody", false)
+	p := path(alice, "noevidence")
+	Register(cross(cur), p, "g1admin", "nobody", false)
 
 	testing.SetRealm(testing.NewUserRealm(bob))
 	uassert.AbortsWithMessage(t, cur,
 		"selo: evidence is empty, say which function contradicts the declaration",
 		func(cur realm) {
-			OpenContest(cross(cur), "gno.land/r/demo/noevidence", "   ")
+			OpenContest(cross(cur), p, "   ")
 		})
 }
 
-func TestContestRejectsSecondOpenContest(cur realm, t *testing.T) {
+func TestChallengerCannotStackContests(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
-	Register(cross(cur), "gno.land/r/demo/flood", "g1admin", "nobody", false)
+	p := path(alice, "stack")
+	Register(cross(cur), p, "g1admin", "nobody", false)
 
-	testing.SetRealm(testing.NewUserRealm(bob))
-	OpenContest(cross(cur), "gno.land/r/demo/flood", "Drain() ignores the declared admin")
-
-	testing.SetRealm(testing.NewUserRealm(charlie))
+	// Both calls go through uassert so that both run as the same caller; that
+	// is the whole point of the test, and testing.SetRealm does not reach
+	// inside the callback.
+	uassert.NotAborts(t, cur, func(cur realm) {
+		OpenContest(cross(cur), p, "Drain() ignores the declared admin")
+	})
 	uassert.AbortsWithMessage(t, cur,
-		"selo: this seal already has an open contest: gno.land/r/demo/flood",
+		"selo: you already have an open contest on this seal: "+p,
 		func(cur realm) {
-			OpenContest(cross(cur), "gno.land/r/demo/flood", "me too")
+			OpenContest(cross(cur), p, "and another thing")
 		})
+
+	s, _ := Get(p)
+	uassert.Equal(t, 1, len(s.Contests), "one address, one standing accusation")
+}
+
+// TestSelfContestCannotBlockOthers is the regression test for the attack that
+// an exclusive single-contest slot made possible: a declarer could occupy the
+// only slot with a worthless accusation against themselves, answer it just
+// before the deadline, open another, and keep every real challenger out
+// forever. Contests no longer exclude each other, so the attack has nothing to
+// occupy.
+func TestSelfContestCannotBlockOthers(cur realm, t *testing.T) {
+	testing.SetRealm(testing.NewUserRealm(alice))
+	p := path(alice, "selfblock")
+	Register(cross(cur), p, "g1admin", "nobody", false)
+
+	// Alice parks a harmless accusation against her own seal.
+	OpenContest(cross(cur), p, "a worthless accusation I intend to answer myself")
+
+	// Bob still gets in with a real one.
+	testing.SetRealm(testing.NewUserRealm(bob))
+	OpenContest(cross(cur), p, "Withdraw() pays any caller, the declaration says nobody")
+
+	s, _ := Get(p)
+	uassert.Equal(t, 2, len(s.Contests), "the real accusation is on the record")
+	uassert.Equal(t, bob.String(), s.Contests[1].Challenger.String())
+	uassert.Equal(t, StatusContested, s.Status)
+
+	// And silence still breaks the seal, so parking an accusation buys nothing.
+	skipPastWindow()
+	testing.SetRealm(testing.NewUserRealm(charlie))
+	Settle(cross(cur), p)
+
+	s, _ = Get(p)
+	uassert.Equal(t, StatusBroken, s.Status, "self-contesting did not save the seal")
 }
 
 // --- rebuttal ---
 
 func TestRebutClosesContest(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
-	Register(cross(cur), "gno.land/r/demo/answered", "g1admin", "nobody", false)
+	p := path(alice, "answered")
+	Register(cross(cur), p, "g1admin", "nobody", false)
 
 	testing.SetRealm(testing.NewUserRealm(bob))
-	OpenContest(cross(cur), "gno.land/r/demo/answered", "Withdraw() looks open to anyone")
+	OpenContest(cross(cur), p, "Withdraw() looks open to anyone")
 
 	testing.SetRealm(testing.NewUserRealm(alice))
-	Rebut(cross(cur), "gno.land/r/demo/answered", "Withdraw() is guarded at line 18, see the assert above it")
+	Rebut(cross(cur), p, "Withdraw() is guarded at line 18, see the assert above it")
 
-	s, _ := Get("gno.land/r/demo/answered")
+	s, _ := Get(p)
 	uassert.Equal(t, StatusDeclared, s.Status)
 	uassert.Equal(t, OutcomeRebutted, s.Contests[0].Outcome)
 	uassert.True(t, strings.Contains(s.Contests[0].Rebuttal, "guarded at line 18"), "rebuttal is recorded")
 	uassert.Equal(t, 1, len(s.Contests), "the accusation is kept, not deleted")
 }
 
-func TestRebutRejectsStranger(cur realm, t *testing.T) {
+// TestOneRebuttalAnswersEveryStandingContest is what keeps an honest declarer
+// from being out-spent by a crowd: three challengers pay three storage
+// deposits, and one transaction answers all three.
+func TestOneRebuttalAnswersEveryStandingContest(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
-	Register(cross(cur), "gno.land/r/demo/stranger", "g1admin", "nobody", false)
+	p := path(alice, "crowd")
+	Register(cross(cur), p, "g1admin", "nobody", false)
+
+	for _, who := range []address{bob, charlie, testutils.TestAddress("dave")} {
+		testing.SetRealm(testing.NewUserRealm(who))
+		OpenContest(cross(cur), p, "the declaration is false, says "+who.String())
+	}
+
+	testing.SetRealm(testing.NewUserRealm(alice))
+	Rebut(cross(cur), p, "one answer to all three, with the reasoning")
+
+	s, _ := Get(p)
+	uassert.Equal(t, StatusDeclared, s.Status)
+	uassert.Equal(t, 3, len(s.Contests))
+	for i := range s.Contests {
+		uassert.Equal(t, OutcomeRebutted, s.Contests[i].Outcome, "every accusation was answered")
+	}
+	uassert.Equal(t, -1, s.firstUnanswered(), "nothing is left standing")
+
+	// Settling now finds nothing to settle, even after the deadlines pass.
+	skipPastWindow()
+	uassert.AbortsWithMessage(t, cur, "selo: no open contest on this seal: "+p, func(cur realm) {
+		Settle(cross(cur), p)
+	})
+}
+
+// A rebuttal only covers what was already on the record. An accusation opened
+// after it still has to be answered on its own.
+func TestRebuttalDoesNotCoverLaterContests(cur realm, t *testing.T) {
+	testing.SetRealm(testing.NewUserRealm(alice))
+	p := path(alice, "later")
+	Register(cross(cur), p, "g1admin", "nobody", false)
 
 	testing.SetRealm(testing.NewUserRealm(bob))
-	OpenContest(cross(cur), "gno.land/r/demo/stranger", "Withdraw() is open")
+	OpenContest(cross(cur), p, "first accusation")
+	testing.SetRealm(testing.NewUserRealm(alice))
+	Rebut(cross(cur), p, "answering the first one")
+
+	testing.SkipHeights(2)
+	testing.SetRealm(testing.NewUserRealm(charlie))
+	OpenContest(cross(cur), p, "second accusation, after the answer")
+
+	s, _ := Get(p)
+	uassert.Equal(t, StatusContested, s.Status)
+	uassert.True(t, s.firstUnanswered() == 1, "the later accusation stands on its own")
+
+	skipPastWindow()
+	Settle(cross(cur), p)
+	s, _ = Get(p)
+	uassert.Equal(t, StatusBroken, s.Status)
+	uassert.Equal(t, OutcomeRebutted, s.Contests[0].Outcome, "the answered one stays answered")
+	uassert.Equal(t, OutcomeSustained, s.Contests[1].Outcome)
+}
+
+func TestRebutRejectsStranger(cur realm, t *testing.T) {
+	testing.SetRealm(testing.NewUserRealm(alice))
+	p := path(alice, "stranger")
+	Register(cross(cur), p, "g1admin", "nobody", false)
+
+	testing.SetRealm(testing.NewUserRealm(bob))
+	OpenContest(cross(cur), p, "Withdraw() is open")
 
 	testing.SetRealm(testing.NewUserRealm(charlie))
 	uassert.AbortsWithMessage(t, cur, "selo: only the declarer can rebut", func(cur realm) {
-		Rebut(cross(cur), "gno.land/r/demo/stranger", "not my seal, but let me answer anyway")
+		Rebut(cross(cur), p, "not my seal, but let me answer anyway")
 	})
 }
 
 func TestRebutRejectsWhenNoContestIsOpen(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
-	Register(cross(cur), "gno.land/r/demo/quiet", "g1admin", "nobody", false)
+	p := path(alice, "quiet")
+	Register(cross(cur), p, "g1admin", "nobody", false)
 
-	uassert.AbortsWithMessage(t, cur, "selo: no open contest on this seal: gno.land/r/demo/quiet", func(cur realm) {
-		Rebut(cross(cur), "gno.land/r/demo/quiet", "answering nothing")
+	uassert.AbortsWithMessage(t, cur, "selo: no open contest on this seal: "+p, func(cur realm) {
+		Rebut(cross(cur), p, "answering nothing")
 	})
 }
 
@@ -158,61 +322,84 @@ func TestRebutRejectsWhenNoContestIsOpen(cur realm, t *testing.T) {
 
 func TestSettleRejectedBeforeDeadline(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
-	Register(cross(cur), "gno.land/r/demo/early", "g1admin", "nobody", false)
+	p := path(alice, "early")
+	Register(cross(cur), p, "g1admin", "nobody", false)
 
 	testing.SetRealm(testing.NewUserRealm(bob))
-	OpenContest(cross(cur), "gno.land/r/demo/early", "Withdraw() is open")
+	OpenContest(cross(cur), p, "Withdraw() is open")
 
 	uassert.AbortsWithMessage(t, cur,
 		"selo: the rebuttal window is still open, wait for the deadline",
 		func(cur realm) {
-			Settle(cross(cur), "gno.land/r/demo/early")
+			Settle(cross(cur), p)
 		})
 
-	s, _ := Get("gno.land/r/demo/early")
+	s, _ := Get(p)
 	uassert.Equal(t, StatusContested, s.Status, "the seal is untouched")
 }
 
 func TestSilenceBreaksTheSeal(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
-	Register(cross(cur), "gno.land/r/demo/silent", "g1admin", "g1admin", false)
+	p := path(alice, "silent")
+	Register(cross(cur), p, "g1admin", "g1admin", false)
 
 	testing.SetRealm(testing.NewUserRealm(bob))
-	OpenContest(cross(cur), "gno.land/r/demo/silent", "Drain() at line 70 pays an address the declaration never mentions")
+	OpenContest(cross(cur), p, "Drain() at line 70 pays an address the declaration never mentions")
 
 	skipPastWindow()
 
 	// Anyone can settle, not just the challenger.
 	testing.SetRealm(testing.NewUserRealm(charlie))
-	Settle(cross(cur), "gno.land/r/demo/silent")
+	Settle(cross(cur), p)
 
-	s, _ := Get("gno.land/r/demo/silent")
+	s, _ := Get(p)
 	uassert.Equal(t, StatusBroken, s.Status)
 	uassert.Equal(t, OutcomeSustained, s.Contests[0].Outcome)
 }
 
-func TestBrokenSealStaysBroken(cur realm, t *testing.T) {
+func TestSettleSustainsEveryExpiredContest(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
-	Register(cross(cur), "gno.land/r/demo/forever", "g1admin", "g1admin", false)
+	p := path(alice, "allexpired")
+	Register(cross(cur), p, "g1admin", "nobody", false)
 
 	testing.SetRealm(testing.NewUserRealm(bob))
-	OpenContest(cross(cur), "gno.land/r/demo/forever", "Drain() ignores the declared admin")
+	OpenContest(cross(cur), p, "first unanswered accusation")
+	testing.SetRealm(testing.NewUserRealm(charlie))
+	OpenContest(cross(cur), p, "second unanswered accusation")
+
 	skipPastWindow()
-	Settle(cross(cur), "gno.land/r/demo/forever")
+	Settle(cross(cur), p)
+
+	s, _ := Get(p)
+	uassert.Equal(t, StatusBroken, s.Status)
+	uassert.Equal(t, OutcomeSustained, s.Contests[0].Outcome)
+	uassert.Equal(t, OutcomeSustained, s.Contests[1].Outcome,
+		"the declarer let both run out, so both are sustained")
+}
+
+func TestBrokenSealStaysBroken(cur realm, t *testing.T) {
+	testing.SetRealm(testing.NewUserRealm(alice))
+	p := path(alice, "forever")
+	Register(cross(cur), p, "g1admin", "g1admin", false)
+
+	testing.SetRealm(testing.NewUserRealm(bob))
+	OpenContest(cross(cur), p, "Drain() ignores the declared admin")
+	skipPastWindow()
+	Settle(cross(cur), p)
 
 	// No new contest, no new declaration, no rebuttal can clear it.
-	uassert.AbortsWithMessage(t, cur, "selo: this seal is already broken: gno.land/r/demo/forever", func(cur realm) {
-		OpenContest(cross(cur), "gno.land/r/demo/forever", "trying to reopen")
+	uassert.AbortsWithMessage(t, cur, "selo: this seal is already broken: "+p, func(cur realm) {
+		OpenContest(cross(cur), p, "trying to reopen")
 	})
-	uassert.AbortsWithMessage(t, cur, "selo: no open contest on this seal: gno.land/r/demo/forever", func(cur realm) {
-		Rebut(cross(cur), "gno.land/r/demo/forever", "too late")
+	uassert.AbortsWithMessage(t, cur, "selo: no open contest on this seal: "+p, func(cur realm) {
+		Rebut(cross(cur), p, "too late")
 	})
 	testing.SetRealm(testing.NewUserRealm(alice))
-	uassert.AbortsWithMessage(t, cur, "selo: this realm already has a seal: gno.land/r/demo/forever", func(cur realm) {
-		Register(cross(cur), "gno.land/r/demo/forever", "g1clean", "nobody", false)
+	uassert.AbortsWithMessage(t, cur, "selo: this realm already has a seal: "+p, func(cur realm) {
+		Register(cross(cur), p, "g1clean", "nobody", false)
 	})
 
-	s, _ := Get("gno.land/r/demo/forever")
+	s, _ := Get(p)
 	uassert.Equal(t, StatusBroken, s.Status)
 }
 
@@ -220,33 +407,42 @@ func TestBrokenSealStaysBroken(cur realm, t *testing.T) {
 
 func TestRenderListsSeals(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
-	Register(cross(cur), "gno.land/r/demo/rendered", "g1admin", "g1admin", true)
+	p := path(alice, "rendered")
+	Register(cross(cur), p, "g1admin", "g1admin", true)
 
 	page := Render("")
 	uassert.True(t, strings.Contains(page, "Selo de Poderes"), "page carries the title")
-	uassert.True(t, strings.Contains(page, "gno.land/r/demo/rendered"), "page lists the seal")
+	uassert.True(t, strings.Contains(page, p), "page lists the seal")
 	uassert.True(t, strings.Contains(page, "No admin key exists in this realm"), "page states the trust model")
+	uassert.True(t, strings.Contains(page, "can be marked broken here by a stranger"),
+		"page states who is allowed to register")
 
-	one := Render("/gno.land/r/demo/rendered")
+	one := Render("/" + p)
 	uassert.True(t, strings.Contains(one, "upgradable: true"), "detail shows the upgradable claim")
 	uassert.True(t, strings.Contains(one, "No contest has ever been opened"), "detail says there is no contest")
 }
 
 func TestRenderShowsContestAndRebuttal(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
-	Register(cross(cur), "gno.land/r/demo/shown", "g1admin", "nobody", false)
+	p := path(alice, "shown")
+	Register(cross(cur), p, "g1admin", "nobody", false)
 
 	testing.SetRealm(testing.NewUserRealm(bob))
-	OpenContest(cross(cur), "gno.land/r/demo/shown", "Withdraw() at line 42 is open to anyone")
+	OpenContest(cross(cur), p, "Withdraw() at line 42 is open to anyone")
+
+	page := Render("/" + p)
+	uassert.True(t, strings.Contains(page, "The declarer has until"), "page shows the running deadline")
 
 	testing.SetRealm(testing.NewUserRealm(alice))
-	Rebut(cross(cur), "gno.land/r/demo/shown", "line 42 is guarded, see the assert at line 40")
+	Rebut(cross(cur), p, "line 42 is guarded, see the assert at line 40")
 
-	page := Render("/gno.land/r/demo/shown")
+	page = Render("/" + p)
 	uassert.True(t, strings.Contains(page, "Contests (1, kept forever)"), "page keeps the contest")
 	uassert.True(t, strings.Contains(page, "line 42 is open to anyone"), "page shows the accusation")
 	uassert.True(t, strings.Contains(page, "guarded, see the assert"), "page shows the rebuttal")
 	uassert.True(t, strings.Contains(page, OutcomeRebutted), "page shows the outcome")
+	uassert.False(t, strings.Contains(page, "The declarer has until"),
+		"the deadline line is gone once nothing is standing")
 }
 
 func TestRenderUnknownTarget(t *testing.T) {
@@ -257,10 +453,11 @@ func TestRenderUnknownTarget(t *testing.T) {
 func TestCountTracksTotals(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
 	beforeTotal, _, beforeBroken := Count()
+	p := path(alice, "counted")
 
-	Register(cross(cur), "gno.land/r/demo/counted", "g1admin", "g1admin", false)
+	Register(cross(cur), p, "g1admin", "g1admin", false)
 	testing.SetRealm(testing.NewUserRealm(bob))
-	OpenContest(cross(cur), "gno.land/r/demo/counted", "Drain() ignores the declaration")
+	OpenContest(cross(cur), p, "Drain() ignores the declaration")
 
 	total, contested, broken := Count()
 	uassert.Equal(t, beforeTotal+1, total)
@@ -272,15 +469,16 @@ func TestCountTracksTotals(cur realm, t *testing.T) {
 // evidence log carries the real output and not a description of it.
 func TestRenderSnapshot(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
-	Register(cross(cur), "gno.land/r/demo/snapshot", "g1alice", "g1alice", false)
+	p := path(alice, "snapshot")
+	Register(cross(cur), p, "g1alice", "g1alice", false)
 
 	testing.SetRealm(testing.NewUserRealm(bob))
-	OpenContest(cross(cur), "gno.land/r/demo/snapshot", "Withdraw() at line 42 pays any caller, the declaration says only g1alice")
+	OpenContest(cross(cur), p, "Withdraw() at line 42 pays any caller, the declaration says only g1alice")
 	skipPastWindow()
-	Settle(cross(cur), "gno.land/r/demo/snapshot")
+	Settle(cross(cur), p)
 
-	println("----- page: /r/selo -----")
+	println("----- page: the registry -----")
 	println(Render(""))
-	println("----- page: /r/selo:gno.land/r/demo/snapshot -----")
-	println(Render("/gno.land/r/demo/snapshot"))
+	println("----- page: one seal -----")
+	println(Render("/" + p))
 }

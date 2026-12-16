@@ -1,17 +1,17 @@
 # Attack 1: unknown-target
 network:  onyx (onyx-1)
-realm:    gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo
-signer:   selo-dev2 (g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0)
+realm:    gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
+signer:   selo-dev4 (g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq)
 call:     OpenContest
 expected: the chain refuses with "no seal for this realm"
 
 ## what the CLI returned on broadcast
 GAS WANTED: 10000000
-GAS USED:   3082931
-HEIGHT:     1901999
+GAS USED:   3117271
+HEIGHT:     1907072
 EVENTS:     []
 INFO:       vm.version=v1.9.0-rc.2
-TX HASH:    kAAWZ95GlXw14vHRgPP4xuMdRPRfRfzo1xaqIKvQ9Wo=
+TX HASH:    L/S5demDaCutkt5l5F8gW52iZQqRdoCthYiPD32dAlA=
 --= Error =--
 Data: selo: no seal for this realm: gno.land/r/demo/selo-nao-existe
 Msg Traces:
@@ -21,8 +21,8 @@ Msg Traces:
     0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103 - VM panic: selo: no seal for this realm: gno.land/r/demo/selo-nao-existe
 Stacktrace:
 panic: selo: no seal for this realm: gno.land/r/demo/selo-nao-existe
-mustGet at gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo/selo.gno:182
-OpenContest at gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo/selo.gno:115
+mustGet at gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo/selo.gno:280
+OpenContest at gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo/selo.gno:164
 Stack Trace:
     0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:88
     1  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103
@@ -35,8 +35,8 @@ Stack Trace:
 ## what the chain decided
 result:  refused by the chain, the transaction is in a block and failed
 message: selo: no seal for this realm: gno.land/r/demo/selo-nao-existe
-where:   mustGet at gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo/selo.gno:182
+where:   mustGet at gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo/selo.gno:280
 
 ## verdict
 OK: the transaction failed, and failed by the right rule.
-link: https://gnoscan.io/transactions/details?txhash=kAAWZ95GlXw14vHRgPP4xuMdRPRfRfzo1xaqIKvQ9Wo=&chainId=onyx-1
+link: https://gnoscan.io/transactions/details?txhash=L/S5demDaCutkt5l5F8gW52iZQqRdoCthYiPD32dAlA=&chainId=onyx-1

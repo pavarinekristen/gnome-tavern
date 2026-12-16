@@ -81,11 +81,11 @@ attack 1 unknown-target "$CHAVE" \
   -args "$GHOST" \
   -args "there is no seal here, this contest should never be recorded"
 
-attack 2 repeat-contest "$CHAVE2" \
-  "already has an open contest" \
+attack 2 repeat-contest "$CHAVE" \
+  "you already have an open contest" \
   OpenContest \
   -args "$DEMO" \
-  -args "piling a second accusation on top of the open one, to bury it in noise"
+  -args "the same address piling a second accusation on top of its own open one"
 
 attack 3 stranger-rebuttal "$CHAVE" \
   "only the declarer can rebut" \
@@ -98,9 +98,21 @@ attack 4 early-settlement "$CHAVE" \
   Settle \
   -args "$DEMO"
 
+# The one that matters most. Without this rule anybody could seal a path they do
+# not control, contest their own declaration, stay silent, and leave somebody
+# else's project marked broken forever, with the real owner locked out because a
+# seal is never overwritten.
+attack 5 foreign-namespace "$CHAVE" \
+  "you can only seal a path in your own namespace" \
+  Register \
+  -args "gno.land/r/$(address "$CHAVE2")/stolen" \
+  -args "I do not control this path and I am declaring about it anyway" \
+  -args "whoever I feel like naming" \
+  -args "true"
+
 echo "## Attack summary"
 if [ "$failures" -eq 0 ]; then
-  echo "VERIFIED: all 4 attacks were refused by the chain, each by the right rule."
+  echo "VERIFIED: all 5 attacks were refused by the chain, each by the right rule."
 else
   echo "FAILED: $failures attack(s) did not end as expected. See the logs."
 fi

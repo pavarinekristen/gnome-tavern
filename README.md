@@ -17,11 +17,11 @@ keeps, and nothing can undo it.
 | What | Where |
 |---|---|
 | **Mainnet** | `TODO: replace before submitting — see "Mainnet status" below` |
-| **A transaction that worked** — the registry sealing itself | <https://gnoscan.io/transactions/details?txhash=mdtxvBF30j1srUvttxgBbnyVs19t+dO/Vtaek26lV5Q=&chainId=onyx-1> |
-| **A transaction that failed on purpose** — contesting a realm that has no seal | <https://gnoscan.io/transactions/details?txhash=kAAWZ95GlXw14vHRgPP4xuMdRPRfRfzo1xaqIKvQ9Wo=&chainId=onyx-1> |
+| **A transaction that worked** — the registry sealing itself | <https://gnoscan.io/transactions/details?txhash=fYq0d/l7XZS0dROnOM11eBny68GofGMiLGqvATvMKGo=&chainId=onyx-1> |
+| **A transaction that failed on purpose** — contesting a realm that has no seal | <https://gnoscan.io/transactions/details?txhash=L/S5demDaCutkt5l5F8gW52iZQqRdoCthYiPD32dAlA=&chainId=onyx-1> |
 
 Testnet (Onyx, `onyx-1`), live now:
-<https://onyx.testnets.gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo>
+<https://onyx.testnets.gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo>
 
 The failed transaction is the point, not an accident. The whole value of this registry is that a
 wrong move is refused in public and the refusal is permanent. A chain that only shows you the
@@ -38,12 +38,13 @@ git clone <REPO URL> && cd gnome-tavern
 # (see "Why a container" below)
 docker build -f Dockerfile.gno -t gno-dev:local .
 
-# 18 tests, with gas per test and a snapshot of the rendered page
+# 25 tests, with gas per test and a snapshot of the rendered page
 docker run --rm -v "$PWD:/work" -v "$PWD/realm/selo:/gno/examples/gno.land/r/selo" \
   gno-dev:local sh /work/scripts/testes.sh
 
 # the source running on chain, compared byte for byte with this repository
-docker run --rm -v "$PWD:/work" -e CHAVE=selo-dev2 \
+docker run --rm -v "$PWD:/work" \
+  -e PKGPATH=gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo \
   gno-dev:local sh /work/scripts/diff-fonte.sh
 ```
 
@@ -53,13 +54,15 @@ No key, no account and no funds are needed for either command. `diff-fonte.sh` o
 
 ## What the registry does
 
-Four public functions, and none of them has an owner check that a human could abuse.
+Four public functions. Exactly one of them checks who is calling, and it checks the only thing a
+chain can actually prove: that you control the namespace you are writing about. No function
+anywhere grants a privilege to a particular person.
 
 | Function | Who may call it | The rule |
 |---|---|---|
-| `Register(cur, target, admin, canWithdraw, upgradable)` | anyone | never overwrites an existing seal |
-| `OpenContest(cur, target, evidence)` | anyone, including the declarer | evidence required; one open contest at a time |
-| `Rebut(cur, target, answer)` | only the declarer, only before the deadline | the answer is recorded next to the accusation |
+| `Register(cur, target, admin, canWithdraw, upgradable)` | the address that owns the path | only inside your own namespace; never overwrites an existing seal |
+| `OpenContest(cur, target, evidence)` | anyone, including the declarer | evidence required; one standing contest per challenger |
+| `Rebut(cur, target, answer)` | only the declarer, only before the deadline | one answer covers every accusation standing at that moment |
 | `Settle(cur, target)` | anyone, only after the deadline | breaks the seal; nothing undoes it |
 | `Get`, `Count`, `Render` | read only | `Render` draws the registry's own page in gnoweb |
 
@@ -81,6 +84,32 @@ launder a record.
 So there is no admin address in the code, no pause switch, no upgrade hook, and no privileged
 caller anywhere. The only thing that resolves a dispute is time passing. You do not have to trust
 the author of this registry, which is the only honest position for a registry about trust.
+
+### Two rules that exist because a review found the registry could be turned into a weapon
+
+Both of these were added after the first working version, and both replaced a design that looked
+reasonable until somebody priced the attack on it.
+
+**You can only seal a path inside your own namespace.** The first version let anyone seal any path.
+That reads as openness and is actually a loaded gun: seal `gno.land/r/someone-else/their-realm`
+with a false declaration, open a contest against your own declaration, stay silent for a day, and
+that project is marked **broken** in this registry forever, with its real owner unable to ever
+declare anything, because a seal is never overwritten. The whole attack cost about thirty cents.
+A registry built to punish false declarations must not be usable to publish a false declaration
+about somebody else. The price is scope, stated plainly: realms under a named namespace cannot be
+sealed here yet, because this realm cannot prove who controls one.
+
+**Contests no longer exclude each other.** The first version allowed one open contest at a time,
+meaning to stop a flood of accusations from burying an honest declaration. It did the opposite: the
+declarer could contest their own seal with a worthless accusation, answer it a second before the
+deadline, open another, and hold the only slot forever, so no real challenger could ever get in.
+Exclusivity in a registry with no gatekeeper is a lock that whoever moves first gets to keep.
+
+What stops a flood instead is arithmetic. Every contest costs its challenger a storage deposit, and
+a single rebuttal answers every accusation standing when it is written. Ten challengers pay ten
+deposits; the declarer pays one transaction. **The side acting in bad faith is the side that pays
+more**, which is the only durable way to price abuse when nobody is allowed to be in charge. One
+standing contest per challenger address keeps a single address from doing the flooding alone.
 
 ### Why the rebuttal window is 24 hours of block time, not a block count
 
@@ -105,14 +134,14 @@ Measured on a laptop, wall clock, nothing cached:
 |---|---|
 | `docker build` of the toolchain, from scratch, one time only | 145 s |
 | tests | 3 s |
-| sabotage proof | 13 s |
+| sabotage proof | 19 s |
 | on-chain source diff | 3 s |
-| public state audit | 4 s |
-| **total** | **168 s** |
+| public state audit | 3 s |
+| **total** | **173 s** |
 
-Run it again later and the first row drops to zero, leaving 23 seconds.
+Run it again later and the first row drops to zero, leaving 28 seconds.
 
-### 1. The tests pass, and they have teeth — 3 s + 13 s
+### 1. The tests pass, and they have teeth — 3 s + 19 s
 
 ```sh
 docker run --rm -v "$PWD:/work" -v "$PWD/realm/selo:/gno/examples/gno.land/r/selo" \
@@ -121,7 +150,7 @@ docker run --rm -v "$PWD:/work" -v "$PWD/realm/selo:/gno/examples/gno.land/r/sel
   gno-dev:local sh /work/scripts/sabotagem.sh
 ```
 
-18 tests pass, consuming 65,634,134 gas in total (`docs/evidencias/testes.log`).
+25 tests pass, consuming 121,530,268 gas in total (`docs/evidencias/testes.log`).
 
 Tests that pass against broken code are not evidence, so `sabotagem.sh` breaks one rule at a time
 and checks that the *right* test fails (`docs/evidencias/sabotagem.log`):
@@ -131,23 +160,28 @@ and checks that the *right* test fails (`docs/evidencias/sabotagem.log`):
 | a duplicate seal stops being refused | `TestRegisterRejectsDuplicate` |
 | the rebuttal window stops being enforced | `TestSettleRejectedBeforeDeadline` |
 | anyone may rebut on the declarer's behalf | `TestRebutRejectsStranger` |
+| a stranger may seal a path they do not control | `TestRegisterRejectsForeignNamespace` |
+| a rebuttal answers only the newest accusation | `TestOneRebuttalAnswersEveryStandingContest` |
+
+The last two guard the fixes described above. A fix without a test that fails when the fix is
+removed is a comment, not a rule.
 
 The script restores the file itself, and fails if a sabotage slips through or trips the wrong test.
 
 ### 2. The code on chain is this code — 3 s
 
 ```sh
-docker run --rm -v "$PWD:/work" -e CHAVE=selo-dev2 gno-dev:local sh /work/scripts/diff-fonte.sh
+docker run --rm -v "$PWD:/work" \n  -e PKGPATH=gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo \n  gno-dev:local sh /work/scripts/diff-fonte.sh
 ```
 
 ```
-gnomod.toml: identical (80 bytes, sha256 65f16892ef8e925c...)
+gnomod.toml: identical (80 bytes, sha256 2fb34ba127a94dce...)
 gnomod.toml: node stamp, added by the chain and not by us:
     [addpkg]
-      creator = "g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0"
-      height = 1900719
+      creator = "g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq"
+      height = 1906987
       max_deposit = "20000000ugnot"
-selo.gno: identical (10623 bytes, sha256 6dbec18f61257c84...)
+selo.gno: identical (14989 bytes, sha256 3faca71f37cb0345...)
 
 VERIFIED: the code the network runs is exactly this repository.
 ```
@@ -159,11 +193,11 @@ hiding, because that stamp is the proof of who published.
 
 Exit code is 0 only on `VERIFIED`, so it works as a CI step unchanged.
 
-### 3. The public state matches the public page — 4 s
+### 3. The public state matches the public page — 3 s
 
 ```sh
 docker run --rm -v "$PWD:/work" \
-  -e PKGPATH=gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo \
+  -e PKGPATH=gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo \
   gno-dev:local sh /work/scripts/auditoria.sh
 ```
 
@@ -171,8 +205,8 @@ docker run --rm -v "$PWD:/work" \
 ok    total seals: 2 on both sides
 ok    contested: 1 on both sides
 ok    broken: 0 on both sides
-ok    gno.land/r/demo/exemplo-didatico-selo: contested, with an open contest and deadline 2026-12-17 12:20 UTC
-ok    gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo: declared, no open contest
+ok    gno.land/r/g1c50hcwm5fm9cgkzx6yctzmcxzet0rytzsnn8uq/selo: contested, with an open contest and deadline 2026-12-17 18:49 UTC
+ok    gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo: declared, no open contest
 
 VERIFIED: 2 seal(s), 1 contested, 0 broken. State and page agree.
 ```
@@ -181,7 +215,7 @@ It asks `Count()` through `vm/qeval`, asks the page through `vm/qrender`, and ch
 the other. No key, no signature, nothing trusted. If the page ever showed one number while the
 state held another, this is where it would surface.
 
-### 4. The rules are enforced by the chain, not by the tests — four failed transactions
+### 4. The rules are enforced by the chain, not by the tests — five failed transactions
 
 Local tests convince someone who reads the code. A red transaction in the explorer convinces
 someone who does not. Each attack below was signed and broadcast with `-simulate skip` on purpose,
@@ -189,42 +223,58 @@ so the chain — not the CLI — is what refused it. One log per attack, in `doc
 
 | # | Attack | What the chain recorded | Where it stopped |
 |---|---|---|---|
-| 1 | contest a realm that has no seal | `selo: no seal for this realm: gno.land/r/demo/selo-nao-existe` | `mustGet at .../selo.gno:182` |
-| 2 | pile a second contest on an open one | `selo: this seal already has an open contest: ...` | `OpenContest at .../selo.gno:124` |
-| 3 | rebut on someone else's behalf | `selo: only the declarer can rebut` | `Rebut at .../selo.gno:147` |
-| 4 | settle before the deadline | `selo: the rebuttal window is still open, wait for the deadline` | `Settle at .../selo.gno:173` |
+| 1 | contest a realm that has no seal | `selo: no seal for this realm: gno.land/r/demo/selo-nao-existe` | `mustGet at .../selo.gno:280` |
+| 2 | the same address stacking a second contest | `selo: you already have an open contest on this seal: ...` | `OpenContest at .../selo.gno:176` |
+| 3 | rebut on someone else's behalf | `selo: only the declarer can rebut` | `Rebut at .../selo.gno:225` |
+| 4 | settle before the deadline | `selo: the rebuttal window is still open, wait for the deadline` | `Settle at .../selo.gno:258` |
+| 5 | **seal a path in somebody else's namespace** | `selo: you can only seal a path in your own namespace, ...` | `Register` |
 
-Links: [1](<https://gnoscan.io/transactions/details?txhash=kAAWZ95GlXw14vHRgPP4xuMdRPRfRfzo1xaqIKvQ9Wo=&chainId=onyx-1>)
-· [2](<https://gnoscan.io/transactions/details?txhash=VVnvltV3OeJZa2PG1ugRT9hCNnO+mAtDGf9oFnfZ1PA=&chainId=onyx-1>)
-· [3](<https://gnoscan.io/transactions/details?txhash=uUnMkaE7WlIOh+TKQqkjRHU7pq7CMFlaMNE6bwxmdug=&chainId=onyx-1>)
-· [4](<https://gnoscan.io/transactions/details?txhash=o2oTdbpUnX/fHnf5ywp19qtRydHlDMpgN75tK4ZgiIM=&chainId=onyx-1>)
+Links: [1](<https://gnoscan.io/transactions/details?txhash=L/S5demDaCutkt5l5F8gW52iZQqRdoCthYiPD32dAlA=&chainId=onyx-1>)
+· [2](<https://gnoscan.io/transactions/details?txhash=r8+WtuoYC7XUQ2wiqT7oUcynmxzNYSaKm8YJPFe45AY=&chainId=onyx-1>)
+· [3](<https://gnoscan.io/transactions/details?txhash=UZRg790kKJjDTw+1xD5NQj1eaMp/FPrzHAUxIKiOUrc=&chainId=onyx-1>)
+· [4](<https://gnoscan.io/transactions/details?txhash=y6M1E11hyMI8aZQ+RpAtoTKfF1hjeIwcmYcDgGFqrww=&chainId=onyx-1>)
+· [5](<https://gnoscan.io/transactions/details?txhash=2RlmRY89xYudhWavwocpmncRQIwo38tXvK+1tEC3xNw=&chainId=onyx-1>)
 
-The chain stores the failing source line, not only the message. That is stronger evidence than any
-test log, and it is why the refusals are presented here as a feature.
+Attack 5 is the important one. It is the squatting attack described above, attempted for real
+against an address we also control, and refused on chain. The chain stores the failing source line
+as well as the message, which is stronger evidence than any test log, and is why the refusals are
+presented here as a feature.
 
 ### 5. The whole lifecycle happened on chain — five signed transactions
 
 | # | Step | Signer | Cost | Transaction |
 |---|---|---|---|---|
-| 1 | the registry seals itself | `g17lysum…` | 280,100 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=mdtxvBF30j1srUvttxgBbnyVs19t+dO/Vtaek26lV5Q=&chainId=onyx-1>) |
-| 2 | a second address contests that declaration | `g1vuzstq…` | 139,100 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=TQxs8mk1D0pLVNt0HNQ4vzCudZfndN724ziDgInLuN8=&chainId=onyx-1>) |
-| 3 | the declarer rebuts, in time | `g17lysum…` | 38,800 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=Og2QUJGwXXLP0TdFwipRl8OFG74tR2yQi8qmr0USJPo=&chainId=onyx-1>) |
-| 4 | a teaching target is sealed | `g1vuzstq…` | 356,500 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=DHgpb4gKmKRLBY1vAkwJ045I9Hs/yl2qWsvjXA56fFo=&chainId=onyx-1>) |
-| 5 | it is contested, and left in silence | `g17lysum…` | 136,500 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=p5AxzLM8WD0EiglMSnuE10gomUBnBkKRQOFOpwoyUtE=&chainId=onyx-1>) |
+| 1 | the registry seals itself | `g1kudmsg…` | 284,000 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=fYq0d/l7XZS0dROnOM11eBny68GofGMiLGqvATvMKGo=&chainId=onyx-1>) |
+| 2 | a second address contests that declaration | `g1c50hcw…` | 156,100 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=+q6xPnnzNtbXTD5BdeCQRBUE7pUKi5RzrEUAOHT2YvY=&chainId=onyx-1>) |
+| 3 | the declarer rebuts, in time | `g1kudmsg…` | 47,400 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=SikzGxHAq8psuyUMCNH5X6upkmCUFJCBTzdcxOSHQiE=&chainId=onyx-1>) |
+| 4 | a declaration that is false on purpose | `g1c50hcw…` | 364,200 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=NrVuDfAkGLXaEtqxVPJ3ioBnN+PcTFf/QUBfAok5GGc=&chainId=onyx-1>) |
+| 5 | it is contested, and left in silence | `g1kudmsg…` | 150,400 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=pYppELpPcGUH187/6bfK68x4YsxaiCeCeFQJ7T8EZrw=&chainId=onyx-1>) |
 
 Step 1 is worth reading on the page itself. The registry's own seal declares:
 
 > Admin: `nobody: this realm has no admin key and no owner field`
 > Can withdraw: `nobody: this realm holds no funds and has no function that moves any`
 
-and the contest against it, in step 2, is a real objection — that `Register()` has no access
-control, so anyone can seal a path they do not control. The rebuttal in step 3 does not deny it:
+and the contest against it, in step 2, is a real objection, not a prop:
 
-> True and deliberate. The seal does not claim the declarer owns the path, it records who declared
-> and keeps the consequence of declaring wrong. The accusation stays on this page next to this
-> answer.
+> The declaration says nobody can move funds out. There is no withdraw function, true, but there
+> is also nothing refusing coins sent to this realm's address, and no banker anywhere in the
+> source. Value can enter and can never leave. "Nobody can withdraw" is true in a way the
+> declaration does not admit.
 
-Both the accusation and the answer are on the page, permanently. That is the product working.
+The rebuttal in step 3 concedes it rather than arguing:
+
+> Correct, and the declaration stands as written: nobody can withdraw, this realm included. Coins
+> sent here are stuck forever, so do not send any. The accusation is right that the wording
+> undersells the consequence, and it stays on this page beside this answer for exactly that reason.
+
+Both the accusation and the answer are on the page, permanently, and the warning in that answer is
+a real warning: **do not send coins to this realm.** That is the product working on itself.
+
+Steps 4 and 5 are the demonstration that will break. The declaration made there is deliberately
+false in one field, `upgradable: true`, about a realm that address really does control. A published
+Gno.land package path is immutable, so no version of that realm can ever replace it and the claim
+cannot be true. The accusation against it says so, and the declarer will say nothing back.
 
 ---
 
@@ -232,18 +282,17 @@ Both the accusation and the answer are on the page, permanently. That is the pro
 
 | Item | ugnot | GNOT |
 |---|---|---|
-| gas fee (the full `-gas-fee` value is charged, not the gas used) | 25,000 | 0.025 |
-| storage deposit, 15,572 bytes at 100 ugnot/byte | 1,557,200 | 1.5572 |
-| **total for one deploy** | **1,582,200** | **1.5822** |
+| gas fee (the full `-gas-fee` value is charged, not the gas used) | 40,000 | 0.040 |
+| storage deposit, 16,352 bytes at 100 ugnot/byte | 1,635,200 | 1.6352 |
+| **total for one deploy** | **1,675,200** | **1.6752** |
 
 The storage deposit is 98% of the cost and does not appear as a fee anywhere in the `addpkg`
 output; only `vm/qstorage` shows it. A `call`, by contrast, prints `STORAGE FEE` and
 `TOTAL TX COST` right there — the one place the number is hidden is the one place it is largest.
 
-**Storage is charged for state too, not only for code.** The realm reported 15,572 bytes right
-after the deploy and 24,332 bytes after the five lifecycle transactions. The difference is 8,760
-bytes, which at 100 ugnot/byte is 876,000 ugnot — exactly the sum of the `STORAGE FEE` lines of
-those five transactions. The five of them cost 951,000 ugnot in total, storage and gas together.
+**Storage is charged for state too, not only for code.** The realm reported 16,352 bytes right
+after the deploy, before any seal existed, and the five lifecycle transactions each printed their
+own `STORAGE FEE`. Together they cost 1,002,100 ugnot, storage and gas.
 
 That also means `vm/qstorage` cannot be asked later what a deploy cost: it answers with the realm
 as it is today. `scripts/deploy.sh` writes the deposit down at deploy time and reads it back from
@@ -280,9 +329,8 @@ It guarantees:
 It does **not** guarantee:
 
 - that a declaration is true. Nobody verifies the claim at write time, and no oracle could;
-- that the declarer controls the realm they sealed. `Register()` has no access control on purpose,
-  so a stranger can seal a path they do not own. What the seal records is *who declared*, not *who
-  owns*;
+- that a declaration about a path says anything about the code at that path. `Register` proves
+  only that the caller controls the namespace, never that what they wrote about it is true;
 - that evidence in a contest is honest. A false accusation can be rebutted, and the false
   accusation stays visible too;
 - that a seal means anything if nobody is watching. This is a registry, not an auditor.
@@ -348,12 +396,16 @@ libraries resolve — see friction items 1 and 2. Nothing to install, nothing to
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs `gno test` and `scripts/diff-fonte.sh` on every push. Both are
-read-only and need no key, so the workflow can verify against the live chain without a secret.
+`.github/workflows/ci.yml` runs four checks on every push: the tests, the sabotage proof, the
+on-chain source diff, and the public state audit. None of them needs a key or a secret — the two
+that touch the chain only read — so CI verifies against the live network with nothing stored in
+the repository settings.
 
-**It has not run yet**, because the repository is published as part of this submission. The test
-and sabotage logs in `docs/evidencias/` were produced locally by the commands shown above and are
-versioned with the code. No green badge is claimed for a run that did not happen.
+First run: **all four green in 1m 54s**, of which most is building the toolchain from source.
+<https://github.com/pavarinekristen/gnome-tavern/actions>
+
+The same commands produce the logs in `docs/evidencias/`, which are versioned with the code, so a
+reader who does not want to run anything still sees the output the checks produced.
 
 ---
 

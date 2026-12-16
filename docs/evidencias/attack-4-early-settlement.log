@@ -1,17 +1,17 @@
 # Attack 4: early-settlement
 network:  onyx (onyx-1)
-realm:    gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo
-signer:   selo-dev2 (g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0)
+realm:    gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
+signer:   selo-dev4 (g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq)
 call:     Settle
 expected: the chain refuses with "rebuttal window is still open"
 
 ## what the CLI returned on broadcast
 GAS WANTED: 10000000
-GAS USED:   3575105
-HEIGHT:     1902012
+GAS USED:   3618056
+HEIGHT:     1907089
 EVENTS:     []
 INFO:       vm.version=v1.9.0-rc.2
-TX HASH:    o2oTdbpUnX/fHnf5ywp19qtRydHlDMpgN75tK4ZgiIM=
+TX HASH:    y6M1E11hyMI8aZQ+RpAtoTKfF1hjeIwcmYcDgGFqrww=
 --= Error =--
 Data: selo: the rebuttal window is still open, wait for the deadline
 Msg Traces:
@@ -21,7 +21,7 @@ Msg Traces:
     0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103 - VM panic: selo: the rebuttal window is still open, wait for the deadline
 Stacktrace:
 panic: selo: the rebuttal window is still open, wait for the deadline
-Settle at gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo/selo.gno:173
+Settle at gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo/selo.gno:258
 Stack Trace:
     0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:88
     1  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103
@@ -35,8 +35,8 @@ Stack Trace:
 ## what the chain decided
 result:  refused by the chain, the transaction is in a block and failed
 message: selo: the rebuttal window is still open, wait for the deadline
-where:   Settle at gno.land/r/g17lysumny3gdslrsvf6zznuf5ez2w2t7kes9qe0/selo/selo.gno:173
+where:   Settle at gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo/selo.gno:258
 
 ## verdict
 OK: the transaction failed, and failed by the right rule.
-link: https://gnoscan.io/transactions/details?txhash=o2oTdbpUnX/fHnf5ywp19qtRydHlDMpgN75tK4ZgiIM=&chainId=onyx-1
+link: https://gnoscan.io/transactions/details?txhash=y6M1E11hyMI8aZQ+RpAtoTKfF1hjeIwcmYcDgGFqrww=&chainId=onyx-1

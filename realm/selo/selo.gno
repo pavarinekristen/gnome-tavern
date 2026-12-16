@@ -51,8 +51,16 @@ type Seal struct {
 	CanWithdraw string  // who can move funds out, as declared
 	Upgradable  bool    // whether the declarer claims the code can still change
 	Status      string
-	DeclaredAt  int64     // block height, kept as provenance
-	Contests    []Contest // every contest ever opened, kept forever
+	DeclaredAt  int64 // block height, kept as provenance
+
+	// AnsweredThrough is the block time of the declarer's latest rebuttal.
+	// Every contest opened at or before that moment counts as answered. One
+	// rebuttal therefore answers every accusation standing at the time it is
+	// written, which is what keeps a crowd of challengers from being able to
+	// out-spend a single honest declarer.
+	AnsweredThrough int64
+
+	Contests []Contest // every contest ever opened, kept forever
 }
 
 // Contest is a claim that a declaration is false. Nothing here is ever deleted:
@@ -84,17 +92,41 @@ var (
 	selfPath string
 )
 
-// Register publishes a declaration for a realm path. A seal is never silently
-// overwritten: the whole point is that a declaration carries a permanent
-// consequence, so a second one would let a declarer escape the first.
+// Register publishes a declaration for a realm path.
+//
+// You may only seal a path inside your own namespace, meaning a path that
+// begins with the chain domain, "/r/", and your own address. That restriction
+// is not bureaucracy, it is the difference between a registry and a weapon:
+// without it anyone could seal a path they do not control, stay silent through
+// a contest they opened themselves, and leave a project they dislike marked
+// broken forever, with the real owner unable to ever declare anything, because
+// a seal is never overwritten. A registry that punishes false declarations must
+// not be usable to publish a false declaration about somebody else.
+//
+// The cost is scope, and it is stated plainly: realms living under a named
+// namespace cannot be sealed here yet, because this realm has no way to prove
+// who controls one.
+//
+// A seal is never silently overwritten: the whole point is that a declaration
+// carries a permanent consequence, so a second one would let a declarer escape
+// the first.
 func Register(cur realm, target, admin, canWithdraw string, upgradable bool) {
 	rememberSelf(cur)
 	target = strings.TrimSpace(target)
 	if target == "" {
 		panic("selo: target realm path is empty")
 	}
+
+	// Taken before the namespace check on purpose: a path that already carries
+	// a seal is refused to everyone, its owner included, so who is asking only
+	// starts to matter once the path is still free.
 	if seals.Has(target) {
 		panic("selo: this realm already has a seal: " + target)
+	}
+
+	mine := namespaceOf(cur.Previous().Address())
+	if !strings.HasPrefix(target, mine) || len(target) == len(mine) {
+		panic("selo: you can only seal a path in your own namespace, " + mine + "<name>")
 	}
 	seals.Set(target, &Seal{
 		Target:      target,
@@ -109,8 +141,25 @@ func Register(cur realm, target, admin, canWithdraw string, upgradable bool) {
 
 // OpenContest opens a contest against a seal. Anyone can do it, including the
 // declarer, and the evidence must say where the published source contradicts
-// the declaration. One contest at a time, so a flood of contests cannot be used
-// to bury an honest declaration or to hide a dishonest one behind noise.
+// the declaration.
+//
+// Contests do not exclude each other. An earlier design allowed only one open
+// contest at a time, meaning to stop a flood of accusations from burying an
+// honest declaration. It did the opposite: a declarer could contest their own
+// seal with a worthless accusation, answer it one second before the deadline,
+// open another, and keep the only slot occupied forever, so no real challenger
+// could ever get in. Exclusivity in a registry with no gatekeeper is a lock
+// whoever moves first gets to hold.
+//
+// What stops a flood instead is arithmetic. Every contest costs its challenger
+// a storage deposit, and every accusation standing when the declarer writes a
+// rebuttal is answered by that single rebuttal. Ten challengers pay ten
+// deposits; the declarer pays one transaction. The side acting in bad faith is
+// the side that pays more, which is the only durable way to price abuse when
+// nobody is allowed to be in charge.
+//
+// One open contest per challenger, so a single address cannot do the flooding
+// on its own.
 func OpenContest(cur realm, target, evidence string) {
 	s := mustGet(target)
 	evidence = strings.TrimSpace(evidence)
@@ -120,13 +169,17 @@ func OpenContest(cur realm, target, evidence string) {
 	if s.Status == StatusBroken {
 		panic("selo: this seal is already broken: " + target)
 	}
-	if s.Status == StatusContested {
-		panic("selo: this seal already has an open contest: " + target)
+
+	challenger := cur.Previous().Address()
+	for i := range s.Contests {
+		if s.Contests[i].Challenger == challenger && s.unanswered(i) {
+			panic("selo: you already have an open contest on this seal: " + target)
+		}
 	}
 
 	now := time.Now()
 	s.Contests = append(s.Contests, Contest{
-		Challenger:    cur.Previous().Address(),
+		Challenger:    challenger,
 		Evidence:      evidence,
 		OpenedAtBlock: runtime.ChainHeight(),
 		OpenedAt:      now.Unix(),
@@ -136,11 +189,36 @@ func OpenContest(cur realm, target, evidence string) {
 	s.Status = StatusContested
 }
 
-// Rebut answers the open contest. Only the declarer can answer, and only before
-// the deadline. The answer is recorded next to the accusation, forever.
+// unanswered reports whether contest i is still standing: opened after the
+// declarer's latest rebuttal, and not already settled against them.
+func (s *Seal) unanswered(i int) bool {
+	c := s.Contests[i]
+	return c.Outcome == OutcomeOpen && c.OpenedAt > s.AnsweredThrough
+}
+
+// firstUnanswered returns the index of the oldest contest still standing, or
+// -1. The oldest one owns the deadline, because it is the one the declarer has
+// had the longest to answer.
+func (s *Seal) firstUnanswered() int {
+	for i := range s.Contests {
+		if s.unanswered(i) {
+			return i
+		}
+	}
+	return -1
+}
+
+// Rebut answers every contest standing against the seal. Only the declarer can
+// answer, and only before the oldest standing contest runs out of time. The
+// answer is recorded next to each accusation, forever.
+//
+// One call answers all of them on purpose. The declarer owes the registry an
+// answer, not an answer per accuser, or the cost of being honest would scale
+// with the number of people willing to be dishonest.
 func Rebut(cur realm, target, answer string) {
 	s := mustGet(target)
-	if s.Status != StatusContested {
+	first := s.firstUnanswered()
+	if first < 0 {
 		panic("selo: no open contest on this seal: " + target)
 	}
 	if cur.Previous().Address() != s.Declarer {
@@ -151,29 +229,49 @@ func Rebut(cur realm, target, answer string) {
 		panic("selo: rebuttal is empty")
 	}
 
-	c := &s.Contests[len(s.Contests)-1]
-	if time.Now().Unix() > c.Deadline {
+	now := time.Now().Unix()
+	deadline := s.Contests[first].Deadline
+	if now > deadline {
 		panic("selo: the rebuttal window has closed, this contest can only be settled")
 	}
-	c.Rebuttal = answer
-	c.Outcome = OutcomeRebutted
+
+	for i := range s.Contests {
+		if s.unanswered(i) {
+			s.Contests[i].Rebuttal = answer
+			s.Contests[i].Outcome = OutcomeRebutted
+		}
+	}
+	s.AnsweredThrough = now
 	s.Status = StatusDeclared
 }
 
-// Settle closes an unanswered contest after the deadline and breaks the seal.
-// Anyone can call it, nobody can stop it, and no later call can undo it.
+// Settle closes a contest the declarer let run out and breaks the seal. Anyone
+// can call it, nobody can stop it, and no later call can undo it.
 func Settle(cur realm, target string) {
 	s := mustGet(target)
-	if s.Status != StatusContested {
+	first := s.firstUnanswered()
+	if first < 0 {
 		panic("selo: no open contest on this seal: " + target)
 	}
-
-	c := &s.Contests[len(s.Contests)-1]
-	if time.Now().Unix() <= c.Deadline {
+	deadline := s.Contests[first].Deadline
+	if time.Now().Unix() <= deadline {
 		panic("selo: the rebuttal window is still open, wait for the deadline")
 	}
-	c.Outcome = OutcomeSustained
+
+	// Every accusation the declarer let expire is sustained, not just the one
+	// that happened to be checked.
+	now := time.Now().Unix()
+	for i := range s.Contests {
+		if s.unanswered(i) && now > s.Contests[i].Deadline {
+			s.Contests[i].Outcome = OutcomeSustained
+		}
+	}
 	s.Status = StatusBroken
+}
+
+// namespaceOf is the path prefix an address is allowed to seal under.
+func namespaceOf(addr address) string {
+	return runtime.ChainDomain() + "/r/" + addr.String() + "/"
 }
 
 func mustGet(target string) *Seal {
@@ -243,6 +341,8 @@ func Render(path string) string {
 	out += "\nNo admin key exists in this realm. A contest is settled by the clock the "
 	out += ufmt.Sprintf("chain itself keeps, after a rebuttal window of %d hours.\n",
 		int64(RebuttalWindow/time.Hour))
+	out += "\nA seal can only be registered by the address that owns the path, so nobody "
+	out += "can be marked broken here by a stranger.\n"
 	return out
 }
 
@@ -293,6 +393,11 @@ func renderOne(s *Seal) string {
 
 	if len(s.Contests) == 0 {
 		return out + "\n_No contest has ever been opened against this declaration._\n"
+	}
+
+	if first := s.firstUnanswered(); first >= 0 {
+		out += ufmt.Sprintf("\nThe declarer has until %s to answer. One rebuttal answers every "+
+			"accusation standing at the moment it is written.\n", emUTC(s.Contests[first].Deadline))
 	}
 
 	out += ufmt.Sprintf("\n## Contests (%d, kept forever)\n\n", len(s.Contests))

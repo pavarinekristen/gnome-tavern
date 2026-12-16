@@ -1,7 +1,7 @@
 # Sabotaging the rules of the Seal of Powers
 
 ## 1. With the code intact, the tests pass
-ok      . 	2.48s
+ok      . 	2.51s
 
 ## Sabotage: a duplicate seal stops being refused
 expected: failed
@@ -19,7 +19,20 @@ expected: failed
 --- FAIL: TestRebutRejectsStranger (0.00s)
 and it failed in the right test: TestRebutRejectsStranger
 
+## Sabotage: a stranger may seal a path they do not control
+expected: failed
+--- FAIL: TestRegisterRejectsForeignNamespace (0.00s)
+--- FAIL: TestRegisterRejectsBareNamespace (0.00s)
+and it failed in the right test: TestRegisterRejectsForeignNamespace
+
+## Sabotage: a rebuttal answers only the newest accusation instead of all of them
+expected: failed
+--- FAIL: TestOneRebuttalAnswersEveryStandingContest (0.01s)
+--- FAIL: TestBrokenSealStaysBroken (0.00s)
+--- FAIL: TestRenderShowsContestAndRebuttal (0.02s)
+and it failed in the right test: TestOneRebuttalAnswersEveryStandingContest
+
 ## Restoring
 file restored and the tests are green again
 
-VERIFIED: all 3 broken rules brought down the right test. The tests have teeth.
+VERIFIED: all 5 broken rules brought down the right test. The tests have teeth.
