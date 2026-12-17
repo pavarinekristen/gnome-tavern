@@ -54,7 +54,9 @@ jobs:
 
       - name: Sabotage proof, the directory
         run: |
-          docker run --rm -v "$PWD:/work"             -e SELO_PATH="$SELO_PATH" -e PORTEIRO_PATH="$PORTEIRO_PATH"             gno-dev:local sh /work/scripts/sabotagem-porteiro.sh
+          docker run --rm -v "$PWD:/work" \
+            -e SELO_PATH="$SELO_PATH" -e PORTEIRO_PATH="$PORTEIRO_PATH" \
+            gno-dev:local sh /work/scripts/sabotagem-porteiro.sh
 
       # A realm that imports the registry has to be able to read a seal and not
       # to change one. The GnoVM is what enforces that, and this proves it.
