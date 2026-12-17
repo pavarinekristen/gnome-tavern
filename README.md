@@ -249,6 +249,21 @@ and checks that the *right* test fails (`docs/evidencias/sabotagem.log`):
 | a rebuttal answers only the newest accusation | `TestOneRebuttalAnswersEveryStandingContest` |
 | an accusation filed in the same block as a rebuttal gets stuck | `TestContestInSameBlock` |
 
+The directory gets the same treatment, in `scripts/sabotagem-porteiro.sh`:
+
+| Rule removed from the directory | Test that caught it |
+|---|---|
+| a project with a broken seal can get itself listed | `TestApplyRejectsBrokenSeal` |
+| a stranger can list a path they do not control | `TestApplyRejectsForeignNamespace` |
+| anyone can withdraw somebody else's listing | `TestWithdrawOnlyByOwner` |
+| the directory answers from memory instead of reading the registry | `TestListingGoesDarkOnItsOwn` |
+
+The last one is the one worth reading. The same line appears twice in the
+source, and only the copy inside `statusOf` is broken, which is exactly the
+mistake that would turn the whole realm into decoration: a directory that
+remembers a status instead of asking for it would keep listing a project whose
+seal had already collapsed.
+
 The last two guard the fixes described above. A fix without a test that fails when the fix is
 removed is a comment, not a rule.
 
