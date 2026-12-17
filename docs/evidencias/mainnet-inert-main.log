@@ -1,0 +1,16 @@
+# Mainnet submission state, queried live
+# network: main (gnoland-1), rpc https://rpc.gno.land:443
+
+## vm/qfile: what a normal deploy check would ask
+Log: --= Error =--
+Data: &vm.InvalidPackageError{abciError:vm.abciError{}}
+Msg Traces:
+    0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103 - package "gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo" is not available
+
+## vm/qpkgmeta_json: the query that tells the truth
+height: 0
+data: {"path":"gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo","status":"inert","creator":"g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw","height":2349147,"max_deposit":"20000000ugnot","reason":"waiting for a package approver to enable it","pending":true}
+
+## the same query against a package that is live, as a control
+height: 0
+data: {"path":"gno.land/p/nt/avl/v0","status":"live","creator":"g1edq4dugw0sgat4zxcw9xardvuydqf6cgleuc8p"}

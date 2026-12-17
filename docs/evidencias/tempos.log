@@ -1,0 +1,10 @@
+# Wall clock, measured on this machine, image already built
+# date (UTC): 2026-12-17 14:38
+
+testes-porteiro.sh: 5 s
+sabotagem-porteiro.sh: 20 s
+prova-readonly.sh: 6 s
+diff-fonte.sh: 4 s
+auditoria.sh: 3 s
+testes.sh: 4 s
+sabotagem.sh: 21 s

@@ -117,7 +117,7 @@ A seal can only be registered by the address that owns the path, so nobody can b
 --- PASS: TestBrokenSealStaysBroken (0.00s)
 --- GAS:  1743632
 === RUN   TestRenderListsSeals
---- PASS: TestRenderListsSeals (0.04s)
+--- PASS: TestRenderListsSeals (0.03s)
 --- GAS:  56982177
 === RUN   TestRenderShowsContestAndRebuttal
 --- PASS: TestRenderShowsContestAndRebuttal (0.02s)
@@ -131,4 +131,4 @@ A seal can only be registered by the address that owns the path, so nobody can b
 === RUN   TestRenderSnapshot
 --- PASS: TestRenderSnapshot (0.02s)
 --- GAS:  18829705
-ok      . 	2.29s
+ok      . 	2.60s
