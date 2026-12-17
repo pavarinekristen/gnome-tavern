@@ -1,0 +1,54 @@
+# Filling the directory
+network:   onyx (onyx-1)
+directory: gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2
+
+
+### Seal of Powers
+signer:   selo-dev5 (g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv)
+target:   gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
+OK!
+GAS WANTED: 10000000
+GAS USED:   5299731
+HEIGHT:     1924393
+STORAGE DELTA:  2392 bytes
+STORAGE FEE:    239200ugnot
+TOTAL TX COST:  254200ugnot
+EVENTS:     [{"type":"Applied","attrs":[{"key":"target","value":"gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo"},{"key":"owner","value":"g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv"},{"key":"name","value":"Seal of Powers"}],"pkg_path":"gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2"},{"bytes_delta":2392,"fee_delta":{"denom":"ugnot","amount":239200},"pkg_path":"gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2"}]
+INFO:       
+TX HASH:    ScYfyLwtPbMJH9z2u4yf2UoZlrojDN2K8PNa3Rt+TPQ=
+link: https://gnoscan.io/transactions/details?txhash=ScYfyLwtPbMJH9z2u4yf2UoZlrojDN2K8PNa3Rt+TPQ=&chainId=onyx-1
+
+### Seal of Powers, previous deployment
+signer:   selo-dev4 (g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq)
+target:   gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
+OK!
+GAS WANTED: 10000000
+GAS USED:   5542511
+HEIGHT:     1924398
+STORAGE DELTA:  3428 bytes
+STORAGE FEE:    342800ugnot
+TOTAL TX COST:  357800ugnot
+EVENTS:     [{"type":"Applied","attrs":[{"key":"target","value":"gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo"},{"key":"owner","value":"g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq"},{"key":"name","value":"Seal of Powers, previous deployment"}],"pkg_path":"gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2"},{"bytes_delta":3428,"fee_delta":{"denom":"ugnot","amount":342800},"pkg_path":"gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2"}]
+INFO:       
+TX HASH:    +ArIZCXPWYg8RYOyPlnJjhmPIFAKmGvy2cPB4DEHHIc=
+link: https://gnoscan.io/transactions/details?txhash=+ArIZCXPWYg8RYOyPlnJjhmPIFAKmGvy2cPB4DEHHIc=&chainId=onyx-1
+
+## the page
+# Porteiro
+
+A directory that will not list a project whose seal is broken, and that stops listing one the moment its seal breaks.
+
+2 in the directory, 0 withdrawn by their owners.
+
+| Project | Realm | Status |
+|---|---|---|
+| Seal of Powers, previous deployment | `gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo` | listed |
+| Seal of Powers | `gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo` | listed |
+
+On this page: 2 listed, 0 delisted by a broken seal.
+
+No moderator, no admin key and no delisting button exist here. A listing goes dark when the declaration behind it collapses, and the registry decides that, not this realm.
+
+
+VERIFIED: the directory lists both seals, each applied by the key that controls it.
+page: https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2

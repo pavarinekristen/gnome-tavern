@@ -16,7 +16,10 @@ HASHFILE="$OUT/deploy-porteiro-$REDE.hash"
 
 open_key "$CHAVE" || exit 1
 ADDR="$(address "$CHAVE")"
-PKG="gno.land/r/$ADDR/porteiro"
+# A published path on Gno.land is immutable, so a change to the source cannot go
+# back to the path it came from: it goes to a new one. PKGPATH is how a new
+# version picks that path; the default is the first one this key published.
+PKG="${PKGPATH:-gno.land/r/$ADDR/porteiro}"
 
 preparar() {
   rm -rf /tmp/porteiro && mkdir -p /tmp/porteiro

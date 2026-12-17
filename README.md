@@ -21,7 +21,7 @@ keeps, and nothing can undo it.
 | **A transaction that failed on purpose**, contesting a realm that has no seal | <https://gnoscan.io/transactions/details?txhash=CpURqV+zGJFHAf6t3At/XFhHun7D147y3Pm8QNmZq1M=&chainId=onyx-1> |
 
 | **Demo video**, 2 minutes | `TODO: unlisted link goes here before submitting` |
-| **Porteiro**, a directory that reads the registry | <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro> |
+| **Porteiro**, a directory that reads the registry | <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2> |
 
 Testnet (Onyx, `onyx-1`), live now:
 <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo>
@@ -50,13 +50,16 @@ docker build -f Dockerfile.gno -t gno-dev:local .
 docker run --rm -v "$PWD:/work" -v "$PWD/realm/selo:/gno/examples/gno.land/r/selo" \
   gno-dev:local sh /work/scripts/testes.sh
 
+# 13 more for the directory, with both realms staged at their deployed paths
+docker run --rm -v "$PWD:/work" gno-dev:local sh /work/scripts/testes-porteiro.sh
+
 # the source running on chain, compared byte for byte with this repository
 docker run --rm -v "$PWD:/work" \
   -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo \
   gno-dev:local sh /work/scripts/diff-fonte.sh
 ```
 
-No key, no account and no funds are needed for either command. `diff-fonte.sh` only reads.
+No key, no account and no funds are needed for any of these. `diff-fonte.sh` only reads.
 
 ---
 
@@ -139,7 +142,13 @@ nothing. So the repository ships a second realm that reads it.
 **Porteiro is a directory that will not list a project whose seal is broken, and
 that stops listing one the moment its seal breaks.**
 
-<https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro>
+<https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2>
+
+The `v2` in that path is not decoration. The first deployment of this directory is still on chain
+at `.../porteiro`, running the code it was published with, because a published path on Gno.land
+cannot be patched. The fixes described below could not be applied to it; they could only be
+published somewhere else. That is the same constraint this README describes for the registry, met
+a second time, and the honest way to show it is to leave the older deployment where it is.
 
 To apply, three things have to be true, and none of them is anyone's opinion:
 you control the path, the path carries a seal, and that seal is not broken.
@@ -171,7 +180,7 @@ collapsed, with **no transaction sent to this realm at all**. The test
 that is fine, a contest opened in the registry, silence, and then a listing
 that is gone without anyone touching the directory.
 
-### Two things the directory does that the registry does not yet
+### Three things the directory does that the registry does not yet
 
 **It emits events.** `Applied` and `Withdrawn` carry the target, the owner and
 the name, so an indexer can follow the directory without polling it. Delisting
@@ -179,15 +188,45 @@ emits nothing, and that is not an omission: nothing happens in this realm when
 a seal breaks. The event worth watching is the one the registry would emit, and
 a reader who wants to follow delistings has to watch the seals.
 
-**Its page is paginated**, 25 entries at a time. Every row costs a call into
-the registry, and anyone can add rows by paying for them, so an unpaginated
-directory would be a page an attacker could take down by filling it. The
-registry has the same shape of problem and does not have the fix yet, for a
-reason worth stating plainly: a published package path on Gno.land is
-immutable, so fixing it there means a new deployment, and a new deployment
-restarts the twenty four hour clock that the live demonstration is counting
-down. Both are in the six month plan, and this is what choosing between two
-good things looks like when the chain does not let you undo.
+**Its page is paginated**, 25 entries at a time, with the pager the ecosystem
+already publishes rather than a hand rolled one:
+`gno.land/p/nt/avl/pager/v0`. Every row costs a call into the registry, and
+anyone can add rows by paying for them, so an unpaginated directory would be a
+page an attacker could take down by filling it. A query is capped at 3,000,000,000
+gas, and a page that goes past that stops rendering for good.
+
+Using the shared pager buys the convention along with the code: the page is
+`?page=2`, the same query parameter every other paginated realm on the chain
+uses, which is also what gnoweb hands `Render` after the path. Two details in
+it are worth naming, because both are places where a page like this breaks:
+
+```go
+func pagerFixo() *pager.Pager {
+	p := pager.NewPager(entries, PorPagina, false)
+	p.SizeQueryParam = ""   // the reader does not get to choose the page size
+	return p
+}
+```
+
+Out of the box the pager also reads `?size=`. A reader who asks for a hundred
+thousand rows has undone the page size, which was the entire defence, so that
+parameter is switched off and the only thing a visitor chooses is which page.
+The second is that `Render` calls `GetPageByPath` and not
+`MustGetPageByPath`: the `Must` variant panics on a URL that will not parse,
+and a public page should not be something a visitor can take down by typing.
+
+The registry has the same shape of problem and does not have the fix, for a
+reason worth stating plainly: its path is immutable too, fixing it there means a
+new deployment, and a new deployment restarts the twenty four hour clock that
+the live demonstration is counting down. It is in the six month plan, and this
+is what choosing between two good things looks like when the chain does not let
+you undo.
+
+**Its getter hands back a copy.** `Get` returns an `Entry`, not an `*Entry`.
+Handing a caller a pointer into a realm's own state is the anti pattern the Gno
+security guide names, and the fact that the GnoVM would refuse the write anyway
+is not a reason to offer the pointer. `TestGetReturnsACopy` writes to what `Get`
+returned and then checks the directory did not change.
 
 ### Importing the registry does not give you power over it
 
@@ -275,14 +314,22 @@ The directory gets the same treatment, in `scripts/sabotagem-porteiro.sh`:
 | a stranger can list a path they do not control | `TestApplyRejectsForeignNamespace` |
 | anyone can withdraw somebody else's listing | `TestWithdrawOnlyByOwner` |
 | the directory answers from memory instead of reading the registry | `TestListingGoesDarkOnItsOwn` |
+| the visitor gets to choose how many rows to render | `TestRenderIsPaginated` |
 
-The last one is the one worth reading. The same line appears twice in the
+The last one restores a single character: it puts the pager's `size` parameter
+back by removing the line that clears it. Nothing looks broken afterwards, the
+page still renders and still paginates, and a reader who asks for a hundred
+thousand rows gets them. That is the shape of the bug this project is most
+likely to ship, which is why it has a test.
+
+The fourth is the one worth reading. The same line appears twice in the
 source, and only the copy inside `statusOf` is broken, which is exactly the
 mistake that would turn the whole realm into decoration: a directory that
 remembers a status instead of asking for it would keep listing a project whose
 seal had already collapsed.
 
-The last two guard the fixes described above. A fix without a test that fails when the fix is
+The last two rows of the registry's table guard fixes described earlier in this README. A fix
+without a test that fails when the fix is
 removed is a comment, not a rule.
 
 The script restores the file itself, and fails if a sabotage slips through or trips the wrong test.
@@ -466,6 +513,20 @@ It does **not** guarantee:
   accusation stays visible too;
 - that a seal means anything if nobody is watching. This is a registry, not an auditor.
 
+### A broken seal has no way back, and that cuts both ways
+
+The guarantee above is stated as a feature, and it is one. It is also the single harshest thing in
+this design, so it gets named rather than buried: **an honest owner who gets a declaration wrong
+and misses the deadline by one day is marked broken forever.** Not suspended, not appealable, not
+clearable by us, because there is no "us" with that power and adding one would undo the whole
+argument. A seal is never overwritten either, so that address cannot start over at that path.
+
+Nothing in this realm softens that, and no amount of good faith is admissible. Whether the right
+answer is a longer window, a second declaration that stands beside the broken one rather than
+replacing it, or nothing at all, is a design question this version does not answer. The reason it
+is written here is that a registry that publishes permanent verdicts owes the reader an account of
+what a wrong verdict costs the person it lands on.
+
 ### The broken seal on the testnet is staged
 
 The seal at `gno.land/r/demo/exemplo-didatico-selo` is a demonstration. Both the declaring address
@@ -529,12 +590,14 @@ libraries resolve, see friction items 1 and 2. Nothing to install, nothing to un
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs four checks on every push: the tests, the sabotage proof, the
-on-chain source diff, and the public state audit. None of them needs a key or a secret, the two
-that touch the chain only read, so CI verifies against the live network with nothing stored in
-the repository settings.
+`.github/workflows/ci.yml` runs seven checks on every push: the registry's tests and its sabotage
+proof, the directory's tests and its sabotage proof, the proof that a foreign realm cannot write
+into the registry, the on-chain source diff for both realms, and the public state audit. None of
+them needs a key or a secret, and the ones that touch the chain only read, so CI verifies against
+the live network with nothing stored in the repository settings.
 
-First run: **all four green in 1m 54s**, of which most is building the toolchain from source.
+First run of the original four: **all green in 1m 54s**, of which most is building the toolchain
+from source.
 <https://github.com/pavarinekristen/gnome-tavern/actions>
 
 The same commands produce the logs in `docs/evidencias/`, which are versioned with the code, so a
@@ -600,7 +663,7 @@ retention prize is not the reason to keep it running.
 ```
 realm/selo/selo.gno        the registry, 427 lines
 realm/selo/selo_test.gno   26 tests
-realm/porteiro/            the directory that reads the registry, 12 tests
+realm/porteiro/            the directory that reads the registry, 13 tests
 scripts/lib-rede.sh        shared network helpers: keys, balances, queries, explorer links
 scripts/testes.sh          runs the tests, writes the evidence log
 scripts/sabotagem.sh       breaks three rules, proves the right test catches each
@@ -613,6 +676,7 @@ scripts/auditoria.sh       cross-checks Count() against the rendered page, no ke
 scripts/prova-readonly.sh  proves a realm that imports the registry cannot write to it
 scripts/testes-porteiro.sh runs the directory tests with both realms staged
 scripts/deploy-porteiro.sh publishes the directory, pointing it at the registry
+scripts/popular-porteiro.sh fills the directory, each path signed by the key that controls it
 video/                     the demo video: slides, script, voice and montage
 docs/evidencias/           every log quoted in this README
 Dockerfile.gno             the toolchain, with the reason written inside
@@ -640,8 +704,12 @@ where a password committed by accident would be a published password for a key h
 
 ## Licence and ownership
 
+**Apache License 2.0**, the full text in [`LICENSE`](LICENSE). Gno.land itself is Apache-2.0, and
+the hackathon rules describe other projects importing your realm, which is exactly the case where
+the patent grant in this licence matters to whoever does the importing.
+
 The code in this repository is the authors' own work. Third-party packages used are the Gno
-standard library and `gno.land/p/nt/{avl,ufmt,uassert,testutils}/v0`.
+standard library and `gno.land/p/nt/{avl,avl/pager,ufmt,uassert,testutils}/v0`.
 
 This project is not affiliated with, run by, or endorsed by Gno.land.
 

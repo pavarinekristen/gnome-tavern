@@ -151,6 +151,24 @@ func TestWithdrawRejectsTwice(cur realm, t *testing.T) {
 		})
 }
 
+// Get hands back a copy, not a pointer into this realm's state. Writing to what
+// a getter returned is the anti pattern the Gno security guide names, and the
+// GnoVM refusing the write across a realm boundary is not a reason to hand the
+// pointer out in the first place.
+func TestGetReturnsACopy(cur realm, t *testing.T) {
+	p := selado(cur, alice, "copied")
+	Apply(cross(cur), p, "Copied", "")
+
+	e, _ := Get(p)
+	e.Name = "renamed by whoever called Get"
+	e.Withdrawn = true
+
+	outra, _ := Get(p)
+	uassert.Equal(t, "Copied", outra.Name, "the directory kept its own name")
+	uassert.False(t, outra.Withdrawn, "and the caller could not withdraw the listing either")
+	uassert.Equal(t, StatusListed, Check(p))
+}
+
 func TestCheckUnknownPath(t *testing.T) {
 	uassert.Equal(t, StatusUnknown, Check("gno.land/r/nobody/nothing"))
 }
@@ -178,31 +196,64 @@ func TestRenderShowsLiveStatus(cur realm, t *testing.T) {
 		"the same page now shows it delisted, with no write to this realm")
 }
 
+// linhasDaTabela counts the project rows on a rendered directory page: every
+// line of the table except its header and the dashes under it. The page picker
+// is a line of links, not a table row, so it is not counted either.
+//
+// The row count is what a page size is actually about, so the pagination tests
+// assert on that instead of on the wording of a page label.
+func linhasDaTabela(page string) int {
+	n := 0
+	for _, linha := range strings.Split(page, "\n") {
+		if !strings.HasPrefix(linha, "| ") || strings.HasPrefix(linha, "| Project |") {
+			continue
+		}
+		n++
+	}
+	return n
+}
+
 // Every row on the directory page costs a call into the registry, and anyone
 // can add rows by paying for them. Without a page size, a long enough list
 // stops rendering and the product disappears. This checks the page actually
 // stops, and that the rest is still reachable.
 func TestRenderIsPaginated(cur realm, t *testing.T) {
-	antes, _, _ := Count()
+	// Counted off the tree, not off Count(): the page is drawn from every entry
+	// there is, while Count() separates the listed ones from the delisted and
+	// withdrawn ones that earlier tests left behind. The directory pages all of
+	// them, so the number to compare against is the whole tree.
+	antes := entries.Size()
 	for i := 0; i < PorPagina+2; i++ {
 		p := selado(cur, alice, "paged"+strconv.Itoa(i))
 		Apply(cross(cur), p, "Paged "+strconv.Itoa(i), "")
 	}
-	depois, _, _ := Count()
-	uassert.Equal(t, antes+PorPagina+2, depois, "everything applied")
+	total := entries.Size()
+	uassert.Equal(t, antes+PorPagina+2, total, "everything applied")
 
 	primeira := Render("")
-	uassert.Equal(t, PorPagina, strings.Count(primeira, "\n| ")-1,
-		"the first page shows exactly one page worth of rows, header aside")
-	uassert.True(t, strings.Contains(primeira, "Page 1 of "), "and says where it is")
+	uassert.Equal(t, PorPagina, linhasDaTabela(primeira),
+		"the first page shows exactly one page worth of rows")
 
-	segunda := Render("/page=2")
-	uassert.True(t, strings.Contains(segunda, "Page 2 of "), "the second page exists")
-	uassert.False(t, primeira == segunda, "and is not the first one again")
+	// What is left over, unless that is itself more than a page.
+	restante := total - PorPagina
+	if restante > PorPagina {
+		restante = PorPagina
+	}
+	segunda := Render("?page=2")
+	uassert.False(t, primeira == segunda, "the second page is not the first one again")
+	uassert.Equal(t, restante, linhasDaTabela(segunda), "and holds the remainder")
 
-	// A page number nobody asked for does not break the page.
-	uassert.True(t, strings.Contains(Render("/page=0"), "Page 1 of "), "page 0 falls back to 1")
-	uassert.True(t, strings.Contains(Render("/page=abc"), "Page 1 of "), "so does nonsense")
+	// A page nobody could have meant falls back to the first one instead of
+	// breaking a page anyone can open.
+	uassert.Equal(t, linhasDaTabela(primeira), linhasDaTabela(Render("?page=0")),
+		"page zero falls back to the first page")
+	uassert.Equal(t, linhasDaTabela(primeira), linhasDaTabela(Render("?page=abc")),
+		"so does a page number that is not a number")
+
+	// The reader cannot choose how many rows to render. That parameter is the
+	// page size by another name, and the page size is the whole defence.
+	uassert.Equal(t, PorPagina, linhasDaTabela(Render("?size=100000")),
+		"asking for a huge page size changes nothing")
 }
 
 func TestRenderUnknownPath(t *testing.T) {

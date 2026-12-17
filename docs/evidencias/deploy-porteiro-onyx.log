@@ -2,33 +2,33 @@
 network:  onyx (onyx-1)
 key:      porteiro-dev
 address:  g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5
-pkgpath:  gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro
+pkgpath:  gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2
 reads:    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
 
 ## dry run
 OK!
 GAS WANTED: 35000000
-GAS USED:   15744322
+GAS USED:   17385125
 HEIGHT:     0
 EVENTS:     []
-INFO:       estimated gas usage: 15744322 (suggested, with 5% margin: 16531539), gas fee: 16532ugnot, current gas price: 1ugnot/1000gas
+INFO:       estimated gas usage: 17385125 (suggested, with 5% margin: 18254382), gas fee: 18255ugnot, current gas price: 1ugnot/1000gas
 TX HASH:    
-PKGPATH:    gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro
+PKGPATH:    gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2
 
 ## publishing
 OK!
 GAS WANTED: 35000000
-GAS USED:   15744312
-HEIGHT:     1914207
+GAS USED:   17385115
+HEIGHT:     1924274
 EVENTS:     []
 INFO:       
-TX HASH:    0fxPwL5SoiK47d2xREzGrwCcGc7NXL8vZ885bU3ok8I=
-PKGPATH:    gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro
+TX HASH:    KSpSzxFIFzUu+0Ev1trmUCmwvCaWvb92brwCY9DHeHI=
+PKGPATH:    gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2
 
 ## the page
 Data: vm.InvalidPkgPathError{abciError:vm.abciError{}}
 Msg Traces:
-    0  github.com/gnolang/gno/gno.land/pkg/sdk/vm/errors.go:89 - package not found: gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro
+    0  github.com/gnolang/gno/gno.land/pkg/sdk/vm/errors.go:89 - package not found: gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2
 Stack Trace:
     0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:93
     1  github.com/gnolang/gno/gno.land/pkg/sdk/vm/errors.go:89
@@ -39,5 +39,5 @@ Stack Trace:
     6  github.com/gnolang/gno/tm2/pkg/sdk/baseapp.go:641
     7  github.com/gnolang/gno/tm2/pkg/sdk/baseapp.go:473
 
-transaction: https://gnoscan.io/transactions/details?txhash=0fxPwL5SoiK47d2xREzGrwCcGc7NXL8vZ885bU3ok8I=&chainId=onyx-1
-page:        https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro
+transaction: https://gnoscan.io/transactions/details?txhash=KSpSzxFIFzUu+0Ev1trmUCmwvCaWvb92brwCY9DHeHI=&chainId=onyx-1
+page:        https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2

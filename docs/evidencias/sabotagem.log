@@ -1,12 +1,12 @@
 # Sabotaging the rules of the Seal of Powers
 
 ## 1. With the code intact, the tests pass
-ok      . 	2.61s
+ok      . 	2.27s
 
 ## Sabotage: a duplicate seal stops being refused
 expected: failed
 --- FAIL: TestRegisterRejectsDuplicate (0.00s)
---- FAIL: TestBrokenSealStaysBroken (0.00s)
+--- FAIL: TestBrokenSealStaysBroken (0.01s)
 and it failed in the right test: TestRegisterRejectsDuplicate
 
 ## Sabotage: the rebuttal window stops being enforced, the seal breaks at once
