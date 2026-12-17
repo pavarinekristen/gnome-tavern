@@ -1,0 +1,6 @@
+# Block time on Onyx, measured from the chain itself
+# heights 1906509 .. 1926509, 20000 blocks
+# 2026-12-16T18:14:50.723284+00:00  ->  2026-12-17T14:47:26.009146+00:00
+seconds elapsed: 73955
+average block time: 3.70 s
+43200 blocks at that rate: 44.4 hours

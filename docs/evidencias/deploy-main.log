@@ -1,0 +1,60 @@
+# Deploy of the Seal of Powers
+network:  main (gnoland-1)
+rpc:      https://rpc.gno.land:443
+key:      selo
+address:  g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw
+pkgpath:  gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo
+balance:  175960000ugnot
+
+## 1. dry run, nothing published (-simulate only)
+Enter password.
+
+OK!
+GAS WANTED: 35000000
+GAS USED:   22617575
+HEIGHT:     0
+EVENTS:     []
+INFO:       estimated gas usage: 22617575, gas fee: 23748ugnot, current gas price: 1ugnot/1000gas
+
+TX HASH:    
+
+## 2. publishing for real
+Enter password.
+
+OK!
+GAS WANTED: 35000000
+GAS USED:   22617575
+HEIGHT:     2349147
+EVENTS:     []
+INFO:       
+TX HASH:    jaDNDBYHZrOGZW40DLKgw8QeFL5j70EttvYr7IihVck=
+
+## 3. what the network says is there
+published files:
+Data: &vm.InvalidPackageError{abciError:vm.abciError{}}
+Msg Traces:
+    0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103 - package "gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo" is not available
+Stack Trace:
+    0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:93
+    1  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103
+
+storage charged right now: 
+  (bytes and deposit in ugnot, at 100 ugnot per byte. This is the realm
+   today: source plus every seal written since. It is not the cost of
+   the deploy, which is in section 4.)
+
+the realm's page, first lines:
+Data: vm.InvalidPkgPathError{abciError:vm.abciError{}}
+Msg Traces:
+    0  github.com/gnolang/gno/gno.land/pkg/sdk/vm/errors.go:89 - package not found: gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo
+Stack Trace:
+    0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:93
+    1  github.com/gnolang/gno/gno.land/pkg/sdk/vm/errors.go:89
+
+## 4. deploy cost, added up
+(storage measured right after the deploy, before any seal was written)
+could not read the deposit from the network
+
+## 5. links
+transaction: https://gnoscan.io/transactions/details?txhash=jaDNDBYHZrOGZW40DLKgw8QeFL5j70EttvYr7IihVck=
+page:        https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo

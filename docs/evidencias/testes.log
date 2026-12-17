@@ -129,6 +129,6 @@ A seal can only be registered by the address that owns the path, so nobody can b
 --- PASS: TestCountTracksTotals (0.00s)
 --- GAS:  2766003
 === RUN   TestRenderSnapshot
---- PASS: TestRenderSnapshot (0.03s)
+--- PASS: TestRenderSnapshot (0.02s)
 --- GAS:  18829705
-ok      . 	2.38s
+ok      . 	2.60s

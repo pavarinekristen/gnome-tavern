@@ -1,4 +1,4 @@
-# One job, eight checks, no secrets.
+# One job, seven checks, no secrets.
 #
 # Every check is read only: the tests run inside the container, and the two
 # that touch the chain only query it. Nothing here signs a transaction, so the
@@ -14,10 +14,11 @@ jobs:
   verificar:
     runs-on: ubuntu-latest
     env:
-      # Where the two realms are published. Change them here if a deployment
-      # moves, and every check below follows.
+      # Where the two realms are published. A published path is immutable, so a
+      # new version of a realm is a new path rather than a change to this one.
+      # Point these at the current deployment and every check below follows.
       SELO_PATH: gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
-      PORTEIRO_PATH: gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro
+      PORTEIRO_PATH: gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2
       REDE: onyx
 
     steps:

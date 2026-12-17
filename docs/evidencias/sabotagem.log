@@ -1,7 +1,7 @@
 # Sabotaging the rules of the Seal of Powers
 
 ## 1. With the code intact, the tests pass
-ok      . 	2.61s
+ok      . 	2.31s
 
 ## Sabotage: a duplicate seal stops being refused
 expected: failed
@@ -28,8 +28,8 @@ and it failed in the right test: TestRegisterRejectsForeignNamespace
 ## Sabotage: a rebuttal answers only the newest accusation instead of all of them
 expected: failed
 --- FAIL: TestOneRebuttalAnswersEveryStandingContest (0.01s)
---- FAIL: TestBrokenSealStaysBroken (0.00s)
---- FAIL: TestRenderShowsContestAndRebuttal (0.02s)
+--- FAIL: TestBrokenSealStaysBroken (0.01s)
+--- FAIL: TestRenderShowsContestAndRebuttal (0.04s)
 and it failed in the right test: TestOneRebuttalAnswersEveryStandingContest
 
 ## Sabotage: an accusation filed in the same block as a rebuttal gets stuck

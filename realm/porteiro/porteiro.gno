@@ -18,9 +18,9 @@ package porteiro
 import (
 	"chain"
 	"chain/runtime"
-	"strconv"
 	"strings"
 
+	"gno.land/p/nt/avl/pager/v0"
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/nt/ufmt/v0"
 	"gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo"
@@ -50,27 +50,36 @@ const (
 
 // PorPagina is how many entries one page of the directory shows. Small on
 // purpose: each row costs a call into the registry, so the cost of rendering
-// has to stop growing somewhere that an attacker does not choose.
+// has to stop growing somewhere that an attacker does not choose. A query is
+// capped at 3,000,000,000 gas, and a page that goes past that stops rendering
+// for good.
 const PorPagina = 25
 
-var entries = avl.NewTree() // target path -> *Entry
+var (
+	entries = avl.NewTree() // target path -> *Entry
 
-// linkPagina builds a link back into this realm's own page. The path is read
-// from the realm itself so the links keep working wherever it is deployed.
-func linkPagina(n int) string {
-	return ufmt.Sprintf("%s:page=%d", strings.TrimPrefix(selfPath, runtime.ChainDomain()), n)
-}
+	// Kept as a counter rather than recounted, because a withdrawal only ever
+	// happens inside a transaction here. The number of listed and delisted
+	// entries cannot be counted this way, and must not be: that answer lives in
+	// the registry and changes with no transaction at all.
+	withdrawnCount int
+)
 
-// selfPath is where this realm was deployed, learned from the first write that
-// crosses into it. Render has no realm parameter to read it from, and taking it
-// off the call stack would mean the unsafe package, which this realm does not
-// import.
-var selfPath string
+// paginas uses the pager the ecosystem already publishes, rather than a hand
+// rolled one. It reads the page out of the query string, which is where gnoweb
+// puts it, and renders the page picker in the same shape every other paginated
+// realm uses.
+//
+// With one change. Out of the box the pager also reads "?size=", which lets the
+// reader choose how many rows to render, and a reader who asks for a hundred
+// thousand rows has just undone the page size. Clearing SizeQueryParam turns
+// that parameter off, so the only thing a visitor can choose is which page.
+var paginas = pagerFixo()
 
-func rememberSelf(cur realm) {
-	if selfPath == "" {
-		selfPath = cur.PkgPath()
-	}
+func pagerFixo() *pager.Pager {
+	p := pager.NewPager(entries, PorPagina, false)
+	p.SizeQueryParam = ""
+	return p
 }
 
 // Apply asks to be listed. Three things have to be true, and none of them is
@@ -80,7 +89,6 @@ func rememberSelf(cur realm) {
 // Applying is not an endorsement by this directory. It means the project said
 // who controls it, in public, and has not yet failed to defend that statement.
 func Apply(cur realm, target, name, blurb string) {
-	rememberSelf(cur)
 	target = strings.TrimSpace(target)
 	if target == "" {
 		panic("porteiro: target realm path is empty")
@@ -143,6 +151,7 @@ func Withdraw(cur realm, target string) {
 	}
 	e.Withdrawn = true
 	e.WithdrawnAt = runtime.ChainHeight()
+	withdrawnCount++
 	chain.Emit("Withdrawn",
 		"target", target,
 		"owner", e.Owner.String())
@@ -176,6 +185,11 @@ func statusOf(e *Entry) string {
 
 // Count returns how many entries are listed, delisted by a broken seal, and
 // withdrawn by their owners.
+//
+// This asks the registry about every entry, so it costs one cross realm call
+// per entry and gets more expensive as the directory grows. Render deliberately
+// does not use it, for exactly that reason. Call it when you want the whole
+// tally and are willing to pay for it.
 func Count() (listed, delisted, withdrawn int) {
 	entries.Iterate("", "", func(_ string, v any) bool {
 		switch statusOf(v.(*Entry)) {
@@ -191,19 +205,33 @@ func Count() (listed, delisted, withdrawn int) {
 	return listed, delisted, withdrawn
 }
 
-// Get returns one entry. The status is not part of it on purpose: ask Check,
-// which reads the registry, so that nothing here can report a stale answer.
-func Get(target string) (*Entry, bool) {
+// Get returns a copy of one entry. A copy and not a pointer: handing a caller a
+// pointer into this realm's own state is the anti pattern the Gno security
+// guide names, and the fact that the GnoVM would refuse the write anyway is not
+// a reason to offer it.
+//
+// The status is not part of the entry on purpose: ask Check, which reads the
+// registry, so that nothing here can report a stale answer.
+func Get(target string) (Entry, bool) {
+	e := entry(target)
+	if e == nil {
+		return Entry{}, false
+	}
+	return *e, true
+}
+
+// entry is the internal pointer, which the functions that change state need.
+func entry(target string) *Entry {
 	v := entries.Get(strings.TrimSpace(target))
 	if v == nil {
-		return nil, false
+		return nil
 	}
-	return v.(*Entry), true
+	return v.(*Entry)
 }
 
 func mustGet(target string) *Entry {
-	e, ok := Get(target)
-	if !ok {
+	e := entry(target)
+	if e == nil {
 		panic("porteiro: this realm is not in the directory: " + strings.TrimSpace(target))
 	}
 	return e
@@ -215,72 +243,71 @@ func namespaceOf(addr address) string {
 
 // Render draws the directory. Every status on this page is read from the
 // registry while the page is being built.
+//
+// gnoweb hands Render everything after the colon plus the query string, so a
+// link like "/r/.../porteiro:gno.land/r/x/y?page=2" arrives here as
+// "gno.land/r/x/y?page=2". The part before the question mark picks an entry,
+// and the pager reads the rest.
 func Render(path string) string {
 	path = strings.TrimPrefix(path, "/")
 
-	// "page=3" asks for the third page of the directory. Anything else is read
-	// as a realm path and gets that entry's own page.
-	pagina := 1
-	if strings.HasPrefix(path, "page=") {
-		if n, err := strconv.Atoi(path[len("page="):]); err == nil && n > 0 {
-			pagina = n
-		}
-		path = ""
+	alvo := path
+	if i := strings.Index(alvo, "?"); i >= 0 {
+		alvo = alvo[:i]
 	}
 
 	out := "# Porteiro\n\n" +
 		"A directory that will not list a project whose seal is broken, and that stops " +
 		"listing one the moment its seal breaks.\n\n"
 
-	if path != "" {
-		e, ok := Get(path)
-		if !ok {
-			return out + "`" + path + "` is not in this directory.\n"
+	if alvo != "" {
+		e := entry(alvo)
+		if e == nil {
+			return out + "`" + alvo + "` is not in this directory.\n"
 		}
 		return out + renderOne(e)
 	}
 
-	listed, delisted, withdrawn := Count()
-	total := listed + delisted + withdrawn
-	out += ufmt.Sprintf("%d listed, %d delisted by a broken seal, %d withdrawn.\n\n",
-		listed, delisted, withdrawn)
+	total := entries.Size()
 	if total == 0 {
 		return out + "_Nothing applied yet._\n"
 	}
 
-	// The page is paginated and the reason is not tidiness. Every row costs a
-	// cross realm call into the registry, so an unpaginated directory gets more
-	// expensive to render with every entry, and a directory whose page is the
-	// whole product cannot have a page that stops rendering. Worse, anyone can
-	// grow this list by paying for it, which would be a cheap way to take the
-	// page down. A fixed page size is what stops that.
-	primeira := (pagina - 1) * PorPagina
-	ultima := primeira + PorPagina
-	i := 0
+	// The summary deliberately does not say how many are listed and how many
+	// are delisted. That answer lives in the registry, so computing it means
+	// one cross realm call per entry on every single page view, which is the
+	// exact cost the page size exists to stop. The page the reader is looking
+	// at is counted instead, and that is also the only part they can see.
+	out += ufmt.Sprintf("%d in the directory, %d withdrawn by their owners.\n\n",
+		total, withdrawnCount)
 
+	// Not MustGetPageByPath: that one panics when the path will not parse as a
+	// URL, and a public page should not be something a visitor can take down by
+	// typing. A page number that makes no sense already falls back to the first
+	// page inside the pager; this covers the rest.
+	pagina, err := paginas.GetPageByPath(path)
+	if err != nil {
+		pagina = paginas.GetPage(1)
+	}
+
+	listados, deslistados := 0, 0
 	out += "| Project | Realm | Status |\n|---|---|---|\n"
-	entries.Iterate("", "", func(k string, v any) bool {
-		if i >= ultima {
-			return true // stop: Iterate takes a true as "that is enough"
+	for _, item := range pagina.Items {
+		e := item.Value.(*Entry)
+		status := statusOf(e)
+		switch status {
+		case StatusListed:
+			listados++
+		case StatusDelisted:
+			deslistados++
 		}
-		if i >= primeira {
-			e := v.(*Entry)
-			out += ufmt.Sprintf("| %s | `%s` | %s |\n", e.Name, k, badge(statusOf(e)))
-		}
-		i++
-		return false
-	})
+		out += ufmt.Sprintf("| %s | `%s` | %s |\n", e.Name, item.Key, badge(status))
+	}
 
-	paginas := (total + PorPagina - 1) / PorPagina
-	if paginas > 1 && selfPath != "" {
-		out += ufmt.Sprintf("\nPage %d of %d, %d per page.", pagina, paginas, PorPagina)
-		if pagina > 1 {
-			out += ufmt.Sprintf(" [Previous](%s)", linkPagina(pagina-1))
-		}
-		if pagina < paginas {
-			out += ufmt.Sprintf(" [Next](%s)", linkPagina(pagina+1))
-		}
-		out += "\n"
+	out += ufmt.Sprintf("\nOn this page: %d listed, %d delisted by a broken seal.\n",
+		listados, deslistados)
+	if pagina.TotalPages > 1 {
+		out += "\n" + pagina.Picker(path) + "\n"
 	}
 
 	out += "\nNo moderator, no admin key and no delisting button exist here. "

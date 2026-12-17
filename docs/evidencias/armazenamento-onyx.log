@@ -1,0 +1,9 @@
+# Storage charged right now, queried live on Onyx
+# unit: whatever vm/qstorage counts, at 100 ugnot per unit
+
+## gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
+data: storage: 25623, deposit: 2562300
+
+## gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2
+data: storage: 23015, deposit: 2301500
+

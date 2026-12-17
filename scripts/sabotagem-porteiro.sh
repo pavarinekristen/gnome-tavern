@@ -9,7 +9,7 @@
 set -u
 OUT="${OUT:-/work/docs/evidencias}"
 SELO_PATH="${SELO_PATH:-gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo}"
-PORTEIRO_PATH="${PORTEIRO_PATH:-gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro}"
+PORTEIRO_PATH="${PORTEIRO_PATH:-gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2}"
 mkdir -p "$OUT"
 LOG="$OUT/sabotagem-porteiro.log"
 
@@ -88,6 +88,13 @@ sabotage() {
     '/^func statusOf/,/^}/ s@if s.Status == selo.StatusBroken {@if false \&\& s.Status == selo.StatusBroken { // SABOTAGED@' \
     'TestListingGoesDarkOnItsOwn'
 
+  # The page size is the only thing standing between this page and a list long
+  # enough to stop rendering. Leaving the pager's own "size" parameter switched
+  # on hands that number to the visitor, which is the same as not having one.
+  sabotage "the visitor gets to choose how many rows to render" \
+    '/^func pagerFixo/,/^}/ s@p.SizeQueryParam = ""@// SABOTAGED: p.SizeQueryParam = ""@' \
+    'TestRenderIsPaginated'
+
   echo
   echo "## Restoring"
   restore
@@ -100,7 +107,7 @@ sabotage() {
 
   echo
   if [ "$failures" -eq 0 ]; then
-    echo "VERIFIED: all 4 broken rules brought down the right test. The tests have teeth."
+    echo "VERIFIED: all 5 broken rules brought down the right test. The tests have teeth."
   else
     echo "FAILED: $failures problem(s). See the marked lines above."
   fi

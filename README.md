@@ -12,24 +12,15 @@ keeps, and nothing can undo it.
 
 ---
 
-## Three links
+## Open these
 
 | What | Where |
 |---|---|
-| **Mainnet** | `TODO: replace before submitting, see "Mainnet status" below` |
+| **The registry**, live on Onyx | <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo> |
+| **Porteiro**, a directory that reads it and delists a broken seal on its own | <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2> |
 | **A transaction that worked**, the registry sealing itself | <https://gnoscan.io/transactions/details?txhash=X1ZHcsljfRX3WNRHDIVLnn4XQNtgbYHQlVDNCk9Owk8=&chainId=onyx-1> |
 | **A transaction that failed on purpose**, contesting a realm that has no seal | <https://gnoscan.io/transactions/details?txhash=CpURqV+zGJFHAf6t3At/XFhHun7D147y3Pm8QNmZq1M=&chainId=onyx-1> |
-
-| **Demo video**, 2 minutes | `TODO: unlisted link goes here before submitting` |
-| **Porteiro**, a directory that reads the registry | <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro> |
-
-Testnet (Onyx, `onyx-1`), live now:
-<https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo>
-
-That testnet deployment is hours old, and the reason is in the commit log rather than in a
-marketing decision. A package path on Gno.land is immutable, so every security fix in the list
-below forced a fresh path. The realm was republished each time a review found something worth
-fixing, which is the opposite of the usual reason a demo is freshly deployed.
+| **Mainnet**, submitted and awaiting the approval oracle | see [Mainnet status](#mainnet-status) |
 
 The failed transaction is the point, not an accident. The whole value of this registry is that a
 wrong move is refused in public and the refusal is permanent. A chain that only shows you the
@@ -42,13 +33,16 @@ happy path is not showing you the product.
 ```sh
 git clone https://github.com/pavarinekristen/gnome-tavern && cd gnome-tavern
 
-# one-time: build the Gno toolchain in a container, 145 s measured from scratch
-# (see "Why a container" below)
+# one-time: build the Gno toolchain in a container (see "Why a container" below).
+# CI does this from scratch on every run and the whole run takes 131 s.
 docker build -f Dockerfile.gno -t gno-dev:local .
 
 # 26 tests, with gas per test and a snapshot of the rendered page
 docker run --rm -v "$PWD:/work" -v "$PWD/realm/selo:/gno/examples/gno.land/r/selo" \
   gno-dev:local sh /work/scripts/testes.sh
+
+# 14 more for the directory, with both realms staged at their deployed paths
+docker run --rm -v "$PWD:/work" gno-dev:local sh /work/scripts/testes-porteiro.sh
 
 # the source running on chain, compared byte for byte with this repository
 docker run --rm -v "$PWD:/work" \
@@ -56,7 +50,12 @@ docker run --rm -v "$PWD:/work" \
   gno-dev:local sh /work/scripts/diff-fonte.sh
 ```
 
-No key, no account and no funds are needed for either command. `diff-fonte.sh` only reads.
+No key, no account and no funds are needed for any of these. `diff-fonte.sh` only reads.
+
+**On the age of that deployment.** It is hours old, and the reason is in the commit log rather than
+in a marketing decision. A package path on Gno.land is immutable, so every security fix in the list
+below forced a fresh path. The realm was republished each time a review found something worth
+fixing, which is the opposite of the usual reason a demo is freshly deployed.
 
 ---
 
@@ -122,8 +121,15 @@ standing contest per challenger address keeps a single address from doing the fl
 ### Why the rebuttal window is 24 hours of block time, not a block count
 
 It started as `43200` blocks, with a comment claiming "roughly a day". Then the block time on Onyx
-was measured: **3.36 seconds**, which makes 43200 blocks **40 hours**, not a day. A block count
-means a different amount of time on every chain, so that comment was a lie waiting to be found.
+was measured and the comment turned out to be wrong by most of a day. Measured again for this
+README, over the 20,000 blocks ending at height 1926509
+(`docs/evidencias/tempo-de-bloco-onyx.log`): **3.70 seconds** per block, which makes 43200 blocks
+**44.4 hours**, not a day.
+
+That number is also not stable. The earlier measurement on the same chain gave a shorter block
+time, and the figure moves with validator conditions, which is the whole argument: a block count
+means a different amount of time on every chain and a different amount of time on the same chain
+next week. The comment was a lie waiting to be found.
 
 The window is now `24 * time.Hour`, read from block time. Block time comes from the same consensus
 the rest of the state does, it is just as hard to forge as the height, and it means the same thing
@@ -139,7 +145,13 @@ nothing. So the repository ships a second realm that reads it.
 **Porteiro is a directory that will not list a project whose seal is broken, and
 that stops listing one the moment its seal breaks.**
 
-<https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro>
+<https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2>
+
+The `v2` in that path is not decoration. The first deployment of this directory is still on chain
+at `.../porteiro`, running the code it was published with, because a published path on Gno.land
+cannot be patched. The fixes described below could not be applied to it; they could only be
+published somewhere else. That is the same constraint this README describes for the registry, met
+a second time, and the honest way to show it is to leave the older deployment where it is.
 
 To apply, three things have to be true, and none of them is anyone's opinion:
 you control the path, the path carries a seal, and that seal is not broken.
@@ -171,7 +183,7 @@ collapsed, with **no transaction sent to this realm at all**. The test
 that is fine, a contest opened in the registry, silence, and then a listing
 that is gone without anyone touching the directory.
 
-### Two things the directory does that the registry does not yet
+### Three things the directory does that the registry does not yet
 
 **It emits events.** `Applied` and `Withdrawn` carry the target, the owner and
 the name, so an indexer can follow the directory without polling it. Delisting
@@ -179,15 +191,45 @@ emits nothing, and that is not an omission: nothing happens in this realm when
 a seal breaks. The event worth watching is the one the registry would emit, and
 a reader who wants to follow delistings has to watch the seals.
 
-**Its page is paginated**, 25 entries at a time. Every row costs a call into
-the registry, and anyone can add rows by paying for them, so an unpaginated
-directory would be a page an attacker could take down by filling it. The
-registry has the same shape of problem and does not have the fix yet, for a
-reason worth stating plainly: a published package path on Gno.land is
-immutable, so fixing it there means a new deployment, and a new deployment
-restarts the twenty four hour clock that the live demonstration is counting
-down. Both are in the six month plan, and this is what choosing between two
-good things looks like when the chain does not let you undo.
+**Its page is paginated**, 25 entries at a time, with the pager the ecosystem
+already publishes rather than a hand rolled one:
+`gno.land/p/nt/avl/pager/v0`. Every row costs a call into the registry, and
+anyone can add rows by paying for them, so an unpaginated directory would be a
+page an attacker could take down by filling it. A query is capped at 3,000,000,000
+gas, and a page that goes past that stops rendering for good.
+
+Using the shared pager buys the convention along with the code: the page is
+`?page=2`, the same query parameter every other paginated realm on the chain
+uses, which is also what gnoweb hands `Render` after the path. Two details in
+it are worth naming, because both are places where a page like this breaks:
+
+```go
+func pagerFixo() *pager.Pager {
+	p := pager.NewPager(entries, PorPagina, false)
+	p.SizeQueryParam = ""   // the reader does not get to choose the page size
+	return p
+}
+```
+
+Out of the box the pager also reads `?size=`. A reader who asks for a hundred
+thousand rows has undone the page size, which was the entire defence, so that
+parameter is switched off and the only thing a visitor chooses is which page.
+The second is that `Render` calls `GetPageByPath` and not
+`MustGetPageByPath`: the `Must` variant panics on a URL that will not parse,
+and a public page should not be something a visitor can take down by typing.
+
+The registry has the same shape of problem and does not have the fix, for a
+reason worth stating plainly: its path is immutable too, fixing it there means a
+new deployment, and a new deployment restarts the twenty four hour clock that
+the live demonstration is counting down. It is in the six month plan, and this
+is what choosing between two good things looks like when the chain does not let
+you undo.
+
+**Its getter hands back a copy.** `Get` returns an `Entry`, not an `*Entry`.
+Handing a caller a pointer into a realm's own state is the anti pattern the Gno
+security guide names, and the fact that the GnoVM would refuse the write anyway
+is not a reason to offer the pointer. `TestGetReturnsACopy` writes to what `Get`
+returned and then checks the directory did not change.
 
 ### Importing the registry does not give you power over it
 
@@ -231,18 +273,22 @@ That is enforced by the machine, not by a check the registry wrote.
 Every number below was copied from a log in `docs/evidencias/`, produced by the command next to it.
 Nothing here is a description of output; it is the output.
 
-Measured on a laptop, wall clock, nothing cached:
+Wall clock on a laptop with the toolchain image already built, measured by
+`docs/evidencias/tempos.log`:
 
 | Step | Time |
 |---|---|
-| `docker build` of the toolchain, from scratch, one time only | 145 s |
-| tests | 3 s |
-| sabotage proof | 19 s |
-| on-chain source diff | 3 s |
+| tests, the registry | 4 s |
+| tests, the directory | 5 s |
+| sabotage proof, the registry | 21 s |
+| sabotage proof, the directory | 20 s |
+| a foreign realm cannot write into the registry | 6 s |
+| on-chain source diff | 4 s |
 | public state audit | 3 s |
-| **total** | **173 s** |
+| **total** | **63 s** |
 
-Run it again later and the first row drops to zero, leaving 28 seconds.
+Building the toolchain image is a one-time cost on top of that, and it dominates: CI builds it from
+scratch on every run, and a whole CI run including the build takes 131 s.
 
 ### 1. The tests pass, and they have teeth, 3 s + 19 s
 
@@ -275,14 +321,22 @@ The directory gets the same treatment, in `scripts/sabotagem-porteiro.sh`:
 | a stranger can list a path they do not control | `TestApplyRejectsForeignNamespace` |
 | anyone can withdraw somebody else's listing | `TestWithdrawOnlyByOwner` |
 | the directory answers from memory instead of reading the registry | `TestListingGoesDarkOnItsOwn` |
+| the visitor gets to choose how many rows to render | `TestRenderIsPaginated` |
 
-The last one is the one worth reading. The same line appears twice in the
+The last one restores a single character: it puts the pager's `size` parameter
+back by removing the line that clears it. Nothing looks broken afterwards, the
+page still renders and still paginates, and a reader who asks for a hundred
+thousand rows gets them. That is the shape of the bug this project is most
+likely to ship, which is why it has a test.
+
+The fourth is the one worth reading. The same line appears twice in the
 source, and only the copy inside `statusOf` is broken, which is exactly the
 mistake that would turn the whole realm into decoration: a directory that
 remembers a status instead of asking for it would keep listing a project whose
 seal had already collapsed.
 
-The last two guard the fixes described above. A fix without a test that fails when the fix is
+The last two rows of the registry's table guard fixes described earlier in this README. A fix
+without a test that fails when the fix is
 removed is a comment, not a rule.
 
 The script restores the file itself, and fails if a sabotage slips through or trips the wrong test.
@@ -290,14 +344,16 @@ The script restores the file itself, and fails if a sabotage slips through or tr
 ### 2. The code on chain is this code, 3 s
 
 ```sh
-docker run --rm -v "$PWD:/work" \n  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo \n  gno-dev:local sh /work/scripts/diff-fonte.sh
+docker run --rm -v "$PWD:/work" \
+  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo \
+  gno-dev:local sh /work/scripts/diff-fonte.sh
 ```
 
 ```
 gnomod.toml: identical (80 bytes, sha256 ac62ec5ff2cb7582...)
 gnomod.toml: node stamp, added by the chain and not by us:
     [addpkg]
-      creator = "g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq"
+      creator = "g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv"
       height = 1907563
       max_deposit = "20000000ugnot"
 selo.gno: identical (15482 bytes, sha256 841e42ace6b5fb81...)
@@ -373,7 +429,14 @@ presented here as a feature.
 | 2 | a second address contests that declaration | `g1kudmsg…` | 156,100 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=6Bcic/zAbGGZgbR+QvM2ybvV1VYtHb3g59cEJ8XuTQY=&chainId=onyx-1>) |
 | 3 | the declarer rebuts, in time | `g1vc66p9…` | 47,400 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=Kv9XybBdUZ5RfxXdsvekwnnxGYUThAweqMplIap2Jiw=&chainId=onyx-1>) |
 | 4 | a declaration that is false on purpose | `g1kudmsg…` | 364,200 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=fZVfcCvWiVJMD/av9u95xYaz100PO76vKwIn1qT4zVc=&chainId=onyx-1>) |
-| 5 | it is contested, and left in silence | `g1vc66p9…` | 150,400 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=Rvr4uHQ+ELp2hZcW1PrWgSNUMuoHJxR1fPNt99aJwVQ=&chainId=onyx-1>) |
+| 5 | it is contested, and left in silence | `g1vc66p9…` | not recorded, see below | [tx](<https://gnoscan.io/transactions/details?txhash=Rvr4uHQ+ELp2hZcW1PrWgSNUMuoHJxR1fPNt99aJwVQ=&chainId=onyx-1>) |
+
+The first four costs come from `docs/evidencias/provas-onyx.log`, which prints the `TOTAL TX COST`
+each transaction reported. The fifth does not have one: the broadcast timed out with
+`RPC error -32603 ... request timeout` and the log records the timeout instead of the receipt. The
+transaction itself landed, and the chain still has it at height 1907675 with 4,589,717 gas used,
+which is why the link works. What was lost is the cost line, and an estimate is not put in its
+place here, because every other number in this README comes from a log.
 
 Step 1 is worth reading on the page itself. The registry's own seal declares:
 
@@ -416,14 +479,16 @@ output; only `vm/qstorage` shows it. A `call`, by contrast, prints `STORAGE FEE`
 `TOTAL TX COST` right there. The one place the number is hidden is the one place it is largest.
 
 **Storage is charged for state too, not only for code.** The realm reported 16,352 units right
-after the deploy, before any seal existed, and 25,623 after the five lifecycle transactions, each
-of which printed its own `STORAGE FEE`. Those five cost 1,002,100 ugnot together, storage and gas.
+after the deploy, before any seal existed (`docs/evidencias/deploy-onyx.deposito`). Queried again
+today, after the five lifecycle transactions, the same realm reports 25,623 units and a deposit of
+2,562,300 ugnot (`docs/evidencias/armazenamento-onyx.log`). The seals written since the deploy are
+the difference. The directory, deployed later and holding two entries, reports 23,015.
 
-**The unit `vm/qstorage` reports is not the size of the source.** Measured across four deployments
-of this realm: a 10,623 byte source reported 15,572, a 14,989 byte source reported 16,352, and a
-15,482 byte source also reported 16,352. Whatever that number counts, it is not file bytes, and it
-is not documented. The figures above are quoted as what the chain charged, which is the part that
-is verifiable, and no claim is made here about what the unit means.
+**The unit `vm/qstorage` reports is not the size of the source.** The `selo.gno` published to Onyx
+is 15,482 bytes (`docs/evidencias/diff-fonte-selo-onyx.log`) and reported 16,352 units at deploy
+time. Whatever that number counts, it is not file bytes, and it is not documented. The figures here
+are quoted as what the chain charged, which is the part that is verifiable, and no claim is made
+about what the unit means.
 
 That also means `vm/qstorage` cannot be asked later what a deploy cost: it answers with the realm
 as it is today. `scripts/deploy.sh` writes the deposit down at deploy time and reads it back from
@@ -433,12 +498,73 @@ as it is today. `scripts/deploy.sh` writes the deposit down at deploy time and r
 
 ## Mainnet status
 
-> **TODO before submitting.** The mainnet deployment is pending the purchase of GNOT. Mainnet has
-> no faucet, and both organizer GNOT batches closed on 16 December at 01:00 UTC, before this build
-> existed, which the rules explicitly cover: *"Builds that pass later need to get mainnet GNOT on
-> their own."* The key is created, the scripts are the same ones proven on Onyx, and they take
-> `REDE=main`. When the deploy lands, these go here: the gnoweb link, the realm path, and the
-> transaction hash.
+**Path:** `gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo`
+**Transaction:** `jaDNDBYHZrOGZW40DLKgw8QeFL5j70EttvYr7IihVck=`, block 2349147
+**State right now:** submitted, parked, waiting on the approval oracle. Not yet callable.
+
+Two submissions exist at that path, not one. The first,
+`8oHB+WsG4NOWSN5TeoA9vG3J2X4qFcBwvSKBDNIOod4=` at block 2348851, looked like a failed deploy and
+was retried with a toolchain built from the chain's own release tag before the real cause was
+understood. Both are in blocks, both reported success, and both are parked. The log in
+`docs/evidencias/deploy-main.log` is the second one, and the hash above is the one in that log.
+
+Mainnet has no faucet, and both organizer GNOT batches closed on 16 December at 01:00 UTC, before
+this build existed, which the rules cover: *"Builds that pass later need to get mainnet GNOT on
+their own."* The GNOT was bought on an exchange and withdrawn to the key above, and the same
+scripts that were proven on Onyx were run with `REDE=main`.
+
+What happened next is worth writing down, because the transaction says one thing and the chain
+says another:
+
+From `docs/evidencias/deploy-main.log`:
+
+```
+OK!
+GAS WANTED: 35000000
+GAS USED:   22617575
+HEIGHT:     2349147
+TX HASH:    jaDNDBYHZrOGZW40DLKgw8QeFL5j70EttvYr7IihVck=
+```
+
+The same log, a few lines later, asking the chain what it had just published:
+
+```
+published files:
+Msg Traces:
+    0  ... - package "gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo" is not available
+```
+
+Success, 22.6M gas burned, and nothing to query. The storage deposit, which is 98% of what a deploy
+costs on Onyx, was never charged either. The chain explains itself when asked the right question.
+From `docs/evidencias/mainnet-inert-main.log`, which also queries a package known to be live as a
+control:
+
+```
+## vm/qpkgmeta_json: the query that tells the truth
+data: {"path":"gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo","status":"inert",
+       "creator":"g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw","height":2349147,
+       "max_deposit":"20000000ugnot",
+       "reason":"waiting for a package approver to enable it","pending":true}
+
+## the same query against a package that is live, as a control
+data: {"path":"gno.land/p/nt/avl/v0","status":"live",
+       "creator":"g1edq4dugw0sgat4zxcw9xardvuydqf6cgleuc8p"}
+```
+
+Mainnet runs the `inert` code submission policy from block 1. `MsgAddPackage` from any address is
+accepted and **parked**, without typechecking and without execution; the package becomes callable
+only once an approver sends `MsgEnablePackage`. Publishing is two acts, not one: anyone may submit,
+an approver activates. The approver is an oracle that watches blocks, typechecks each package in a
+subprocess, and re-checks what it left pending.
+
+So the realm is on mainnet, at the path above, in a block, with a hash. What it is not yet is
+executable, and that is a queue this project does not control. The testnet deployment is the one
+that answers queries today, and it is the same source: `diff-fonte.sh` compares both byte for byte.
+
+A note for anyone who deploys next, because this cost an hour: a parked package reports
+`success:true` and charges gas. `vm/qfile`, `vm/qrender` and gnoweb all answer "not found" for it,
+which reads exactly like a failed deploy. `vm/qpkgmeta_json` is the only query that tells the
+truth, and it is worth checking before concluding anything about a deploy that looked fine.
 
 ---
 
@@ -466,9 +592,23 @@ It does **not** guarantee:
   accusation stays visible too;
 - that a seal means anything if nobody is watching. This is a registry, not an auditor.
 
+### A broken seal has no way back, and that cuts both ways
+
+The guarantee above is stated as a feature, and it is one. It is also the single harshest thing in
+this design, so it gets named rather than buried: **an honest owner who gets a declaration wrong
+and misses the deadline by one day is marked broken forever.** Not suspended, not appealable, not
+clearable by us, because there is no "us" with that power and adding one would undo the whole
+argument. A seal is never overwritten either, so that address cannot start over at that path.
+
+Nothing in this realm softens that, and no amount of good faith is admissible. Whether the right
+answer is a longer window, a second declaration that stands beside the broken one rather than
+replacing it, or nothing at all, is a design question this version does not answer. The reason it
+is written here is that a registry that publishes permanent verdicts owes the reader an account of
+what a wrong verdict costs the person it lands on.
+
 ### The broken seal on the testnet is staged
 
-The seal at `gno.land/r/demo/exemplo-didatico-selo` is a demonstration. Both the declaring address
+The seal at `gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo` is a demonstration. Both the declaring address
 and the challenging address belong to this project. The mechanism is real, the timer is real, and
 the settlement is real; **the dispute is not.** The teaching target was used deliberately instead of
 naming a real third-party realm, so that no false accusation is attached to anybody's project.
@@ -477,21 +617,53 @@ naming a real third-party realm, so that no false accusation is attached to anyb
 
 ## Prior art and neighbours
 
-No piece of this is unprecedented. The combination is what is new.
+No piece of this is unprecedented, and the nearest neighbour is closer than it is comfortable to
+admit. Naming it here rather than waiting for a reviewer to find it.
 
-- **On-chain registries of contract metadata** exist on most chains, and so do verified-source
-  registries. What they normally lack is a dispute path with a deadline and an irreversible
-  outcome.
-- **Challenge periods** are standard in optimistic rollups and in TCRs (token-curated registries).
-  Those usually need a bond, a token, or a jury. This one needs none: there is no stake, no fee,
-  no token, and no voter.
-- Among the Gnome Tavern projects I was able to read, roughly 30 repositories out of 874 builds,
-  so a small sample and not a claim of being unique, `ReActRailGun/tavernboard`, `Mofofk/keel` and
-  `edycutjong/crowdpad` are the strongest neighbours, and none of them does this.
+**The content of the declaration is already a proposed standard.**
+[ERC-8241, Protocol Control Disclosure](https://eip.tools/eip/8241), a Standards Track draft dated
+25 April 2026, defines a machine-readable interface for a protocol to disclose its own privileged
+powers: upgrade paths, admin roles, authority to move funds. Those are the three fields of a `Seal`,
+published eight months before this hackathon. It says plainly that it "standardizes disclosure, not
+truth", and that "a malicious implementation can still omit dependencies, under-report powers,
+misstate scope". It has no contest, no deadline and no registry. It is this idea without the
+mechanism.
 
-What is genuinely unusual here: **the registry refuses to hold the power it asks about.** Most
-registries with a dispute mechanism keep an admin key for emergencies. This one does not have one
-to keep.
+**The mechanism is standard too.** Challenge periods are routine in optimistic rollups, in TCRs,
+in [Kleros Curate](https://docs.kleros.io/products/curate) and in UMA's optimistic oracle. Those
+need a bond, a token, or a jury. This one needs none, and removing pieces is not inventing a
+mechanism. It also removes the anti-Sybil defence those designs rely on, which is a real cost and
+is listed in the open problems below.
+
+**Two projects in this same hackathon are close.**
+[IronSeal](https://github.com/alexowoade/ironseal) has a realm registering a seal carrying a
+predicate, with a bond, challengeable by any third party, no admin override.
+[ParSheet](https://github.com/Sungkono12/gnome-tavern-parsheet) has a publisher self-registering an
+immutable spec, an external auditor, and a review window that settles by silence. There are at
+least ten other realm-auditing entries. An earlier version of this section named three different
+projects as the strongest neighbours and claimed none of them did this; that was written against
+the wrong sample and it was wrong.
+
+### So what is actually new
+
+One thing, and it is narrow. **In every challenge-period design above, silence confirms whoever
+made the claim.** In UMA, an unchallenged assertion becomes true. In Kleros Curate, an unchallenged
+submission is accepted. Here the polarity is inverted: silence from the declarer **destroys** the
+declaration, permanently, with no bond and no juror. No prior art for that inversion was found, and
+it was looked for.
+
+The second part is permanence. Every open registry found is reversible: Curate has removal
+requests, attestation registries have revocation. A broken seal here has no path back for anyone,
+including its author, which is stated as a cost in the section above rather than sold as a feature.
+
+The third is Gno-specific and cannot be ported. **The package path contains the owner's address**,
+so proving "I control this path" is a string comparison against the caller, with no oracle and no
+signature scheme. ERC-8241 cannot do this and says so; it has to trust the declarer because an EVM
+contract address carries no owner. `namespaceOf` in `selo.gno` is four lines and it is the part of
+this project that only exists because it is on Gno.land.
+
+And the registry refuses to hold the power it asks about. Most registries with a dispute mechanism
+keep an admin key for emergencies. This one does not have one to keep.
 
 ---
 
@@ -510,7 +682,7 @@ it is more useful to the Gno.land team than to me.
 | 6 | `vm/qfile` answers "package is not available" for a package published seconds earlier, pointing the reader at the wrong problem | ~15 min | `docs/evidencias/deploy-onyx-v1-janela-por-blocos.log` |
 | 7 | `addpkg` never shows the storage deposit it charged, while `call` shows `STORAGE FEE` and `TOTAL TX COST`, the largest cost is the one that is not printed | ~20 min | `deploy-onyx.log` vs `provas-onyx.log` |
 | 8 | the fee charged is the full `-gas-fee` value, not the gas consumed, and nothing in the output says so. 1 GNOT was paid where 0.015 would do | ~10 min | `deploy-onyx.taxa`, and the balance before and after |
-| 9 | `vm/qstorage` reports a number that is not the source size and is not documented: 10,623 bytes of source reported 15,572, while 14,989 and 15,482 bytes both reported 16,352 | ~15 min | four deployments of this realm, same query |
+| 9 | `vm/qstorage` reports a number that is not the source size and is not documented: 15,482 bytes of source reported 16,352 units | ~15 min | `deploy-onyx.deposito` vs `diff-fonte-selo-onyx.log` |
 | 10 | a broadcast can time out on the reply after the transaction was already accepted, leaving the CLI printing an error and no hash for a transaction that succeeded | ~20 min | `provas-onyx.log`, the note in step 4 |
 
 Item 8 is the one worth reporting upstream: three commands reproduce it, it hits everybody who
@@ -529,12 +701,14 @@ libraries resolve, see friction items 1 and 2. Nothing to install, nothing to un
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs four checks on every push: the tests, the sabotage proof, the
-on-chain source diff, and the public state audit. None of them needs a key or a secret, the two
-that touch the chain only read, so CI verifies against the live network with nothing stored in
-the repository settings.
+`.github/workflows/ci.yml` runs seven checks on every push: the registry's tests and its sabotage
+proof, the directory's tests and its sabotage proof, the proof that a foreign realm cannot write
+into the registry, the on-chain source diff for both realms, and the public state audit. None of
+them needs a key or a secret, and the ones that touch the chain only read, so CI verifies against
+the live network with nothing stored in the repository settings.
 
-First run: **all four green in 1m 54s**, of which most is building the toolchain from source.
+The two most recent runs, on this branch, both green: **131 s** on push and **149 s** on the pull
+request. Most of that is building the toolchain from source, which CI does from scratch every time.
 <https://github.com/pavarinekristen/gnome-tavern/actions>
 
 The same commands produce the logs in `docs/evidencias/`, which are versioned with the code, so a
@@ -600,19 +774,21 @@ retention prize is not the reason to keep it running.
 ```
 realm/selo/selo.gno        the registry, 427 lines
 realm/selo/selo_test.gno   26 tests
-realm/porteiro/            the directory that reads the registry, 12 tests
+realm/porteiro/            the directory that reads the registry, 14 tests
+LICENSE                    Apache-2.0
 scripts/lib-rede.sh        shared network helpers: keys, balances, queries, explorer links
 scripts/testes.sh          runs the tests, writes the evidence log
-scripts/sabotagem.sh       breaks three rules, proves the right test catches each
+scripts/sabotagem.sh       breaks six rules, proves the right test catches each
 scripts/deploy.sh          publishes the realm and measures what it really cost
 scripts/provas.sh          the full lifecycle as signed transactions
-scripts/ataques.sh         four attacks, each one a public failed transaction
+scripts/ataques.sh         five attacks, each one a public failed transaction
 scripts/liquidar.sh        settles the contest once the window closes
 scripts/diff-fonte.sh      downloads the on-chain source, compares byte for byte
 scripts/auditoria.sh       cross-checks Count() against the rendered page, no key needed
 scripts/prova-readonly.sh  proves a realm that imports the registry cannot write to it
 scripts/testes-porteiro.sh runs the directory tests with both realms staged
 scripts/deploy-porteiro.sh publishes the directory, pointing it at the registry
+scripts/popular-porteiro.sh fills the directory, each path signed by the key that controls it
 video/                     the demo video: slides, script, voice and montage
 docs/evidencias/           every log quoted in this README
 Dockerfile.gno             the toolchain, with the reason written inside
@@ -640,8 +816,12 @@ where a password committed by accident would be a published password for a key h
 
 ## Licence and ownership
 
+**Apache License 2.0**, the full text in [`LICENSE`](LICENSE). Gno.land itself is Apache-2.0, and
+the hackathon rules describe other projects importing your realm, which is exactly the case where
+the patent grant in this licence matters to whoever does the importing.
+
 The code in this repository is the authors' own work. Third-party packages used are the Gno
-standard library and `gno.land/p/nt/{avl,ufmt,uassert,testutils}/v0`.
+standard library and `gno.land/p/nt/{avl,avl/pager,ufmt,uassert,testutils}/v0`.
 
 This project is not affiliated with, run by, or endorsed by Gno.land.
 
