@@ -1,31 +1,31 @@
 # Filling the directory
 network:   onyx (onyx-1)
-directory: gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v4
+directory: gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v5
 
 
 ### Seal of Powers
 signer:   selo-dev5 (g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv)
-target:   gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4
+target:   gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v5
 OK!
 GAS WANTED: 10000000
-GAS USED:   5553792
-HEIGHT:     1931891
+GAS USED:   5565546
+HEIGHT:     1934039
 STORAGE DELTA:  2398 bytes
 STORAGE FEE:    239800ugnot
 TOTAL TX COST:  254800ugnot
-EVENTS:     [{"type":"Applied","attrs":[{"key":"target","value":"gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4"},{"key":"owner","value":"g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv"},{"key":"name","value":"Seal of Powers"}],"pkg_path":"gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v4"},{"bytes_delta":2398,"fee_delta":{"denom":"ugnot","amount":239800},"pkg_path":"gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v4"}]
+EVENTS:     [{"type":"Applied","attrs":[{"key":"target","value":"gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v5"},{"key":"owner","value":"g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv"},{"key":"name","value":"Seal of Powers"}],"pkg_path":"gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v5"},{"bytes_delta":2398,"fee_delta":{"denom":"ugnot","amount":239800},"pkg_path":"gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v5"}]
 INFO:       
-TX HASH:    z+luar/63NPS6ewSSyymSCAHwjk2iQfIfd52GXEGtYk=
-link: https://gnoscan.io/transactions/details?txhash=z+luar/63NPS6ewSSyymSCAHwjk2iQfIfd52GXEGtYk=&chainId=onyx-1
+TX HASH:    yW0T524iI2ypM2N9HgIIz4VolWSVc9S7DYqRn5UYIHc=
+link: https://gnoscan.io/transactions/details?txhash=yW0T524iI2ypM2N9HgIIz4VolWSVc9S7DYqRn5UYIHc=&chainId=onyx-1
 
 ### Seal of Powers, previous deployment
 signer:   selo-dev4 (g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq)
 target:   gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
 GAS WANTED: 10000000
-GAS USED:   4446760
+GAS USED:   4457747
 HEIGHT:     0
 EVENTS:     []
-INFO:       vm.version=v1.9.0-rc.2, suggested gas-wanted (gas used + 5%): 4669098
+INFO:       vm.version=v1.9.0-rc.2, suggested gas-wanted (gas used + 5%): 4680635
 TX HASH:    
 --= Error =--
 Data: porteiro: this realm has no seal, declare one first: gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
@@ -36,7 +36,7 @@ Msg Traces:
     0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103 - VM panic: porteiro: this realm has no seal, declare one first: gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
 Stacktrace:
 panic: porteiro: this realm has no seal, declare one first: gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
-Apply at gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v4/porteiro.gno:146
+Apply at gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v5/porteiro.gno:152
 Stack Trace:
     0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:88
     1  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103
@@ -53,16 +53,18 @@ PROBLEM: the application did not go through
 
 A directory that will not list a project whose seal is broken, and that stops listing one the moment its seal breaks.
 
-1 in the directory, 0 withdrawn by their owners.
+<gno-columns>
+<gno-frame>
 
-| Project | Realm | Status |
-|---|---|---|
-| Seal of Powers | `gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4` | listed |
+## <gno-icon name="list" /> 1
 
-On this page: 1 listed, 0 delisted by a broken seal.
+projects in the directory
 
-No moderator, no admin key and no delisting button exist here. A listing goes dark when the registry records that the declaration behind it collapsed, and no transaction is ever sent to this realm to make that happen. The registry decides it, and it decides it when somebody settles the contest there, which anyone may do and nobody can undo. A deadline that has passed with no settle leaves the seal contested, so a row above can read listed after its window closed.
+</gno-frame>
+<gno-columns-sep>
+<gno-frame>
 
+## <gno-icon name="log-out" /> 0
 
 FAILED: 1 application(s) did not go through.
-page: https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v4
+page: https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v5

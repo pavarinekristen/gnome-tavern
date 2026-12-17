@@ -1,5 +1,5 @@
 === RUN   TestApplyAndRead
---- PASS: TestApplyAndRead (0.00s)
+--- PASS: TestApplyAndRead (0.03s)
 --- GAS:  1336859
 === RUN   TestApplyRejectsForeignNamespace
 --- PASS: TestApplyRejectsForeignNamespace (0.00s)
@@ -15,13 +15,13 @@
 --- GAS:  1371150
 === RUN   TestApplyRejectsBrokenSeal
 --- PASS: TestApplyRejectsBrokenSeal (0.00s)
---- GAS:  1841523
+--- GAS:  1859026
 === RUN   TestWindowAloneDoesNotDelist
 --- PASS: TestWindowAloneDoesNotDelist (0.00s)
---- GAS:  5986467
+--- GAS:  6153058
 === RUN   TestListingGoesDarkOnItsOwn
 --- PASS: TestListingGoesDarkOnItsOwn (0.00s)
---- GAS:  2890894
+--- GAS:  2908397
 === RUN   TestWithdrawOnlyByOwner
 --- PASS: TestWithdrawOnlyByOwner (0.00s)
 --- GAS:  2023832
@@ -35,23 +35,23 @@
 --- PASS: TestCheckUnknownPath (0.00s)
 --- GAS:  407134
 === RUN   TestRenderShowsLiveStatus
---- PASS: TestRenderShowsLiveStatus (0.03s)
---- GAS:  32296608
+--- PASS: TestRenderShowsLiveStatus (0.05s)
+--- GAS:  53447737
 === RUN   TestRenderIsPaginated
---- PASS: TestRenderIsPaginated (0.23s)
---- GAS:  315434379
+--- PASS: TestRenderIsPaginated (0.32s)
+--- GAS:  441982350
 === RUN   TestRenderUnknownPath
 --- PASS: TestRenderUnknownPath (0.00s)
 --- GAS:  1245713
 === RUN   TestRenderEscapesHostileNames
---- PASS: TestRenderEscapesHostileNames (0.03s)
---- GAS:  41358997
+--- PASS: TestRenderEscapesHostileNames (0.04s)
+--- GAS:  53918752
 === RUN   TestApplyRejectsOversizedFields
 --- PASS: TestApplyRejectsOversizedFields (0.00s)
 --- GAS:  2382515
 === RUN   TestWithdrawCannotLaunderABrokenSeal
 --- PASS: TestWithdrawCannotLaunderABrokenSeal (0.00s)
---- GAS:  6086868
+--- GAS:  6256201
 === RUN   TestApplyRejectsDirtyPath
 --- PASS: TestApplyRejectsDirtyPath (0.00s)
 --- GAS:  4257096
@@ -59,6 +59,6 @@
 --- PASS: TestRenderDoesNotEchoTheURL (0.00s)
 --- GAS:  2395029
 === RUN   TestPagePastTheEndFallsBack
---- PASS: TestPagePastTheEndFallsBack (0.04s)
---- GAS:  54623013
-ok      . 	2.70s
+--- PASS: TestPagePastTheEndFallsBack (0.05s)
+--- GAS:  74418236
+ok      . 	3.70s

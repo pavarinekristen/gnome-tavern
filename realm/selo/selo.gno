@@ -98,6 +98,15 @@ type Seal struct {
 	// is what the realm claims in writing.
 	Rebuttals []string
 
+	// AnsweredBelow is the index below which every contest already has a final
+	// outcome. Rebut and Settle close every standing accusation when they run,
+	// so they advance this to len(Contests), and the scans in firstUnanswered,
+	// OpenContest, Rebut and Settle all start here instead of at zero. It is an
+	// optimisation with a security face: without it, the gas of the honest
+	// declarer's next transaction grew with the length of the history, which is
+	// a number the attackers choose.
+	AnsweredBelow int
+
 	Contests []Contest // every contest ever opened, kept forever
 }
 
@@ -278,7 +287,7 @@ func OpenContest(cur realm, target, evidence string) {
 	}
 
 	challenger := cur.Previous().Address()
-	for i := range s.Contests {
+	for i := s.AnsweredBelow; i < len(s.Contests); i++ {
 		if s.Contests[i].Challenger == challenger && s.unanswered(i) {
 			panic("selo: you already have an open contest on this seal: " + target)
 		}
@@ -315,8 +324,16 @@ func (s *Seal) unanswered(i int) bool {
 // firstUnanswered returns the index of the oldest contest still standing, or
 // -1. The oldest one owns the deadline, because it is the one the declarer has
 // had the longest to answer.
+//
+// The scan starts at AnsweredBelow rather than zero. Both Rebut and Settle
+// close every standing accusation when they run, so everything below that mark
+// has a final outcome and rereading it is pure gas. Without the mark, every
+// OpenContest, Rebut and Settle walked the whole history, which handed an
+// attacker a dial: pile up cheap answered accusations and the honest declarer's
+// next transaction pays to walk past all of them. The deposit argument held
+// anyway, but there is no reason to make the honest side pay even that.
 func (s *Seal) firstUnanswered() int {
-	for i := range s.Contests {
+	for i := s.AnsweredBelow; i < len(s.Contests); i++ {
 		if s.unanswered(i) {
 			return i
 		}
@@ -374,13 +391,16 @@ func Rebut(cur realm, target, answer string) {
 	// this never appends an answer nothing refers to.
 	s.Rebuttals = append(s.Rebuttals, answer)
 	idx := len(s.Rebuttals) - 1
-	for i := range s.Contests {
+	for i := s.AnsweredBelow; i < len(s.Contests); i++ {
 		if s.unanswered(i) {
 			s.Contests[i].RebuttalIdx = idx
 			s.Contests[i].Outcome = OutcomeRebutted
 		}
 	}
 	s.AnsweredThrough = now
+	// Everything up to here now has a final outcome: the standing ones were
+	// just rebutted and the rest were closed before this call.
+	s.AnsweredBelow = len(s.Contests)
 	s.Status = StatusDeclared
 }
 
@@ -404,11 +424,12 @@ func Settle(cur realm, target string) {
 	// Rebut refuses a broken seal, permanently, so an accusation left open on a
 	// broken seal is a promise the realm cannot keep, and it also stranded the
 	// challenger's deposit until somebody paid for a second Settle.
-	for i := range s.Contests {
+	for i := s.AnsweredBelow; i < len(s.Contests); i++ {
 		if s.unanswered(i) {
 			s.Contests[i].Outcome = OutcomeSustained
 		}
 	}
+	s.AnsweredBelow = len(s.Contests)
 	s.Status = StatusBroken
 }
 
@@ -494,7 +515,16 @@ func Render(path string) string {
 	// a reader opens, and anybody can lengthen it by registering seals in their
 	// own namespace. The size of the tree is one read; the rest of the tally is
 	// taken from the page the reader is actually looking at.
-	out += ufmt.Sprintf("%d seals registered. Showing %d per page.\n\n", total, PorPagina)
+	// Three cards instead of one sentence. The figures are the ones the page can
+	// afford: the size of the tree is a single read, and the rest is counted off
+	// the page the reader is looking at, which is also the only part they see.
+	out += ufmt.Sprintf("<gno-columns>\n<gno-frame>\n\n## <gno-icon name=\"shield\" /> %d\n\n"+
+		"sealed realms\n\n</gno-frame>\n<gno-columns-sep>\n"+
+		"<gno-frame>\n\n## <gno-icon name=\"clock\" /> %d h\n\n"+
+		"to answer, or the seal breaks\n\n</gno-frame>\n<gno-columns-sep>\n"+
+		"<gno-frame>\n\n## <gno-icon name=\"key-off\" /> 0\n\n"+
+		"admin keys, pause switches, upgrade hooks\n\n</gno-frame>\n</gno-columns>\n\n",
+		total, int64(RebuttalWindow/time.Hour))
 
 	// Not MustGetPageByPath: that one panics when the path will not parse as a
 	// URL, and a public page should not be something a visitor can take down by
@@ -531,11 +561,11 @@ func Render(path string) string {
 		if caminhoLimpo(item.Key) {
 			out += ufmt.Sprintf("| [%s](%s) | %s | %s | %t | %s |\n",
 				item.Key, here+":"+item.Key, seguro(s.Admin), seguro(s.CanWithdraw),
-				s.Upgradable, badge(s.Status))
+				s.Upgradable, badgeIcone(s.Status))
 		} else {
 			out += ufmt.Sprintf("| %s | %s | %s | %t | %s |\n",
 				seguro(item.Key), seguro(s.Admin), seguro(s.CanWithdraw),
-				s.Upgradable, badge(s.Status))
+				s.Upgradable, badgeIcone(s.Status))
 		}
 	}
 
@@ -544,11 +574,29 @@ func Render(path string) string {
 		out += "\n" + pagina.Picker(path) + "\n"
 	}
 
-	out += "\nNo admin key exists in this realm. A contest is settled by the clock the "
-	out += ufmt.Sprintf("chain itself keeps, after a rebuttal window of %d hours.\n",
+	out += "\n## Declare your own realm\n\n"
+	out += "You can only seal a path inside your own namespace, which is the whole reason "
+	out += "nobody can be marked broken here by a stranger. Say who holds admin powers, who "
+	out += "can move funds out, and whether the code can still change. Then defend it.\n\n"
+	out += "<gno-form exec=\"Register\">\n" +
+		"  <gno-input name=\"target\" placeholder=\"gno.land/r/&lt;your address&gt;/yourrealm\" " +
+		"required=\"true\" description=\"The realm path you control\" />\n" +
+		"  <gno-input name=\"admin\" placeholder=\"who holds admin powers, or nobody\" " +
+		"required=\"true\" />\n" +
+		"  <gno-input name=\"canWithdraw\" placeholder=\"who can move funds out, or nobody\" " +
+		"required=\"true\" />\n" +
+		"  <gno-input name=\"upgradable\" placeholder=\"true or false\" required=\"true\" " +
+		"description=\"Can the code still change? A published path cannot.\" />\n" +
+		"</gno-form>\n\n"
+
+	out += "> [!NOTE] There is no judge here, and no admin key\n"
+	out += ufmt.Sprintf("> A contest is decided by the clock the chain itself keeps, after a "+
+		"rebuttal window of %d hours. Nobody can delete a seal, clear a broken one, or decide "+
+		"a contest by hand, including whoever published this realm.\n\n",
 		int64(RebuttalWindow/time.Hour))
-	out += "\nA seal can only be registered by the address that owns the path, so nobody "
-	out += "can be marked broken here by a stranger.\n"
+
+	out += "<gno-button href=\"" + here + "$source\" label=\"Read the source\" " +
+		"variant=\"outline\" />\n"
 	return out
 }
 
@@ -574,8 +622,22 @@ func selfLink() string {
 }
 
 func header() string {
-	return "# Selo de Poderes\n\n" +
+	return "# Seal of Powers\n\n" +
 		"Who can drain this realm? The seal answers, and records forever who answered wrong.\n\n"
+}
+
+// badgeIcone is the status as the reader sees it on a row: an icon carries the
+// meaning faster than a word, and gnoweb renders these inline, inheriting the
+// text colour and size.
+func badgeIcone(status string) string {
+	switch status {
+	case StatusBroken:
+		return "<gno-icon name=\"alert-triangle\" /> **broken**"
+	case StatusContested:
+		return "<gno-icon name=\"clock\" /> _contested_"
+	default:
+		return "<gno-icon name=\"check-circle\" /> declared"
+	}
 }
 
 // seguro neutralises text a caller chose before it becomes markdown. Every

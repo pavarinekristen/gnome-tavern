@@ -2,33 +2,33 @@
 network:  onyx (onyx-1)
 key:      porteiro-dev
 address:  g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5
-pkgpath:  gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v4
-reads:    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4
+pkgpath:  gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v5
+reads:    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v5
 
 ## dry run
 OK!
-GAS WANTED: 50000000
-GAS USED:   23971975
+GAS WANTED: 60000000
+GAS USED:   26674107
 HEIGHT:     0
 EVENTS:     []
-INFO:       estimated gas usage: 23971975 (suggested, with 5% margin: 25170574), gas fee: 25170ugnot, current gas price: 1ugnot/1000gas
+INFO:       estimated gas usage: 26674107 (suggested, with 5% margin: 28007813), gas fee: 28008ugnot, current gas price: 1ugnot/1000gas
 TX HASH:    
-PKGPATH:    gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v4
+PKGPATH:    gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v5
 
 ## publishing
 OK!
-GAS WANTED: 50000000
-GAS USED:   23971965
-HEIGHT:     1931868
+GAS WANTED: 60000000
+GAS USED:   26674097
+HEIGHT:     1934019
 EVENTS:     []
 INFO:       
-TX HASH:    Qd1/oUqZNjJZCT2AGmaSAfLrU/qvV+yVLG3yhc2zTAo=
-PKGPATH:    gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v4
+TX HASH:    gaAskL6aqY0euopOQ00zOmMZ2AZee8Sn81DYEah8eFc=
+PKGPATH:    gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v5
 
 ## the page
 Data: vm.InvalidPkgPathError{abciError:vm.abciError{}}
 Msg Traces:
-    0  github.com/gnolang/gno/gno.land/pkg/sdk/vm/errors.go:89 - package not found: gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v4
+    0  github.com/gnolang/gno/gno.land/pkg/sdk/vm/errors.go:89 - package not found: gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v5
 Stack Trace:
     0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:93
     1  github.com/gnolang/gno/gno.land/pkg/sdk/vm/errors.go:89
@@ -39,5 +39,5 @@ Stack Trace:
     6  github.com/gnolang/gno/tm2/pkg/sdk/baseapp.go:641
     7  github.com/gnolang/gno/tm2/pkg/sdk/baseapp.go:473
 
-transaction: https://gnoscan.io/transactions/details?txhash=Qd1/oUqZNjJZCT2AGmaSAfLrU/qvV+yVLG3yhc2zTAo=&chainId=onyx-1
-page:        https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v4
+transaction: https://gnoscan.io/transactions/details?txhash=gaAskL6aqY0euopOQ00zOmMZ2AZee8Sn81DYEah8eFc=&chainId=onyx-1
+page:        https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v5

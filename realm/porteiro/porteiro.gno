@@ -34,7 +34,7 @@ import (
 	"gno.land/p/nt/avl/pager/v0"
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/nt/ufmt/v0"
-	"gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4"
+	"gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v5"
 )
 
 // Entry is one project's application to be listed. Nothing here is ever
@@ -58,6 +58,12 @@ const (
 	StatusWithdrawn = "withdrawn by its owner"
 	StatusUnknown   = "not listed"
 )
+
+// caminhoDoRegistro is the registry this directory reads, written once so the
+// page can link to it without the path being spelled out in two places and
+// drifting apart. It has to match the import above, and the source diff in CI
+// would catch it if it did not.
+const caminhoDoRegistro = "gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v5"
 
 // PorPagina is how many entries one page of the directory shows. Small on
 // purpose: each row costs a call into the registry, so the cost of rendering
@@ -324,7 +330,16 @@ func Render(path string) string {
 	// one cross realm call per entry on every single page view, which is the
 	// exact cost the page size exists to stop. The page the reader is looking
 	// at is counted instead, and that is also the only part they can see.
-	out += ufmt.Sprintf("%d in the directory, %d withdrawn by their owners.\n\n",
+	// Counted off the tree and off this page only. The listed and delisted
+	// tally lives in the registry, so computing it for the whole directory
+	// would mean one cross realm call per entry on every page view, which is
+	// the cost the page size exists to stop.
+	out += ufmt.Sprintf("<gno-columns>\n<gno-frame>\n\n## <gno-icon name=\"list\" /> %d\n\n"+
+		"projects in the directory\n\n</gno-frame>\n<gno-columns-sep>\n"+
+		"<gno-frame>\n\n## <gno-icon name=\"log-out\" /> %d\n\n"+
+		"withdrawn by their owners\n\n</gno-frame>\n<gno-columns-sep>\n"+
+		"<gno-frame>\n\n## <gno-icon name=\"key-off\" /> 0\n\n"+
+		"delist buttons, anywhere in this realm\n\n</gno-frame>\n</gno-columns>\n\n",
 		total, withdrawnCount)
 
 	// Not MustGetPageByPath: that one panics when the path will not parse as a
@@ -373,14 +388,33 @@ func Render(path string) string {
 		out += "\n" + pagina.Picker(path) + "\n"
 	}
 
-	out += "\nNo moderator, no admin key and no delisting button exist here. "
-	out += "A listing goes dark when the registry records that the declaration "
-	out += "behind it collapsed, and no transaction is ever sent to this realm to "
-	out += "make that happen. The registry decides it, and it decides it when "
-	out += "somebody settles the contest there, which anyone may do and nobody can "
-	out += "undo. A deadline that has passed with no settle leaves the seal "
-	out += "contested, so a row above can read listed after its window closed.\n"
+	out += "\n## Apply\n\n"
+	out += "Three things have to be true, and none of them is anyone's opinion: you "
+	out += "control the path, the path carries a seal, and that seal is not broken.\n\n"
+	out += "<gno-form exec=\"Apply\">\n" +
+		"  <gno-input name=\"target\" placeholder=\"the realm path you control\" " +
+		"required=\"true\" description=\"It must already carry a seal in the registry\" />\n" +
+		"  <gno-input name=\"name\" placeholder=\"the project name\" required=\"true\" />\n" +
+		"  <gno-textarea name=\"blurb\" placeholder=\"one line about it\" rows=\"2\" />\n" +
+		"</gno-form>\n\n"
+
+	out += "> [!NOTE] No moderator, no admin key and no delisting button exist here\n"
+	out += "> A listing goes dark when the registry records that the declaration behind it "
+	out += "collapsed, and no transaction is ever sent to this realm to make that happen. "
+	out += "The registry decides it, and it decides it when somebody settles the contest "
+	out += "there, which anyone may do and nobody can undo. A deadline that has passed with "
+	out += "no settle leaves the seal contested, so a row above can read listed after its "
+	out += "window closed.\n\n"
+
+	out += "<gno-button href=\"" + linkDoRegistro() + "\" label=\"The registry it reads\" " +
+		"variant=\"outline\" />\n"
 	return out
+}
+
+// linkDoRegistro is the web path of the registry this directory reads, derived
+// from the import rather than written down twice.
+func linkDoRegistro() string {
+	return strings.TrimPrefix(caminhoDoRegistro, runtime.ChainDomain())
 }
 
 // seguro neutralises text a caller chose before it becomes markdown. The
@@ -430,11 +464,13 @@ func caminhoLimpo(p string) bool {
 func badge(status string) string {
 	switch status {
 	case StatusDelisted:
-		return "**" + status + "**"
+		return "<gno-icon name=\"alert-triangle\" /> **" + status + "**"
 	case StatusWithdrawn:
-		return "_" + status + "_"
+		return "<gno-icon name=\"log-out\" /> _" + status + "_"
+	case StatusNoSeal:
+		return "<gno-icon name=\"help-circle\" /> " + status
 	default:
-		return status
+		return "<gno-icon name=\"check-circle\" /> " + status
 	}
 }
 

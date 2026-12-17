@@ -23,9 +23,9 @@ reads the registry delisted the project **with no transaction sent to it**:
 | What | Where |
 |---|---|
 | **Mainnet**, live, the registry sealed against itself | <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v3> |
-| **Porteiro**, the directory, current code (the delisting it performed today is two rows down) | <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v4> |
+| **Porteiro**, the directory, current code (the delisting it performed today is two rows down) | <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v5> |
 | **A transaction that failed on purpose**, contesting a realm that has no seal | <https://gnoscan.io/transactions/details?txhash=CpURqV+zGJFHAf6t3At/XFhHun7D147y3Pm8QNmZq1M=&chainId=onyx-1> |
-| The same registry on Onyx, which the verification scripts check against | <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4> |
+| The same registry on Onyx, which the verification scripts check against | <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v5> |
 | **A seal that broke today**, settled by the clock after 24 hours of silence | <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo:gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo> |
 | **The settle transaction**, and the two attempts to undo it, both refused | <https://gnoscan.io/transactions/details?txhash=N7CYuix4Lf3EDy/RH3jrROk0pqf+nlKNbfY0pSqLvdI=&chainId=onyx-1> |
 | **The directory that delisted it on its own**, no transaction sent there | <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2> |
@@ -46,7 +46,7 @@ git clone https://github.com/pavarinekristen/gnome-tavern && cd gnome-tavern
 # the five most recent runs took (docs/evidencias/ci-tempos.log).
 docker build -f Dockerfile.gno -t gno-dev:local .
 
-# 38 tests, with gas per test and a snapshot of the rendered page
+# 42 tests, with gas per test and a snapshot of the rendered page
 docker run --rm -v "$PWD:/work" -v "$PWD/realm/selo:/gno/examples/gno.land/r/selo" \
   gno-dev:local sh /work/scripts/testes.sh
 
@@ -55,7 +55,7 @@ docker run --rm -v "$PWD:/work" gno-dev:local sh /work/scripts/testes-porteiro.s
 
 # the source running on chain, compared byte for byte with this repository
 docker run --rm -v "$PWD:/work" \
-  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4 \
+  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v5 \
   gno-dev:local sh /work/scripts/diff-fonte.sh
 ```
 
@@ -65,6 +65,31 @@ No key, no account and no funds are needed for any of these. `diff-fonte.sh` onl
 in a marketing decision. A package path on Gno.land is immutable, so every security fix in the list
 below forced a fresh path. The realm was republished each time a review found something worth
 fixing, which is the opposite of the usual reason a demo is freshly deployed.
+
+---
+
+## The page is the product
+
+A realm on Gno.land has no frontend of its own: `Render` returns markdown and
+gnoweb draws it. That is usually where these projects stop, at a title and a
+table, and it is the honest reason a judge clicking a link sees a text file.
+
+gnoweb renders more than markdown, and the registry uses it. The page opens
+with three cards in columns, counting what it can afford to count: the size of
+the tree is one read, and nothing else is walked. Every row carries a status
+icon rather than a word. The trust model is a coloured alert instead of a
+paragraph nobody reaches.
+
+And the page is a client. `<gno-form exec="Register">` renders a real form that
+builds the transaction: a reader can seal a realm they control without leaving
+the browser, without a CLI, and without this project hosting anything. The
+directory carries the same form for `Apply`. These are platform extensions, not
+HTML, which gnoweb strips: the tag list is fixed and the realm cannot inject
+anything a page author did not already allow.
+
+What that buys is the thing a registry most needs and is least likely to get,
+which is a second user. Declaring took a terminal and a key file before; now it
+takes a page and a wallet.
 
 ---
 
@@ -160,7 +185,7 @@ nothing. So the repository ships a second realm that reads it.
 **Porteiro is a directory that will not list a project whose seal is broken, and
 that stops listing one the moment its seal breaks.**
 
-<https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v4>
+<https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v5>
 
 The `v4` in that path is not decoration. The earlier deployments of this directory are still on
 chain at `.../porteiro`, `.../porteiro/v2` and `.../porteiro/v3`, each running the code it was
@@ -278,7 +303,7 @@ script rather than a test because the violation is a machine level fault that
 takes the whole test run down, which no test can catch.
 
 ```sh
-docker run --rm -v "$PWD:/work"   -e SELO_PATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4   gno-dev:local sh /work/scripts/prova-readonly.sh
+docker run --rm -v "$PWD:/work"   -e SELO_PATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v5   gno-dev:local sh /work/scripts/prova-readonly.sh
 ```
 
 ```
@@ -328,7 +353,7 @@ docker run --rm -v "$PWD:/work" -v "$PWD/realm/selo:/gno/examples/gno.land/r/sel
   gno-dev:local sh /work/scripts/sabotagem.sh
 ```
 
-38 tests pass, consuming 3,684,283,373 gas in total (`docs/evidencias/testes.log`).
+42 tests pass, consuming 4,303,465,738 gas in total (`docs/evidencias/testes.log`).
 
 Tests that pass against broken code are not evidence, so `sabotagem.sh` breaks one rule at a time
 and checks that the *right* test fails (`docs/evidencias/sabotagem.log`):
@@ -377,7 +402,7 @@ The script restores the file itself, and fails if a sabotage slips through or tr
 
 ```sh
 docker run --rm -v "$PWD:/work" \
-  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4 \
+  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v5 \
   gno-dev:local sh /work/scripts/diff-fonte.sh
 ```
 
@@ -414,7 +439,7 @@ Exit code is 0 only on `VERIFIED`, so it works as a CI step unchanged.
 
 ```sh
 docker run --rm -v "$PWD:/work" \
-  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4 \
+  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v5 \
   gno-dev:local sh /work/scripts/auditoria.sh
 ```
 
@@ -422,7 +447,7 @@ docker run --rm -v "$PWD:/work" \
 ok    total seals: 1 on both sides
 ok    contested: 0 on both sides
 ok    broken: 0 on both sides
-ok    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4: declared, no open contest
+ok    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v5: declared, no open contest
 
 VERIFIED: 1 seal(s), 0 contested, 0 broken. State and page agree.
 ```
@@ -593,7 +618,7 @@ live; `/v4` is queued and answers at the same shape of URL once the oracle clear
 **Deploy:** `XPt1LJ2RX2Fol2rndPXBIJP8x5rQws8HbOUwjdvDHJc=`, block 2354871, the `/v4` in the
 approval queue; `/v3`, the newest one live, went up in `Est43dpDrZ2kEhoOGz6u483xB8Y53Krxag8lDbnhf8k=`
 at block 2352345
-**Source:** 28,811 bytes, `sha256 c2e68be08750fb86...`, checked byte for byte against this
+**Source:** 32,378 bytes, `sha256 35c2f444edb1a665...`, checked byte for byte against this
 repository in `docs/evidencias/diff-fonte-selo-onyx.log`
 
 **Four mainnet registries exist, and only the newest one is the product.** A published path
@@ -830,11 +855,13 @@ accusation and 22,380 with twenty. After it, the test prints 1,009 and 1,009
 transaction got more expensive with every challenger who showed up, which is the asymmetry this
 project leans on, running backwards. A swarm large enough would have priced the honest side out.
 The answer is stored once now, and `TestRebuttalCostDoesNotScaleWithChallengers` holds the line
-in stored bytes. Gas is the honest footnote: `Rebut` still walks the list of standing accusations,
-so its gas grows by roughly 22,000 per extra accusation, measured during the third review. At that
-rate an attacker needs on the order of 136,000 standing accusations, each costing them a deposit,
-before the declarer's transaction approaches the 3,000,000,000 ceiling. The arithmetic holds; the
-reason it holds is the deposit, not the loop.
+in stored bytes. Gas is measured too, by the only method `gno test` offers, subtraction between
+paired tests that differ in exactly one call (the four `TestGasRebut*` tests, figures in
+`docs/evidencias/testes.log`). Before the watermark, `Rebut` walked the whole history at roughly
+22,000 gas per accusation; with `AnsweredBelow` skipping everything already closed, a `Rebut` on a
+seal carrying 80 answered accusations costs 416,275 gas against 235,263 on a seal carrying one.
+The residue, about 2,300 per accusation, is the cost of loading the seal's own state, which the
+deposit already prices. The arithmetic holds, and now the loop is not the reason it has to.
 
 **A broken seal could be laundered into a tidy withdrawal.** In the directory, `statusOf` asked
 whether the entry had been withdrawn before it asked the registry anything at all. So an owner
@@ -1097,7 +1124,7 @@ retention prize is not the reason to keep it running.
 
 ```
 realm/selo/selo.gno        the registry, 705 lines
-realm/selo/selo_test.gno   38 tests
+realm/selo/selo_test.gno   42 tests
 realm/porteiro/            the directory that reads the registry, 21 tests
 LICENSE                    Apache-2.0
 scripts/lib-rede.sh        shared network helpers: keys, balances, queries, explorer links

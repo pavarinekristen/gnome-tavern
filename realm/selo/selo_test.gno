@@ -488,9 +488,10 @@ func TestRenderListsSeals(cur realm, t *testing.T) {
 	Register(cross(cur), p, "g1admin", "g1admin", true)
 
 	page := Render("")
-	uassert.True(t, strings.Contains(page, "Selo de Poderes"), "page carries the title")
+	uassert.True(t, strings.Contains(page, "Seal of Powers"), "page carries the title")
 	uassert.True(t, strings.Contains(page, p), "page lists the seal")
-	uassert.True(t, strings.Contains(page, "No admin key exists in this realm"), "page states the trust model")
+	uassert.True(t, strings.Contains(page, "There is no judge here, and no admin key"),
+		"page states the trust model")
 	uassert.True(t, strings.Contains(page, "can be marked broken here by a stranger"),
 		"page states who is allowed to register")
 
@@ -881,4 +882,44 @@ func TestPagePastTheEndFallsBack(cur realm, t *testing.T) {
 	longe := Render("?page=999999")
 	uassert.True(t, linhasDaTabela(longe) > 0,
 		"a page past the end falls back to the first instead of drawing an empty table")
+}
+
+// --- gas, measured the only way gno test lets you: by subtraction ---
+//
+// The anti-flood promise is arithmetic, so the suite measures it twice. Stored
+// bytes are pinned by TestRebuttalCostDoesNotScaleWithChallengers. Gas is
+// pinned here, as two pairs that differ only in whether the final Rebut runs:
+// subtract the GAS lines in the log and the difference is the Rebut itself.
+// With the AnsweredBelow watermark the two differences stay close; without it,
+// the eighty-accusation Rebut walked the whole history and the gap gave the
+// attacker a dial.
+
+func montaEnxame(cur realm, nome string, n int) string {
+	testing.SetRealm(testing.NewUserRealm(alice))
+	p := path(alice, nome)
+	Register(cross(cur), p, "g1admin", "nobody", false)
+	for i := 0; i < n; i++ {
+		testing.SetRealm(testing.NewUserRealm(testutils.TestAddress(nome + strconv.Itoa(i))))
+		OpenContest(cross(cur), p, "a cheap accusation")
+	}
+	// Answer them all, then one more wave, so the watermark has work to skip.
+	testing.SetRealm(testing.NewUserRealm(alice))
+	Rebut(cross(cur), p, "one answer covers the wave")
+	testing.SkipHeights(1)
+	testing.SetRealm(testing.NewUserRealm(testutils.TestAddress(nome + "-ultimo")))
+	OpenContest(cross(cur), p, "one standing accusation on top of the history")
+	return p
+}
+
+func TestGasRebutA1Sem(cur realm, t *testing.T)  { montaEnxame(cur, "gasum", 1) }
+func TestGasRebutB1Com(cur realm, t *testing.T) {
+	p := montaEnxame(cur, "gasumc", 1)
+	testing.SetRealm(testing.NewUserRealm(alice))
+	Rebut(cross(cur), p, "the measured rebut")
+}
+func TestGasRebutC80Sem(cur realm, t *testing.T) { montaEnxame(cur, "gasoitenta", 80) }
+func TestGasRebutD80Com(cur realm, t *testing.T) {
+	p := montaEnxame(cur, "gasoitentac", 80)
+	testing.SetRealm(testing.NewUserRealm(alice))
+	Rebut(cross(cur), p, "the measured rebut")
 }

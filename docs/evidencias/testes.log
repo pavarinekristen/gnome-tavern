@@ -1,40 +1,76 @@
 ----- page: the registry -----
-# Selo de Poderes
+# Seal of Powers
 
 Who can drain this realm? The seal answers, and records forever who answered wrong.
 
-22 seals registered. Showing 25 per page.
+<gno-columns>
+<gno-frame>
+
+## <gno-icon name="shield" /> 22
+
+sealed realms
+
+</gno-frame>
+<gno-columns-sep>
+<gno-frame>
+
+## <gno-icon name="clock" /> 24 h
+
+to answer, or the seal breaks
+
+</gno-frame>
+<gno-columns-sep>
+<gno-frame>
+
+## <gno-icon name="key-off" /> 0
+
+admin keys, pause switches, upgrade hooks
+
+</gno-frame>
+</gno-columns>
 
 | Realm | Admin | Can withdraw | Upgradable | Status |
 |---|---|---|---|---|
-| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/allexpired](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/allexpired) | g1admin | nobody | false | **broken** |
-| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/answered](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/answered) | g1admin | nobody | false | declared |
-| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/boards](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/boards) | g1admin | g1admin | false | declared |
-| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/counted](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/counted) | g1admin | g1admin | false | _contested_ |
-| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/crowd](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/crowd) | g1admin | nobody | false | declared |
-| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/dup](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/dup) | g1admin | g1admin | false | declared |
-| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/early](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/early) | g1admin | nobody | false | _contested_ |
-| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/forever](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/forever) | g1admin | g1admin | false | **broken** |
-| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/honest](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/honest) | nobody | nobody | false | declared |
-| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/later](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/later) | g1admin | nobody | false | **broken** |
-| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/noevidence](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/noevidence) | g1admin | nobody | false | declared |
-| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/open](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/open) | g1admin | nobody | false | _contested_ |
-| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/quiet](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/quiet) | g1admin | nobody | false | declared |
-| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/rendered](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/rendered) | g1admin | g1admin | true | declared |
-| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/sameblock](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/sameblock) | g1admin | nobody | false | declared |
-| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/selfblock](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/selfblock) | g1admin | nobody | false | **broken** |
-| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/shown](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/shown) | g1admin | nobody | false | declared |
-| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/silent](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/silent) | g1admin | g1admin | false | **broken** |
-| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/snapshot](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/snapshot) | g1alice | g1alice | false | **broken** |
-| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/stack](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/stack) | g1admin | nobody | false | _contested_ |
-| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/staggered](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/staggered) | g1admin | g1admin | false | **broken** |
-| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/stranger](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/stranger) | g1admin | nobody | false | _contested_ |
+| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/allexpired](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/allexpired) | g1admin | nobody | false | <gno-icon name="alert-triangle" /> **broken** |
+| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/answered](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/answered) | g1admin | nobody | false | <gno-icon name="check-circle" /> declared |
+| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/boards](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/boards) | g1admin | g1admin | false | <gno-icon name="check-circle" /> declared |
+| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/counted](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/counted) | g1admin | g1admin | false | <gno-icon name="clock" /> _contested_ |
+| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/crowd](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/crowd) | g1admin | nobody | false | <gno-icon name="check-circle" /> declared |
+| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/dup](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/dup) | g1admin | g1admin | false | <gno-icon name="check-circle" /> declared |
+| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/early](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/early) | g1admin | nobody | false | <gno-icon name="clock" /> _contested_ |
+| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/forever](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/forever) | g1admin | g1admin | false | <gno-icon name="alert-triangle" /> **broken** |
+| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/honest](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/honest) | nobody | nobody | false | <gno-icon name="check-circle" /> declared |
+| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/later](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/later) | g1admin | nobody | false | <gno-icon name="alert-triangle" /> **broken** |
+| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/noevidence](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/noevidence) | g1admin | nobody | false | <gno-icon name="check-circle" /> declared |
+| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/open](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/open) | g1admin | nobody | false | <gno-icon name="clock" /> _contested_ |
+| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/quiet](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/quiet) | g1admin | nobody | false | <gno-icon name="check-circle" /> declared |
+| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/rendered](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/rendered) | g1admin | g1admin | true | <gno-icon name="check-circle" /> declared |
+| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/sameblock](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/sameblock) | g1admin | nobody | false | <gno-icon name="check-circle" /> declared |
+| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/selfblock](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/selfblock) | g1admin | nobody | false | <gno-icon name="alert-triangle" /> **broken** |
+| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/shown](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/shown) | g1admin | nobody | false | <gno-icon name="check-circle" /> declared |
+| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/silent](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/silent) | g1admin | g1admin | false | <gno-icon name="alert-triangle" /> **broken** |
+| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/snapshot](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/snapshot) | g1alice | g1alice | false | <gno-icon name="alert-triangle" /> **broken** |
+| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/stack](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/stack) | g1admin | nobody | false | <gno-icon name="clock" /> _contested_ |
+| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/staggered](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/staggered) | g1admin | g1admin | false | <gno-icon name="alert-triangle" /> **broken** |
+| [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/stranger](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/stranger) | g1admin | nobody | false | <gno-icon name="clock" /> _contested_ |
 
 On this page: 5 contested, 7 broken.
 
-No admin key exists in this realm. A contest is settled by the clock the chain itself keeps, after a rebuttal window of 24 hours.
+## Declare your own realm
 
-A seal can only be registered by the address that owns the path, so nobody can be marked broken here by a stranger.
+You can only seal a path inside your own namespace, which is the whole reason nobody can be marked broken here by a stranger. Say who holds admin powers, who can move funds out, and whether the code can still change. Then defend it.
+
+<gno-form exec="Register">
+  <gno-input name="target" placeholder="gno.land/r/&lt;your address&gt;/yourrealm" required="true" description="The realm path you control" />
+  <gno-input name="admin" placeholder="who holds admin powers, or nobody" required="true" />
+  <gno-input name="canWithdraw" placeholder="who can move funds out, or nobody" required="true" />
+  <gno-input name="upgradable" placeholder="true or false" required="true" description="Can the code still change? A published path cannot." />
+</gno-form>
+
+> [!NOTE] There is no judge here, and no admin key
+> A contest is decided by the clock the chain itself keeps, after a rebuttal window of 24 hours. Nobody can delete a seal, clear a broken one, or decide a contest by hand, including whoever published this realm.
+
+<gno-button href="/r/selo$source" label="Read the source" variant="outline" />
 
 ----- page: one seal -----
 # Seal: gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/snapshot
@@ -58,8 +94,8 @@ A seal can only be registered by the address that owns the path, so nobody can b
 
 rebuttal text stored, 1 challenger:  1009 bytes
 rebuttal text stored, 20 challengers: 1009 bytes
-registry page, 55 seals:   4980 bytes
-registry page, 85 seals: 4972 bytes
+registry page, 55 seals:   6953 bytes
+registry page, 85 seals: 6952 bytes
 one seal's page, 27 accusations of 2048 bytes: 44996 bytes
 one seal's page, 67 accusations of 2048 bytes: 44999 bytes
 === RUN   TestRegisterAndRead
@@ -82,7 +118,7 @@ one seal's page, 67 accusations of 2048 bytes: 44999 bytes
 --- GAS:  1487198
 === RUN   TestContestOpens
 --- PASS: TestContestOpens (0.00s)
---- GAS:  1360720
+--- GAS:  1364250
 === RUN   TestContestRejectsUnknownTarget
 --- PASS: TestContestRejectsUnknownTarget (0.00s)
 --- GAS:  556613
@@ -91,89 +127,101 @@ one seal's page, 67 accusations of 2048 bytes: 44999 bytes
 --- GAS:  1165213
 === RUN   TestChallengerCannotStackContests
 --- PASS: TestChallengerCannotStackContests (0.00s)
---- GAS:  1258010
+--- GAS:  1265070
 === RUN   TestSelfContestCannotBlockOthers
 --- PASS: TestSelfContestCannotBlockOthers (0.00s)
---- GAS:  1719254
+--- GAS:  1746921
 === RUN   TestRebutClosesContest
 --- PASS: TestRebutClosesContest (0.00s)
---- GAS:  1553833
+--- GAS:  1571336
 === RUN   TestOneRebuttalAnswersEveryStandingContest
 --- PASS: TestOneRebuttalAnswersEveryStandingContest (0.00s)
---- GAS:  4028511
+--- GAS:  4051999
 === RUN   TestRebuttalDoesNotCoverLaterContests
 --- PASS: TestRebuttalDoesNotCoverLaterContests (0.00s)
---- GAS:  1977188
+--- GAS:  2001170
 === RUN   TestContestInSameBlock
 --- PASS: TestContestInSameBlock (0.00s)
---- GAS:  1951010
+--- GAS:  1974344
 === RUN   TestRebutRejectsStranger
 --- PASS: TestRebutRejectsStranger (0.00s)
---- GAS:  1418791
+--- GAS:  1425851
 === RUN   TestRebutRejectsWhenNoContestIsOpen
 --- PASS: TestRebutRejectsWhenNoContestIsOpen (0.00s)
---- GAS:  1083294
+--- GAS:  1086824
 === RUN   TestSettleRejectedBeforeDeadline
 --- PASS: TestSettleRejectedBeforeDeadline (0.00s)
---- GAS:  1403991
+--- GAS:  1411051
 === RUN   TestSilenceBreaksTheSeal
 --- PASS: TestSilenceBreaksTheSeal (0.00s)
---- GAS:  1489316
+--- GAS:  1506819
 === RUN   TestSettleSustainsEveryExpiredContest
 --- PASS: TestSettleSustainsEveryExpiredContest (0.00s)
---- GAS:  1675576
+--- GAS:  1703243
 === RUN   TestBrokenSealStaysBroken
 --- PASS: TestBrokenSealStaysBroken (0.00s)
---- GAS:  2024092
+--- GAS:  2041595
 === RUN   TestRebutCannotUndoASettledSeal
 --- PASS: TestRebutCannotUndoASettledSeal (0.00s)
---- GAS:  2140539
+--- GAS:  2168206
 === RUN   TestRenderListsSeals
---- PASS: TestRenderListsSeals (0.06s)
---- GAS:  71521224
+--- PASS: TestRenderListsSeals (0.07s)
+--- GAS:  91819522
 === RUN   TestRenderShowsContestAndRebuttal
 --- PASS: TestRenderShowsContestAndRebuttal (0.02s)
---- GAS:  28689308
+--- GAS:  28709925
 === RUN   TestRenderUnknownTarget
 --- PASS: TestRenderUnknownTarget (0.00s)
---- GAS:  974418
+--- GAS:  970092
 === RUN   TestCountTracksTotals
 --- PASS: TestCountTracksTotals (0.00s)
---- GAS:  3151269
+--- GAS:  3154799
 === RUN   TestRenderSnapshot
 --- PASS: TestRenderSnapshot (0.04s)
---- GAS:  34311840
+--- GAS:  40283279
 === RUN   TestRenderEscapesHostileFields
 --- PASS: TestRenderEscapesHostileFields (0.05s)
---- GAS:  55763760
+--- GAS:  71656982
 === RUN   TestRegisterRejectsOversizedFields
 --- PASS: TestRegisterRejectsOversizedFields (0.00s)
 --- GAS:  1177064
 === RUN   TestContestAndRebuttalAreBounded
 --- PASS: TestContestAndRebuttalAreBounded (0.00s)
---- GAS:  2467371
+--- GAS:  2474431
 === RUN   TestSettleClosesEveryAccusation
 --- PASS: TestSettleClosesEveryAccusation (0.01s)
---- GAS:  15236766
+--- GAS:  15264433
 === RUN   TestRebuttalCostDoesNotScaleWithChallengers
 --- PASS: TestRebuttalCostDoesNotScaleWithChallengers (0.06s)
---- GAS:  44474034
+--- GAS:  45249527
 === RUN   TestRenderIsPaginated
---- PASS: TestRenderIsPaginated (0.53s)
---- GAS:  589824788
+--- PASS: TestRenderIsPaginated (0.59s)
+--- GAS:  770237876
 === RUN   TestRenderCapsTheContestList
---- PASS: TestRenderCapsTheContestList (2.24s)
---- GAS:  2706584536
+--- PASS: TestRenderCapsTheContestList (2.48s)
+--- GAS:  2713920829
 === RUN   TestRegisterRejectsDirtyPath
 --- PASS: TestRegisterRejectsDirtyPath (0.00s)
 --- GAS:  4592720
 === RUN   TestRenderDoesNotEchoTheURL
 --- PASS: TestRenderDoesNotEchoTheURL (0.00s)
---- GAS:  2260178
+--- GAS:  2185601
 === RUN   TestSeguroDisarmsLinksAndControl
 --- PASS: TestSeguroDisarmsLinksAndControl (0.01s)
 --- GAS:  12954594
 === RUN   TestPagePastTheEndFallsBack
---- PASS: TestPagePastTheEndFallsBack (0.05s)
---- GAS:  78012520
-ok      . 	5.98s
+--- PASS: TestPagePastTheEndFallsBack (0.06s)
+--- GAS:  102017656
+=== RUN   TestGasRebutA1Sem
+--- PASS: TestGasRebutA1Sem (0.00s)
+--- GAS:  5254700
+=== RUN   TestGasRebutB1Com
+--- PASS: TestGasRebutB1Com (0.00s)
+--- GAS:  5592181
+=== RUN   TestGasRebutC80Sem
+--- PASS: TestGasRebutC80Sem (0.28s)
+--- GAS:  176565032
+=== RUN   TestGasRebutD80Com
+--- PASS: TestGasRebutD80Com (0.28s)
+--- GAS:  176862958
+ok      . 	7.10s

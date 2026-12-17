@@ -6,8 +6,8 @@
 # Run: docker run --rm -v <project>:/work gno-dev:local sh /work/scripts/testes-porteiro.sh
 set -eu
 OUT="${OUT:-/work/docs/evidencias}"
-SELO_PATH="${SELO_PATH:-gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4}"
-PORTEIRO_PATH="${PORTEIRO_PATH:-gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v4}"
+SELO_PATH="${SELO_PATH:-gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v5}"
+PORTEIRO_PATH="${PORTEIRO_PATH:-gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v5}"
 mkdir -p "$OUT"
 
 montar() {
