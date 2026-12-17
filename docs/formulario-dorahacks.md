@@ -131,7 +131,7 @@ Leave unchecked. The project is finished and submitting.
 
 - [ ] The two mainnet lines are the first two lines of Details
 - [ ] The mainnet link opens and shows a seal, not an empty registry
-- [ ] Demo video uploaded as unlisted, link in the form and in the README
+- [x] Demo video uploaded: https://youtu.be/o21qftLZsho
 - [ ] You listened to the whole audio of the video
 - [ ] Repository is public and `main` carries the work
 - [ ] Short description pasted

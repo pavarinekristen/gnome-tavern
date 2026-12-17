@@ -63,7 +63,7 @@ on every render, so a listing goes dark with no transaction sent to the director
 | Testnet, the registry | <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v5> |
 | Testnet, the directory | <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v5> |
 | Repository | <https://github.com/pavarinekristen/gnome-tavern> |
-| Demo video | to fill in once uploaded |
+| Demo video | <https://youtu.be/o21qftLZsho> |
 
 ---
 

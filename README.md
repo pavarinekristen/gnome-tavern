@@ -22,6 +22,7 @@ reads the registry delisted the project **with no transaction sent to it**:
 
 | What | Where |
 |---|---|
+| **Demo video**, 2 minutes | <https://youtu.be/o21qftLZsho> |
 | **Mainnet**, live, the registry sealed against itself | <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v3> |
 | **Porteiro**, the directory, current code (the delisting it performed today is two rows down) | <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v5> |
 | **A transaction that failed on purpose**, contesting a realm that has no seal | <https://gnoscan.io/transactions/details?txhash=CpURqV+zGJFHAf6t3At/XFhHun7D147y3Pm8QNmZq1M=&chainId=onyx-1> |
