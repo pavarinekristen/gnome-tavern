@@ -1,0 +1,30 @@
+# The directory delisted a project without being told
+#
+# No transaction was sent to this realm between the two states. The last
+# one it received was the Apply that listed the project. What changed is
+# the answer the registry gives, and the directory asks on every render.
+# network: onyx (onyx-1)
+
+## the directory, after the seal broke
+data: # Porteiro
+
+A directory that will not list a project whose seal is broken, and that stops listing one the moment its seal breaks.
+
+2 in the directory, 0 withdrawn by their owners.
+
+| Project | Realm | Status |
+|---|---|---|
+| Seal of Powers, previous deployment | `gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo` | **delisted: the seal is broken** |
+| Seal of Powers | `gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo` | listed |
+
+On this page: 1 listed, 1 delisted by a broken seal.
+
+No moderator, no admin key and no delisting button exist here. A listing goes dark when the declaration behind it collapses, and the registry decides that, not this realm.
+
+
+## what the registry says about that path
+data: (&(struct{("gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo" string),("g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq" .uverse.address),("nobody" string),("nobody" string),(true bool),("broken" string),(1907669 int64),(0 int64),(slice[ref(01e309cfcaccdbf693ae03c7dcdb66290ce9b947:35)] []gno.
+(true bool)
+
+## and what the directory answers when asked directly
+data: ("delisted: the seal is broken" string)

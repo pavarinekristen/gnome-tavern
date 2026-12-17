@@ -1,0 +1,77 @@
+# Settlement: the seal breaks
+network: onyx (onyx-1)
+realm:   gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
+target:  gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
+signer:  selo-dev5 (g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv), who is not the declarer and does not need to be
+
+## 1. how the seal looked before
+# Seal: gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
+
+- Status: _contested_
+- Declared by: g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq, at block 1907669
+- Admin: nobody
+- Can withdraw: nobody
+- Declarer claims the code is upgradable: true
+
+The declarer has until 2026-12-17 19:26 UTC to answer. One rebuttal answers every accusation standing at the moment it is written.
+
+## Contests (1, kept forever)
+
+### 1. open
+
+- Challenger: g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv
+- Evidence: The declaration claims the code can still change. A published package path on Gno.land is immutable: addpkg to an existing path is refused, so no version of this realm can ever replace it. The claim is false and the declarer knows it.
+- Opened at block 1907675, 2026-12-16 19:26 UTC
+- Rebuttal window closes 2026-12-17 19:26 UTC
+
+
+
+## 2. Settle
+OK!
+GAS WANTED: 10000000
+GAS USED:   4686669
+HEIGHT:     1931371
+STORAGE DELTA:  12 bytes
+STORAGE FEE:    1200ugnot
+TOTAL TX COST:  16200ugnot
+EVENTS:     [{"bytes_delta":12,"fee_delta":{"denom":"ugnot","amount":1200},"pkg_path":"gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo"}]
+INFO:       
+TX HASH:    N7CYuix4Lf3EDy/RH3jrROk0pqf+nlKNbfY0pSqLvdI=
+link: https://gnoscan.io/transactions/details?txhash=N7CYuix4Lf3EDy/RH3jrROk0pqf+nlKNbfY0pSqLvdI=&chainId=onyx-1
+
+## 3. how the seal looks now
+# Seal: gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
+
+- Status: **broken**
+- Declared by: g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq, at block 1907669
+- Admin: nobody
+- Can withdraw: nobody
+- Declarer claims the code is upgradable: true
+
+## Contests (1, kept forever)
+
+### 1. sustained
+
+- Challenger: g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv
+- Evidence: The declaration claims the code can still change. A published package path on Gno.land is immutable: addpkg to an existing path is refused, so no version of this realm can ever replace it. The claim is false and the declarer knows it.
+- Opened at block 1907675, 2026-12-16 19:26 UTC
+- Rebuttal window closes 2026-12-17 19:26 UTC
+- Rebuttal: none, the window closed in silence
+
+## 4. and it stays broken, for anyone who tries to clear it
+
+trying OpenContest:
+result:  refused by the chain, the transaction is in a block and failed
+message: selo: this seal is already broken: gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
+where:   OpenContest at gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/selo.gno:170
+link: https://gnoscan.io/transactions/details?txhash=l2VpSOLIzoHy/om6bwhAb1PEtQvj7+vMzwTy8UuetCI=&chainId=onyx-1
+
+trying Rebut:
+result:  refused by the chain, the transaction is in a block and failed
+message: selo: no open contest on this seal: gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo
+where:   Rebut at gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/selo.gno:230
+link: https://gnoscan.io/transactions/details?txhash=kKstcl4Re6nUv3jkaP50pJKOq2cGWaBLCmNTY2G7gwQ=&chainId=onyx-1
+
+## 5. verdict
+VERIFIED: the seal is broken, by the deadline passing, with nobody deciding.
+page: https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo

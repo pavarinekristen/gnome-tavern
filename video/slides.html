@@ -290,7 +290,22 @@ settle it, and no key can stop them or undo it.</span></pre>
   <div class="term">
     <div class="bar"><b style="background:#ff5f57"></b><b style="background:#febc2e"></b>
       <b style="background:#28c840"></b><span class="t">gnokey maketx call &middot; Settle</span></div>
-    <pre class="small">PLACEHOLDER_SETTLE</pre>
+    <pre class="small">$ gnokey maketx call -func Settle -args .../g1kudmsg.../selo
+
+<span class="g">OK!</span>
+HEIGHT:     1931371
+TX HASH:    N7CYuix4Lf3EDy/RH3jrROk0pqf+nlKNbfY0pSqLvdI=
+
+<span class="m"># the seal, one second later</span>
+- Status: <span class="r">broken</span>
+<span class="r">### 1. sustained</span>
+- <span class="w">Rebuttal:</span> none, the window closed in silence
+
+<span class="m"># and now anyone who tries to undo it</span>
+trying OpenContest: <span class="r">refused by the chain</span>
+  selo: this seal is already broken
+trying Rebut:       <span class="r">refused by the chain</span>
+  selo: no open contest on this seal</pre>
   </div>
 </section>
 
@@ -302,7 +317,18 @@ settle it, and no key can stop them or undo it.</span></pre>
   <div class="term" style="margin-top:30px">
     <div class="bar"><b style="background:#ff5f57"></b><b style="background:#febc2e"></b>
       <b style="background:#28c840"></b><span class="t">Porteiro &middot; before and after the settle</span></div>
-    <pre class="small">PLACEHOLDER_PORTEIRO</pre>
+    <pre class="small"><span class="m"># before the settle, over in the registry</span>
+| Seal of Powers, previous deployment | <span class="g">listed</span>   |
+| Seal of Powers                      | <span class="g">listed</span>   |
+On this page: <span class="g">2 listed</span>, 0 delisted by a broken seal.
+
+<span class="m"># after. No transaction was sent to this realm.</span>
+| Seal of Powers, previous deployment | <span class="r">delisted: the seal is broken</span> |
+| Seal of Powers                      | <span class="g">listed</span>   |
+On this page: 1 listed, <span class="r">1 delisted by a broken seal.</span>
+
+$ gnokey query vm/qeval -data '.../porteiro/v2.Check(...)'
+<span class="w">("delisted: the seal is broken" string)</span></pre>
   </div>
   <div class="foot"><span>Porteiro stores no status: it asks the registry on every render</span>
     <span class="url">the registry decided it, no moderator and no delist button here</span></div>
