@@ -46,11 +46,11 @@ git clone https://github.com/pavarinekristen/gnome-tavern && cd gnome-tavern
 # the five most recent runs took (docs/evidencias/ci-tempos.log).
 docker build -f Dockerfile.gno -t gno-dev:local .
 
-# 31 tests, with gas per test and a snapshot of the rendered page
+# 38 tests, with gas per test and a snapshot of the rendered page
 docker run --rm -v "$PWD:/work" -v "$PWD/realm/selo:/gno/examples/gno.land/r/selo" \
   gno-dev:local sh /work/scripts/testes.sh
 
-# 17 more for the directory, with both realms staged at their deployed paths
+# 21 more for the directory, with both realms staged at their deployed paths
 docker run --rm -v "$PWD:/work" gno-dev:local sh /work/scripts/testes-porteiro.sh
 
 # the source running on chain, compared byte for byte with this repository
@@ -328,7 +328,7 @@ docker run --rm -v "$PWD:/work" -v "$PWD/realm/selo:/gno/examples/gno.land/r/sel
   gno-dev:local sh /work/scripts/sabotagem.sh
 ```
 
-31 tests pass, consuming 271,046,918 gas in total (`docs/evidencias/testes.log`).
+38 tests pass, consuming 3,684,283,373 gas in total (`docs/evidencias/testes.log`).
 
 Tests that pass against broken code are not evidence, so `sabotagem.sh` breaks one rule at a time
 and checks that the *right* test fails (`docs/evidencias/sabotagem.log`):
@@ -382,11 +382,11 @@ docker run --rm -v "$PWD:/work" \
 ```
 
 ```
-gnomod.toml: identical (83 bytes, sha256 d8e36e26d2f57199...)
+gnomod.toml: identical (83 bytes, sha256 c31381d578799967...)
 gnomod.toml: node stamp, added by the chain and not by us:
     [addpkg]
       creator = "g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv"
-      height = 1929174
+      height = 1931848
       max_deposit = "20000000ugnot"
 selo.gno: identical (19492 bytes, sha256 4aa19651f8949404...)
 
@@ -587,8 +587,10 @@ was recovered afterwards.
 
 **Path:** `gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v4`
 **Page:** <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v4>
-**Deploy:** `Est43dpDrZ2kEhoOGz6u483xB8Y53Krxag8lDbnhf8k=`, block 2352345
-**Source:** 19,492 bytes, `sha256 4aa19651f8949404...`, checked byte for byte against this
+**Deploy:** `XPt1LJ2RX2Fol2rndPXBIJP8x5rQws8HbOUwjdvDHJc=`, block 2354871, the `/v4` in the
+approval queue; `/v3`, the newest one live, went up in `Est43dpDrZ2kEhoOGz6u483xB8Y53Krxag8lDbnhf8k=`
+at block 2352345
+**Source:** 28,811 bytes, `sha256 c2e68be08750fb86...`, checked byte for byte against this
 repository in `docs/evidencias/diff-fonte-selo-onyx.log`
 
 **Four mainnet registries exist, and only the newest one is the product.** A published path
@@ -632,8 +634,8 @@ the record of the most recent one, the `/v3` path that the escaping fix forced:
 
 ```
 OK!
-GAS WANTED: 35000000
-GAS USED:   27426081
+GAS WANTED: 50000000
+GAS USED:   39326444
 HEIGHT:     2352345
 TX HASH:    Est43dpDrZ2kEhoOGz6u483xB8Y53Krxag8lDbnhf8k=
 ```
@@ -646,7 +648,7 @@ Msg Traces:
     0  ... - package "gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v4" is not available
 ```
 
-Success, 27.4M gas burned, and nothing to query. The storage deposit, which is 98% of what a deploy
+Success, 39.3M gas burned, and nothing to query. The storage deposit, which is 98% of what a deploy
 costs, had not been charged at that moment either. The chain explains itself when asked the right
 question. From `docs/evidencias/mainnet-inert-main.log`, taken while the first deploy was still
 waiting, which also queries a package known to be live as a control:
@@ -808,8 +810,9 @@ challenger's storage deposit until somebody paid for a second `Settle`, and nobo
 pay for that. `Settle` now closes every accusation on a seal it breaks, which is
 `TestSettleClosesEveryAccusation`.
 
-**No field had a length limit.** A single `Register` with a 200,000 byte `Admin` took the front
-page from 699 bytes to 200,865. A query is capped at 3,000,000,000 gas, and a page that goes past
+**No field had a length limit.** During the review that found it, a single `Register` with a
+200,000 byte `Admin` took the front page from 699 bytes to 200,865, numbers measured against the
+code before the fix and reproduced in the review's failing test. A query is capped at 3,000,000,000 gas, and a page that goes past
 that stops answering for good, on a path nobody can redeploy. The same unbounded field reached
 `chain.Emit` through the directory's `Apply`, which is worse than it sounds: above 4,096 bytes in
 one field `chain.Emit` panics rather than truncating, so a long name turned a domain rule into a
@@ -818,10 +821,17 @@ raw panic out of the VM. Every field a caller writes now has a ceiling checked a
 **The anti-flood argument was true of the design and false of the code.** The sentence earlier in
 this README about ten challengers paying ten deposits while the declarer pays one transaction is
 the load-bearing economic claim of the whole thing. `Rebut` copied the full answer into every
-standing accusation: 1,119 bytes stored with one accusation, 22,380 with twenty. The declarer's one
+standing accusation: measured against the code before the fix, 1,119 bytes stored with one
+accusation and 22,380 with twenty. After it, the test prints 1,009 and 1,009
+(`docs/evidencias/testes.log`). The declarer's one
 transaction got more expensive with every challenger who showed up, which is the asymmetry this
 project leans on, running backwards. A swarm large enough would have priced the honest side out.
-The answer is stored once now, and `TestContestAndRebuttalAreBounded` holds the line.
+The answer is stored once now, and `TestRebuttalCostDoesNotScaleWithChallengers` holds the line
+in stored bytes. Gas is the honest footnote: `Rebut` still walks the list of standing accusations,
+so its gas grows by roughly 22,000 per extra accusation, measured during the third review. At that
+rate an attacker needs on the order of 136,000 standing accusations, each costing them a deposit,
+before the declarer's transaction approaches the 3,000,000,000 ceiling. The arithmetic holds; the
+reason it holds is the deposit, not the loop.
 
 **A broken seal could be laundered into a tidy withdrawal.** In the directory, `statusOf` asked
 whether the entry had been withdrawn before it asked the registry anything at all. So an owner
@@ -1073,9 +1083,9 @@ retention prize is not the reason to keep it running.
 ## Repository layout
 
 ```
-realm/selo/selo.gno        the registry, 496 lines
-realm/selo/selo_test.gno   31 tests
-realm/porteiro/            the directory that reads the registry, 17 tests
+realm/selo/selo.gno        the registry, 705 lines
+realm/selo/selo_test.gno   38 tests
+realm/porteiro/            the directory that reads the registry, 21 tests
 LICENSE                    Apache-2.0
 scripts/lib-rede.sh        shared network helpers: keys, balances, queries, explorer links
 scripts/testes.sh          runs the tests, writes the evidence log

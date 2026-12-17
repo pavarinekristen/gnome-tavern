@@ -38,19 +38,19 @@
 --- PASS: TestRenderShowsLiveStatus (0.03s)
 --- GAS:  32296608
 === RUN   TestRenderIsPaginated
---- PASS: TestRenderIsPaginated (0.27s)
+--- PASS: TestRenderIsPaginated (0.23s)
 --- GAS:  315434379
 === RUN   TestRenderUnknownPath
 --- PASS: TestRenderUnknownPath (0.00s)
 --- GAS:  1245713
 === RUN   TestRenderEscapesHostileNames
---- PASS: TestRenderEscapesHostileNames (0.04s)
+--- PASS: TestRenderEscapesHostileNames (0.03s)
 --- GAS:  41358997
 === RUN   TestApplyRejectsOversizedFields
 --- PASS: TestApplyRejectsOversizedFields (0.00s)
 --- GAS:  2382515
 === RUN   TestWithdrawCannotLaunderABrokenSeal
---- PASS: TestWithdrawCannotLaunderABrokenSeal (0.01s)
+--- PASS: TestWithdrawCannotLaunderABrokenSeal (0.00s)
 --- GAS:  6086868
 === RUN   TestApplyRejectsDirtyPath
 --- PASS: TestApplyRejectsDirtyPath (0.00s)
@@ -61,4 +61,4 @@
 === RUN   TestPagePastTheEndFallsBack
 --- PASS: TestPagePastTheEndFallsBack (0.04s)
 --- GAS:  54623013
-ok      . 	2.86s
+ok      . 	2.70s
