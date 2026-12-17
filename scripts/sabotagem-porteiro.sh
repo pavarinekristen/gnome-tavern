@@ -9,7 +9,7 @@
 set -u
 OUT="${OUT:-/work/docs/evidencias}"
 SELO_PATH="${SELO_PATH:-gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo}"
-PORTEIRO_PATH="${PORTEIRO_PATH:-gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/porteiro}"
+PORTEIRO_PATH="${PORTEIRO_PATH:-gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro}"
 mkdir -p "$OUT"
 LOG="$OUT/sabotagem-porteiro.log"
 

@@ -16,7 +16,9 @@
 package porteiro
 
 import (
+	"chain"
 	"chain/runtime"
+	"strconv"
 	"strings"
 
 	"gno.land/p/nt/avl/v0"
@@ -46,7 +48,30 @@ const (
 	StatusUnknown   = "not listed"
 )
 
+// PorPagina is how many entries one page of the directory shows. Small on
+// purpose: each row costs a call into the registry, so the cost of rendering
+// has to stop growing somewhere that an attacker does not choose.
+const PorPagina = 25
+
 var entries = avl.NewTree() // target path -> *Entry
+
+// linkPagina builds a link back into this realm's own page. The path is read
+// from the realm itself so the links keep working wherever it is deployed.
+func linkPagina(n int) string {
+	return ufmt.Sprintf("%s:page=%d", strings.TrimPrefix(selfPath, runtime.ChainDomain()), n)
+}
+
+// selfPath is where this realm was deployed, learned from the first write that
+// crosses into it. Render has no realm parameter to read it from, and taking it
+// off the call stack would mean the unsafe package, which this realm does not
+// import.
+var selfPath string
+
+func rememberSelf(cur realm) {
+	if selfPath == "" {
+		selfPath = cur.PkgPath()
+	}
+}
 
 // Apply asks to be listed. Three things have to be true, and none of them is
 // anyone's opinion: you control the path, the path carries a seal, and that
@@ -55,6 +80,7 @@ var entries = avl.NewTree() // target path -> *Entry
 // Applying is not an endorsement by this directory. It means the project said
 // who controls it, in public, and has not yet failed to defend that statement.
 func Apply(cur realm, target, name, blurb string) {
+	rememberSelf(cur)
 	target = strings.TrimSpace(target)
 	if target == "" {
 		panic("porteiro: target realm path is empty")
@@ -92,6 +118,14 @@ func Apply(cur realm, target, name, blurb string) {
 		Blurb:    strings.TrimSpace(blurb),
 		ListedAt: runtime.ChainHeight(),
 	})
+	// An indexer cannot watch a directory it has to poll. Delisting emits
+	// nothing on purpose, because nothing happens here when a seal breaks:
+	// the event that matters is the one the registry would emit, and a reader
+	// that wants to follow delistings has to watch the seals, not this realm.
+	chain.Emit("Applied",
+		"target", target,
+		"owner", cur.Previous().Address().String(),
+		"name", name)
 }
 
 // Withdraw takes a project out of the directory at its owner's request. The
@@ -109,6 +143,9 @@ func Withdraw(cur realm, target string) {
 	}
 	e.Withdrawn = true
 	e.WithdrawnAt = runtime.ChainHeight()
+	chain.Emit("Withdrawn",
+		"target", target,
+		"owner", e.Owner.String())
 }
 
 // Check reports where a path stands right now. The answer is computed from the
@@ -180,6 +217,17 @@ func namespaceOf(addr address) string {
 // registry while the page is being built.
 func Render(path string) string {
 	path = strings.TrimPrefix(path, "/")
+
+	// "page=3" asks for the third page of the directory. Anything else is read
+	// as a realm path and gets that entry's own page.
+	pagina := 1
+	if strings.HasPrefix(path, "page=") {
+		if n, err := strconv.Atoi(path[len("page="):]); err == nil && n > 0 {
+			pagina = n
+		}
+		path = ""
+	}
+
 	out := "# Porteiro\n\n" +
 		"A directory that will not list a project whose seal is broken, and that stops " +
 		"listing one the moment its seal breaks.\n\n"
@@ -193,18 +241,48 @@ func Render(path string) string {
 	}
 
 	listed, delisted, withdrawn := Count()
+	total := listed + delisted + withdrawn
 	out += ufmt.Sprintf("%d listed, %d delisted by a broken seal, %d withdrawn.\n\n",
 		listed, delisted, withdrawn)
-	if listed+delisted+withdrawn == 0 {
+	if total == 0 {
 		return out + "_Nothing applied yet._\n"
 	}
 
+	// The page is paginated and the reason is not tidiness. Every row costs a
+	// cross realm call into the registry, so an unpaginated directory gets more
+	// expensive to render with every entry, and a directory whose page is the
+	// whole product cannot have a page that stops rendering. Worse, anyone can
+	// grow this list by paying for it, which would be a cheap way to take the
+	// page down. A fixed page size is what stops that.
+	primeira := (pagina - 1) * PorPagina
+	ultima := primeira + PorPagina
+	i := 0
+
 	out += "| Project | Realm | Status |\n|---|---|---|\n"
 	entries.Iterate("", "", func(k string, v any) bool {
-		e := v.(*Entry)
-		out += ufmt.Sprintf("| %s | `%s` | %s |\n", e.Name, k, badge(statusOf(e)))
+		if i >= ultima {
+			return true // stop: Iterate takes a true as "that is enough"
+		}
+		if i >= primeira {
+			e := v.(*Entry)
+			out += ufmt.Sprintf("| %s | `%s` | %s |\n", e.Name, k, badge(statusOf(e)))
+		}
+		i++
 		return false
 	})
+
+	paginas := (total + PorPagina - 1) / PorPagina
+	if paginas > 1 && selfPath != "" {
+		out += ufmt.Sprintf("\nPage %d of %d, %d per page.", pagina, paginas, PorPagina)
+		if pagina > 1 {
+			out += ufmt.Sprintf(" [Previous](%s)", linkPagina(pagina-1))
+		}
+		if pagina < paginas {
+			out += ufmt.Sprintf(" [Next](%s)", linkPagina(pagina+1))
+		}
+		out += "\n"
+	}
+
 	out += "\nNo moderator, no admin key and no delisting button exist here. "
 	out += "A listing goes dark when the declaration behind it collapses, and the "
 	out += "registry decides that, not this realm.\n"

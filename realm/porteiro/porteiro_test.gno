@@ -2,6 +2,7 @@ package porteiro
 
 import (
 	"chain/runtime"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -175,6 +176,33 @@ func TestRenderShowsLiveStatus(cur realm, t *testing.T) {
 	page = Render("")
 	uassert.True(t, strings.Contains(page, "**"+StatusDelisted+"**"),
 		"the same page now shows it delisted, with no write to this realm")
+}
+
+// Every row on the directory page costs a call into the registry, and anyone
+// can add rows by paying for them. Without a page size, a long enough list
+// stops rendering and the product disappears. This checks the page actually
+// stops, and that the rest is still reachable.
+func TestRenderIsPaginated(cur realm, t *testing.T) {
+	antes, _, _ := Count()
+	for i := 0; i < PorPagina+2; i++ {
+		p := selado(cur, alice, "paged"+strconv.Itoa(i))
+		Apply(cross(cur), p, "Paged "+strconv.Itoa(i), "")
+	}
+	depois, _, _ := Count()
+	uassert.Equal(t, antes+PorPagina+2, depois, "everything applied")
+
+	primeira := Render("")
+	uassert.Equal(t, PorPagina, strings.Count(primeira, "\n| ")-1,
+		"the first page shows exactly one page worth of rows, header aside")
+	uassert.True(t, strings.Contains(primeira, "Page 1 of "), "and says where it is")
+
+	segunda := Render("/page=2")
+	uassert.True(t, strings.Contains(segunda, "Page 2 of "), "the second page exists")
+	uassert.False(t, primeira == segunda, "and is not the first one again")
+
+	// A page number nobody asked for does not break the page.
+	uassert.True(t, strings.Contains(Render("/page=0"), "Page 1 of "), "page 0 falls back to 1")
+	uassert.True(t, strings.Contains(Render("/page=abc"), "Page 1 of "), "so does nonsense")
 }
 
 func TestRenderUnknownPath(t *testing.T) {

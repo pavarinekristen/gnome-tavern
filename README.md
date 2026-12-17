@@ -21,7 +21,7 @@ keeps, and nothing can undo it.
 | **A transaction that failed on purpose**, contesting a realm that has no seal | <https://gnoscan.io/transactions/details?txhash=CpURqV+zGJFHAf6t3At/XFhHun7D147y3Pm8QNmZq1M=&chainId=onyx-1> |
 
 | **Demo video**, 2 minutes | `TODO: unlisted link goes here before submitting` |
-| **Porteiro**, a directory that reads the registry | <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/porteiro> |
+| **Porteiro**, a directory that reads the registry | <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro> |
 
 Testnet (Onyx, `onyx-1`), live now:
 <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo>
@@ -139,7 +139,7 @@ nothing. So the repository ships a second realm that reads it.
 **Porteiro is a directory that will not list a project whose seal is broken, and
 that stops listing one the moment its seal breaks.**
 
-<https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/porteiro>
+<https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro>
 
 To apply, three things have to be true, and none of them is anyone's opinion:
 you control the path, the path carries a seal, and that seal is not broken.
@@ -170,6 +170,24 @@ collapsed, with **no transaction sent to this realm at all**. The test
 `TestListingGoesDarkOnItsOwn` is the whole project in one function: a listing
 that is fine, a contest opened in the registry, silence, and then a listing
 that is gone without anyone touching the directory.
+
+### Two things the directory does that the registry does not yet
+
+**It emits events.** `Applied` and `Withdrawn` carry the target, the owner and
+the name, so an indexer can follow the directory without polling it. Delisting
+emits nothing, and that is not an omission: nothing happens in this realm when
+a seal breaks. The event worth watching is the one the registry would emit, and
+a reader who wants to follow delistings has to watch the seals.
+
+**Its page is paginated**, 25 entries at a time. Every row costs a call into
+the registry, and anyone can add rows by paying for them, so an unpaginated
+directory would be a page an attacker could take down by filling it. The
+registry has the same shape of problem and does not have the fix yet, for a
+reason worth stating plainly: a published package path on Gno.land is
+immutable, so fixing it there means a new deployment, and a new deployment
+restarts the twenty four hour clock that the live demonstration is counting
+down. Both are in the six month plan, and this is what choosing between two
+good things looks like when the chain does not let you undo.
 
 ### Importing the registry does not give you power over it
 
