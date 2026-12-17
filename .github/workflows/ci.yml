@@ -1,7 +1,7 @@
-# One job, two checks, no secrets.
+# One job, seven checks, no secrets.
 #
-# Both checks are read-only: the tests run locally in the container, and the
-# source diff only queries the chain. Nothing here signs a transaction, so the
+# Every check is read only: the tests run inside the container, and the two
+# that touch the chain only query it. Nothing here signs a transaction, so the
 # workflow needs no key and cannot spend anything.
 name: ci
 
@@ -14,8 +14,8 @@ jobs:
   verificar:
     runs-on: ubuntu-latest
     env:
-      # The realm this repository is published as. Change it here if the
-      # deployment moves, and the source diff follows.
+      # Where the two realms are published. Change them here if a deployment
+      # moves, and every check below follows.
       SELO_PATH: gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
       PORTEIRO_PATH: gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/porteiro
       REDE: onyx
@@ -28,15 +28,15 @@ jobs:
       - name: Build the Gno toolchain
         run: docker build -f Dockerfile.gno -t gno-dev:local .
 
-      - name: Tests
+      - name: Tests, the registry
         run: |
           docker run --rm \
             -v "$PWD:/work" \
             -v "$PWD/realm/selo:/gno/examples/gno.land/r/selo" \
             gno-dev:local sh /work/scripts/testes.sh
 
-      # Proves the three rules that matter are actually enforced, by breaking
-      # them one at a time and checking the right test falls over.
+      # Proves the rules that matter are actually enforced, by breaking them one
+      # at a time and checking the right test falls over.
       - name: Sabotage proof
         run: |
           docker run --rm \
@@ -44,20 +44,38 @@ jobs:
             -v "$PWD/realm/selo:/gno/examples/gno.land/r/selo" \
             gno-dev:local sh /work/scripts/sabotagem.sh
 
+      # The directory imports the registry, so its tests stage both realms at
+      # the paths they are actually deployed to.
+      - name: Tests, the directory
+        run: |
+          docker run --rm -v "$PWD:/work" \
+            -e SELO_PATH="$SELO_PATH" -e PORTEIRO_PATH="$PORTEIRO_PATH" \
+            gno-dev:local sh /work/scripts/testes-porteiro.sh
+
+      # A realm that imports the registry has to be able to read a seal and not
+      # to change one. The GnoVM is what enforces that, and this proves it.
+      - name: A foreign realm cannot write into the registry
+        run: |
+          docker run --rm -v "$PWD:/work" \
+            -e SELO_PATH="$SELO_PATH" \
+            gno-dev:local sh /work/scripts/prova-readonly.sh
+
       # Downloads the source the chain executes and compares it byte for byte
       # with this commit. Exits non-zero unless it prints VERIFIED.
       - name: On-chain source matches this repository
         run: |
-          docker run --rm \
-            -v "$PWD:/work" \
-            -e PKGPATH="$PKGPATH" -e REDE="$REDE" \
+          docker run --rm -v "$PWD:/work" \
+            -e REALM=selo -e PKGPATH="$SELO_PATH" -e REDE="$REDE" \
+            gno-dev:local sh /work/scripts/diff-fonte.sh
+          docker run --rm -v "$PWD:/work" \
+            -e REALM=porteiro -e PKGPATH="$PORTEIRO_PATH" \
+            -e SELO_PATH="$SELO_PATH" -e REDE="$REDE" \
             gno-dev:local sh /work/scripts/diff-fonte.sh
 
       - name: Public state matches the public page
         run: |
-          docker run --rm \
-            -v "$PWD:/work" \
-            -e PKGPATH="$PKGPATH" -e REDE="$REDE" \
+          docker run --rm -v "$PWD:/work" \
+            -e PKGPATH="$SELO_PATH" -e REDE="$REDE" \
             gno-dev:local sh /work/scripts/auditoria.sh
 
       - name: Keep the logs
