@@ -2,11 +2,11 @@
 registry staged at: gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v3
 
 ## 1. With the code intact, the tests pass
-ok      . 	2.89s
+ok      . 	2.96s
 
 ## Sabotage: a project with a broken seal can get itself listed
 expected: failed
---- FAIL: TestApplyRejectsBrokenSeal (0.01s)
+--- FAIL: TestApplyRejectsBrokenSeal (0.00s)
 and it failed in the right test: TestApplyRejectsBrokenSeal
 
 ## Sabotage: a stranger can list a path they do not control
@@ -22,23 +22,23 @@ and it failed in the right test: TestWithdrawOnlyByOwner
 expected: failed
 --- FAIL: TestWindowAloneDoesNotDelist (0.01s)
 --- FAIL: TestListingGoesDarkOnItsOwn (0.00s)
---- FAIL: TestRenderShowsLiveStatus (0.04s)
+--- FAIL: TestRenderShowsLiveStatus (0.03s)
 --- FAIL: TestWithdrawCannotLaunderABrokenSeal (0.02s)
 and it failed in the right test: TestListingGoesDarkOnItsOwn
 
 ## Sabotage: a withdrawal is allowed to relabel a collapse
 expected: failed
---- FAIL: TestWithdrawCannotLaunderABrokenSeal (0.01s)
+--- FAIL: TestWithdrawCannotLaunderABrokenSeal (0.03s)
 and it failed in the right test: TestWithdrawCannotLaunderABrokenSeal
 
 ## Sabotage: a listing name reaches the page unescaped
 expected: failed
---- FAIL: TestRenderEscapesHostileNames (0.04s)
+--- FAIL: TestRenderEscapesHostileNames (0.03s)
 and it failed in the right test: TestRenderEscapesHostileNames
 
 ## Sabotage: the visitor gets to choose how many rows to render
 expected: failed
---- FAIL: TestRenderIsPaginated (0.27s)
+--- FAIL: TestRenderIsPaginated (0.37s)
 and it failed in the right test: TestRenderIsPaginated
 
 ## Restoring

@@ -524,7 +524,8 @@ func TestRenderShowsContestAndRebuttal(cur realm, t *testing.T) {
 
 func TestRenderUnknownTarget(t *testing.T) {
 	page := Render("/gno.land/r/nope")
-	uassert.True(t, strings.Contains(page, "No seal for"), "unknown target says so")
+	uassert.True(t, strings.Contains(page, "No seal registered for that path"),
+		"unknown target says so, without echoing what the reader typed")
 }
 
 func TestCountTracksTotals(cur realm, t *testing.T) {
@@ -827,4 +828,57 @@ func TestRenderCapsTheContestList(cur realm, t *testing.T) {
 
 	println("one seal's page,", quantas, "accusations of", MaxTexto, "bytes:", len(page), "bytes")
 	println("one seal's page,", quantas+40, "accusations of", MaxTexto, "bytes:", len(maior), "bytes")
+}
+
+// The third blind spot, named by the review that found these: the suite varied
+// what was stored but never the identifier. No test built a hostile path, and
+// no test rendered a hostile URL. These do.
+
+func TestRegisterRejectsDirtyPath(cur realm, t *testing.T) {
+	testing.SetRealm(testing.NewUserRealm(alice))
+	// A pipe and a newline inside the path itself would forge a table row
+	// through the href, which is the half of the cell escaping cannot reach.
+	sujo := path(alice, "isca|\n| forged | row | true | **broken**")
+	uassert.AbortsContains(t, cur, "selo: a realm path holds only letters", func(cur realm) {
+		Register(cross(cur), sujo, "nobody", "nobody", false)
+	})
+	// A question mark would make the seal unreachable forever: Render cuts the
+	// URL at it before looking the seal up.
+	uassert.AbortsContains(t, cur, "selo: a realm path holds only letters", func(cur realm) {
+		Register(cross(cur), path(alice, "preso?x=1"), "nobody", "nobody", false)
+	})
+}
+
+func TestRenderDoesNotEchoTheURL(cur realm, t *testing.T) {
+	// Reader input, no transaction behind it. Echoing it raw lets anyone craft
+	// a link whose "not found" page carries a forged headline.
+	veneno := "gno.land/r/nao-existe`\n# forged headline\n[click](https://evil.example)"
+	page := Render("/" + veneno)
+	uassert.False(t, strings.Contains(page, "forged headline"), "the URL is not echoed")
+	uassert.False(t, strings.Contains(page, "evil.example"), "nor any link in it")
+}
+
+func TestSeguroDisarmsLinksAndControl(cur realm, t *testing.T) {
+	p := path(alice, "phish")
+	testing.SetRealm(testing.NewUserRealm(alice))
+	// An Admin field is the highest value phishing surface this realm has.
+	Register(cross(cur), p, "[gno.land/r/demo/boards](https://evil.example/drain)", "nobody", false)
+
+	page := Render("/" + p)
+	uassert.False(t, strings.Contains(page, "](https://evil.example"),
+		"a stored field cannot build a clickable link")
+
+	// U+202E reverses the rest of the line in a browser.
+	p2 := path(alice, "bidi")
+	Register(cross(cur), p2, "nobody\u202eyobon", "nobody", false)
+	uassert.False(t, strings.Contains(Render("/"+p2), "\u202e"),
+		"direction overrides do not reach the page")
+}
+
+func TestPagePastTheEndFallsBack(cur realm, t *testing.T) {
+	testing.SetRealm(testing.NewUserRealm(alice))
+	Register(cross(cur), path(alice, "umapagina"), "nobody", "nobody", false)
+	longe := Render("?page=999999")
+	uassert.True(t, linhasDaTabela(longe) > 0,
+		"a page past the end falls back to the first instead of drawing an empty table")
 }

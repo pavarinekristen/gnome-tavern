@@ -1,55 +1,64 @@
 === RUN   TestApplyAndRead
 --- PASS: TestApplyAndRead (0.00s)
---- GAS:  845025
+--- GAS:  1336859
 === RUN   TestApplyRejectsForeignNamespace
 --- PASS: TestApplyRejectsForeignNamespace (0.00s)
---- GAS:  824560
+--- GAS:  1330126
 === RUN   TestApplyRejectsRealmWithNoSeal
 --- PASS: TestApplyRejectsRealmWithNoSeal (0.00s)
---- GAS:  611568
+--- GAS:  864351
 === RUN   TestApplyRejectsEmptyName
 --- PASS: TestApplyRejectsEmptyName (0.00s)
---- GAS:  754722
+--- GAS:  1000639
 === RUN   TestApplyRejectsDuplicate
 --- PASS: TestApplyRejectsDuplicate (0.00s)
---- GAS:  886182
+--- GAS:  1371150
 === RUN   TestApplyRejectsBrokenSeal
 --- PASS: TestApplyRejectsBrokenSeal (0.00s)
---- GAS:  1301627
+--- GAS:  1841523
 === RUN   TestWindowAloneDoesNotDelist
 --- PASS: TestWindowAloneDoesNotDelist (0.00s)
---- GAS:  5730647
+--- GAS:  5986467
 === RUN   TestListingGoesDarkOnItsOwn
 --- PASS: TestListingGoesDarkOnItsOwn (0.00s)
---- GAS:  2378462
+--- GAS:  2890894
 === RUN   TestWithdrawOnlyByOwner
 --- PASS: TestWithdrawOnlyByOwner (0.00s)
---- GAS:  1545730
+--- GAS:  2023832
 === RUN   TestWithdrawRejectsTwice
 --- PASS: TestWithdrawRejectsTwice (0.00s)
---- GAS:  1227325
+--- GAS:  1705427
 === RUN   TestGetReturnsACopy
 --- PASS: TestGetReturnsACopy (0.00s)
---- GAS:  1322890
+--- GAS:  1814724
 === RUN   TestCheckUnknownPath
 --- PASS: TestCheckUnknownPath (0.00s)
 --- GAS:  407134
 === RUN   TestRenderShowsLiveStatus
---- PASS: TestRenderShowsLiveStatus (0.04s)
---- GAS:  41033753
+--- PASS: TestRenderShowsLiveStatus (0.03s)
+--- GAS:  32296608
 === RUN   TestRenderIsPaginated
 --- PASS: TestRenderIsPaginated (0.27s)
---- GAS:  363598001
+--- GAS:  315434379
 === RUN   TestRenderUnknownPath
 --- PASS: TestRenderUnknownPath (0.00s)
---- GAS:  1329599
+--- GAS:  1245713
 === RUN   TestRenderEscapesHostileNames
 --- PASS: TestRenderEscapesHostileNames (0.04s)
---- GAS:  54188689
+--- GAS:  41358997
 === RUN   TestApplyRejectsOversizedFields
 --- PASS: TestApplyRejectsOversizedFields (0.00s)
---- GAS:  1883815
+--- GAS:  2382515
 === RUN   TestWithdrawCannotLaunderABrokenSeal
---- PASS: TestWithdrawCannotLaunderABrokenSeal (0.00s)
---- GAS:  6144215
-ok      . 	3.40s
+--- PASS: TestWithdrawCannotLaunderABrokenSeal (0.01s)
+--- GAS:  6086868
+=== RUN   TestApplyRejectsDirtyPath
+--- PASS: TestApplyRejectsDirtyPath (0.00s)
+--- GAS:  4257096
+=== RUN   TestRenderDoesNotEchoTheURL
+--- PASS: TestRenderDoesNotEchoTheURL (0.00s)
+--- GAS:  2395029
+=== RUN   TestPagePastTheEndFallsBack
+--- PASS: TestPagePastTheEndFallsBack (0.04s)
+--- GAS:  54623013
+ok      . 	2.86s

@@ -8,7 +8,7 @@ import (
 
 	"gno.land/p/nt/testutils/v0"
 	"gno.land/p/nt/uassert/v0"
-	"gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v3"
+	"gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4"
 )
 
 var (
@@ -353,4 +353,33 @@ func TestWithdrawCannotLaunderABrokenSeal(cur realm, t *testing.T) {
 		"withdrawing does not relabel a collapse as leaving by choice")
 	uassert.True(t, strings.Contains(Render("/"+p), StatusDelisted),
 		"and the page still says so")
+}
+
+// The identifier is input too. No earlier test built a hostile path or rendered
+// a hostile URL, which is how a forged table row could arrive through the href
+// and through the code span, the two halves escaping cannot reach.
+
+func TestApplyRejectsDirtyPath(cur realm, t *testing.T) {
+	testing.SetRealm(testing.NewUserRealm(alice))
+	uassert.AbortsContains(t, cur, "porteiro: a realm path holds only letters", func(cur realm) {
+		Apply(cross(cur), path(alice, "isca|\n| forged | row |"), "Fine", "")
+	})
+	uassert.AbortsContains(t, cur, "porteiro: a realm path holds only letters", func(cur realm) {
+		Apply(cross(cur), path(alice, "crase`**x**`"), "Fine", "")
+	})
+}
+
+func TestRenderDoesNotEchoTheURL(cur realm, t *testing.T) {
+	veneno := "gno.land/r/nao-existe`\n# forged headline\n[click](https://evil.example)"
+	page := Render("/" + veneno)
+	uassert.False(t, strings.Contains(page, "forged headline"), "the URL is not echoed")
+	uassert.False(t, strings.Contains(page, "evil.example"), "nor any link in it")
+}
+
+func TestPagePastTheEndFallsBack(cur realm, t *testing.T) {
+	p := selado(cur, alice, "sozinho")
+	Apply(cross(cur), p, "Alone", "")
+	longe := Render("?page=999999")
+	uassert.True(t, linhasDaTabela(longe) > 0,
+		"a page past the end falls back to the first instead of an empty table")
 }

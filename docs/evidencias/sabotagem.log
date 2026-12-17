@@ -1,7 +1,7 @@
 # Sabotaging the rules of the Seal of Powers
 
 ## 1. With the code intact, the tests pass
-ok      . 	4.34s
+ok      . 	5.85s
 
 ## Sabotage: a duplicate seal stops being refused
 expected: failed
@@ -37,7 +37,8 @@ and it failed in the right test: TestContestInSameBlock
 
 ## Sabotage: text a caller chose reaches the page unescaped
 expected: failed
---- FAIL: TestRenderEscapesHostileFields (0.16s)
+--- FAIL: TestRenderEscapesHostileFields (0.05s)
+--- FAIL: TestSeguroDisarmsLinksAndControl (0.01s)
 and it failed in the right test: TestRenderEscapesHostileFields
 
 ## Restoring

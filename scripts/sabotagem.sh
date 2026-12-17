@@ -91,8 +91,8 @@ sabotage() {
   # row claiming somebody else's realm is broken, on the page whose own footer
   # promises that cannot happen.
   sabotage "text a caller chose reaches the page unescaped" \
-    'return strings.ReplaceAll(s, "|", "\\\\|")' \
-    'return s // SABOTAGED' \
+    "case r == '|', r == '\[', r == '\]', r == '(', r == ')', r == '\`':" \
+    'case false: // SABOTAGED' \
     'TestRenderEscapesHostileFields'
 
   echo

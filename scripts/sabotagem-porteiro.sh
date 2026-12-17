@@ -8,8 +8,8 @@
 # Run: docker run --rm -v <project>:/work gno-dev:local sh /work/scripts/sabotagem-porteiro.sh
 set -u
 OUT="${OUT:-/work/docs/evidencias}"
-SELO_PATH="${SELO_PATH:-gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo}"
-PORTEIRO_PATH="${PORTEIRO_PATH:-gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2}"
+SELO_PATH="${SELO_PATH:-gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4}"
+PORTEIRO_PATH="${PORTEIRO_PATH:-gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v4}"
 mkdir -p "$OUT"
 LOG="$OUT/sabotagem-porteiro.log"
 
@@ -97,7 +97,7 @@ sabotage() {
 
   # Text a caller chose, reaching the shared table unescaped.
   sabotage "a listing name reaches the page unescaped" \
-    's@return strings.ReplaceAll(s, "|", "\\\\|")@return s // SABOTAGED@' \
+    "s@case r == '|', r == '\[', r == '\]', r == '(', r == ')', r == '\`':@case false: // SABOTAGED@" \
     'TestRenderEscapesHostileNames'
 
   # The page size is the only thing standing between this page and a list long

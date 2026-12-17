@@ -34,7 +34,7 @@ import (
 	"gno.land/p/nt/avl/pager/v0"
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/nt/ufmt/v0"
-	"gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v3"
+	"gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4"
 )
 
 // Entry is one project's application to be listed. Nothing here is ever
@@ -129,6 +129,9 @@ func Apply(cur realm, target, name, blurb string) {
 	}
 	if len(target) > MaxCampo {
 		panic("porteiro: target realm path is too long")
+	}
+	if !caminhoLimpo(target) {
+		panic("porteiro: a realm path holds only letters, digits and . _ / - : " + seguro(target))
 	}
 	if len(blurb) > MaxTexto {
 		panic("porteiro: blurb is too long, keep it under 1024 bytes")
@@ -303,7 +306,10 @@ func Render(path string) string {
 	if alvo != "" {
 		e := entry(alvo)
 		if e == nil {
-			return out + "`" + alvo + "` is not in this directory.\n"
+			// Reader input from the URL is not echoed back: a crafted link could
+			// otherwise put a forged headline on this page with no transaction
+			// behind it at all.
+			return out + "That path is not in this directory.\n"
 		}
 		return out + renderOne(e)
 	}
@@ -329,6 +335,13 @@ func Render(path string) string {
 	if err != nil {
 		pagina = paginas.GetPage(1)
 	}
+	// A number past the last page is valid to the pager and comes back empty,
+	// which would draw a bare table under a line saying entries exist. An empty
+	// page on a non-empty tree falls back to the first page, like every other
+	// page nobody could have meant.
+	if len(pagina.Items) == 0 {
+		pagina = paginas.GetPage(1)
+	}
 
 	listados, deslistados := 0, 0
 	out += "| Project | Realm | Status |\n|---|---|---|\n"
@@ -341,8 +354,17 @@ func Render(path string) string {
 		case StatusDelisted:
 			deslistados++
 		}
-		out += ufmt.Sprintf("| %s | `%s` | %s |\n",
-			seguro(e.Name), seguro(item.Key), badge(status))
+		// Markdown does not process escapes inside a code span, so a backtick in
+		// a path would close the span no matter what seguro did to it. A clean
+		// package path cannot hold one; anything else is printed escaped and
+		// bare, for entries written before Apply validated paths.
+		if caminhoLimpo(item.Key) {
+			out += ufmt.Sprintf("| %s | `%s` | %s |\n",
+				seguro(e.Name), item.Key, badge(status))
+		} else {
+			out += ufmt.Sprintf("| %s | %s | %s |\n",
+				seguro(e.Name), seguro(item.Key), badge(status))
+		}
 	}
 
 	out += ufmt.Sprintf("\nOn this page: %d listed, %d delisted by a broken seal.\n",
@@ -368,9 +390,41 @@ func Render(path string) string {
 // exists. Escaping happens at render time because entries already applied for
 // cannot be rewritten and have to render safely too.
 func seguro(s string) string {
-	s = strings.ReplaceAll(s, "\r", " ")
-	s = strings.ReplaceAll(s, "\n", " ")
-	return strings.ReplaceAll(s, "|", "\\|")
+	fora := strings.Builder{}
+	for _, r := range s {
+		switch {
+		// Control characters and the bidirectional overrides: U+202E alone
+		// reverses the rest of the line in a browser.
+		case r < 0x20, r == 0x7f, r >= 0x80 && r <= 0x9f,
+			r >= 0x202a && r <= 0x202e, r >= 0x2066 && r <= 0x2069:
+			fora.WriteByte(' ')
+		// A pipe closes a table cell, brackets and parentheses build a link,
+		// and a backtick closes the code span this table prints paths in.
+		case r == '|', r == '[', r == ']', r == '(', r == ')', r == '`':
+			fora.WriteByte('\\')
+			fora.WriteRune(r)
+		default:
+			fora.WriteRune(r)
+		}
+	}
+	return fora.String()
+}
+
+// caminhoLimpo reports whether a path contains only what a package path can
+// contain. Entries written before Apply validated paths still have to render
+// without handing their author a forged cell.
+func caminhoLimpo(p string) bool {
+	if p == "" {
+		return false
+	}
+	for _, r := range p {
+		ok := r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' ||
+			r == '.' || r == '_' || r == '/' || r == '-'
+		if !ok {
+			return false
+		}
+	}
+	return true
 }
 
 func badge(status string) string {
@@ -386,7 +440,11 @@ func badge(status string) string {
 
 func renderOne(e *Entry) string {
 	out := ufmt.Sprintf("## %s\n\n", seguro(e.Name))
-	out += ufmt.Sprintf("- Realm: `%s`\n", seguro(e.Target))
+	if caminhoLimpo(e.Target) {
+		out += ufmt.Sprintf("- Realm: `%s`\n", e.Target)
+	} else {
+		out += ufmt.Sprintf("- Realm: %s\n", seguro(e.Target))
+	}
 	out += ufmt.Sprintf("- Status: %s\n", badge(statusOf(e)))
 	out += ufmt.Sprintf("- Applied by %s, at block %d\n", e.Owner.String(), e.ListedAt)
 	if e.Blurb != "" {

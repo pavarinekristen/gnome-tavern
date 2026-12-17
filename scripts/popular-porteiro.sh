@@ -18,7 +18,7 @@ LOG="$OUT/popular-porteiro-$REDE.log"
 # second one is the demonstration seal: it is listed here while it still stands,
 # and the point of the whole directory is that it stops being listed when that
 # seal collapses, with no transaction sent to the directory at all.
-REGISTRO="${REGISTRO:-gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo}"
+REGISTRO="${REGISTRO:-gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4}"
 CHAVE_REGISTRO="${CHAVE_REGISTRO:-selo-dev5}"
 DEMO="${DEMO:-gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo}"
 CHAVE_DEMO="${CHAVE_DEMO:-selo-dev4}"

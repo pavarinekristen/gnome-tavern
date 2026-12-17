@@ -220,6 +220,9 @@ func Register(cur realm, target, admin, canWithdraw string, upgradable bool) {
 	if len(target) > MaxCampo {
 		panic("selo: target realm path is too long")
 	}
+	if !caminhoLimpo(target) {
+		panic("selo: a realm path holds only letters, digits and . _ / - : " + seguro(target))
+	}
 	if len(admin) > MaxCampo || len(canWithdraw) > MaxCampo {
 		panic("selo: a declared field is too long, keep it under 256 bytes")
 	}
@@ -470,7 +473,11 @@ func Render(path string) string {
 	if alvo != "" {
 		s, ok := Get(alvo)
 		if !ok {
-			return header() + "No seal for `" + alvo + "`.\n"
+			// The path asked for is not echoed back. It is reader input arriving
+			// through a URL, no transaction and no account behind it, and echoing
+			// it raw lets anyone craft a link whose "not found" page carries a
+			// forged headline about somebody else's realm.
+			return header() + "No seal registered for that path.\n"
 		}
 		return renderOne(s)
 	}
@@ -497,6 +504,13 @@ func Render(path string) string {
 	if err != nil {
 		pagina = paginas.GetPage(1)
 	}
+	// A number past the last page is valid to the pager and comes back empty,
+	// which would draw a bare table under a line saying seals exist. An empty
+	// page on a non-empty tree falls back to the first page, like every other
+	// page nobody could have meant.
+	if len(pagina.Items) == 0 {
+		pagina = paginas.GetPage(1)
+	}
 
 	contestados, quebrados := 0, 0
 	out += "| Realm | Admin | Can withdraw | Upgradable | Status |\n|---|---|---|---|---|\n"
@@ -509,9 +523,20 @@ func Render(path string) string {
 		case StatusBroken:
 			quebrados++
 		}
-		out += ufmt.Sprintf("| [%s](%s) | %s | %s | %t | %s |\n",
-			seguro(item.Key), here+":"+item.Key, seguro(s.Admin), seguro(s.CanWithdraw),
-			s.Upgradable, badge(s.Status))
+		// The visible half of the cell is escaped; the href cannot be, because
+		// escaping inside a URL changes where it points. A path that is not a
+		// clean package path gets no link at all: seals written before Register
+		// validated paths still have to render without handing their author a
+		// forged row.
+		if caminhoLimpo(item.Key) {
+			out += ufmt.Sprintf("| [%s](%s) | %s | %s | %t | %s |\n",
+				item.Key, here+":"+item.Key, seguro(s.Admin), seguro(s.CanWithdraw),
+				s.Upgradable, badge(s.Status))
+		} else {
+			out += ufmt.Sprintf("| %s | %s | %s | %t | %s |\n",
+				seguro(item.Key), seguro(s.Admin), seguro(s.CanWithdraw),
+				s.Upgradable, badge(s.Status))
+		}
 	}
 
 	out += ufmt.Sprintf("\nOn this page: %d contested, %d broken.\n", contestados, quebrados)
@@ -565,9 +590,47 @@ func header() string {
 // too. Writes are also bounded, in Register and OpenContest, but that only
 // protects what is stored from today onward.
 func seguro(s string) string {
-	s = strings.ReplaceAll(s, "\r", " ")
-	s = strings.ReplaceAll(s, "\n", " ")
-	return strings.ReplaceAll(s, "|", "\\|")
+	fora := strings.Builder{}
+	for _, r := range s {
+		switch {
+		// Control characters, and the bidirectional overrides and isolates.
+		// U+202E alone reverses the rest of the line in a browser, so a reader
+		// sees an address that is not the one stored.
+		case r < 0x20, r == 0x7f, r >= 0x80 && r <= 0x9f,
+			r >= 0x202a && r <= 0x202e, r >= 0x2066 && r <= 0x2069:
+			fora.WriteByte(' ')
+		// A pipe closes a table cell, and brackets and parentheses build a
+		// link. A forged link in an Admin field is the highest value phishing
+		// surface this realm has: the one place a reader goes to find out who
+		// to trust. A backtick closes a code span, which is how the directory
+		// prints a path.
+		case r == '|', r == '[', r == ']', r == '(', r == ')', r == '`':
+			fora.WriteByte('\\')
+			fora.WriteRune(r)
+		default:
+			fora.WriteRune(r)
+		}
+	}
+	return fora.String()
+}
+
+// caminhoLimpo reports whether a realm path contains only what a package path
+// can contain. Seals already published were written before Register checked,
+// so the page has to be able to refuse a link rather than trust the stored
+// value: a path carrying a pipe and a newline forges a whole table row through
+// the href, which is the half of the cell that escaping cannot reach.
+func caminhoLimpo(p string) bool {
+	if p == "" {
+		return false
+	}
+	for _, r := range p {
+		ok := r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' ||
+			r == '.' || r == '_' || r == '/' || r == '-'
+		if !ok {
+			return false
+		}
+	}
+	return true
 }
 
 func badge(status string) string {

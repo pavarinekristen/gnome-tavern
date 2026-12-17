@@ -16,10 +16,10 @@ keeps, and nothing can undo it.
 
 | What | Where |
 |---|---|
-| **Mainnet**, live, the registry sealed against itself | <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v3> |
-| **Porteiro**, a directory that delists a broken seal on its own | <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v3> |
+| **Mainnet**, live, the registry sealed against itself | <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v4> |
+| **Porteiro**, a directory that delists a broken seal on its own | <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v4> |
 | **A transaction that failed on purpose**, contesting a realm that has no seal | <https://gnoscan.io/transactions/details?txhash=CpURqV+zGJFHAf6t3At/XFhHun7D147y3Pm8QNmZq1M=&chainId=onyx-1> |
-| The same registry on Onyx, which the verification scripts check against | <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v3> |
+| The same registry on Onyx, which the verification scripts check against | <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4> |
 | The first Onyx deployment, where the staged contest is still counting down | <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo> |
 
 The failed transaction is the point, not an accident. The whole value of this registry is that a
@@ -47,7 +47,7 @@ docker run --rm -v "$PWD:/work" gno-dev:local sh /work/scripts/testes-porteiro.s
 
 # the source running on chain, compared byte for byte with this repository
 docker run --rm -v "$PWD:/work" \
-  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v3 \
+  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4 \
   gno-dev:local sh /work/scripts/diff-fonte.sh
 ```
 
@@ -152,7 +152,7 @@ nothing. So the repository ships a second realm that reads it.
 **Porteiro is a directory that will not list a project whose seal is broken, and
 that stops listing one the moment its seal breaks.**
 
-<https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v3>
+<https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v4>
 
 The `v3` in that path is not decoration. The earlier deployments of this directory are still on
 chain at `.../porteiro` and `.../porteiro/v2`, each running the code it was published with, because
@@ -269,7 +269,7 @@ script rather than a test because the violation is a machine level fault that
 takes the whole test run down, which no test can catch.
 
 ```sh
-docker run --rm -v "$PWD:/work"   -e SELO_PATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v3   gno-dev:local sh /work/scripts/prova-readonly.sh
+docker run --rm -v "$PWD:/work"   -e SELO_PATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4   gno-dev:local sh /work/scripts/prova-readonly.sh
 ```
 
 ```
@@ -368,7 +368,7 @@ The script restores the file itself, and fails if a sabotage slips through or tr
 
 ```sh
 docker run --rm -v "$PWD:/work" \
-  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v3 \
+  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4 \
   gno-dev:local sh /work/scripts/diff-fonte.sh
 ```
 
@@ -403,7 +403,7 @@ Exit code is 0 only on `VERIFIED`, so it works as a CI step unchanged.
 
 ```sh
 docker run --rm -v "$PWD:/work" \
-  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v3 \
+  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4 \
   gno-dev:local sh /work/scripts/auditoria.sh
 ```
 
@@ -411,7 +411,7 @@ docker run --rm -v "$PWD:/work" \
 ok    total seals: 1 on both sides
 ok    contested: 0 on both sides
 ok    broken: 0 on both sides
-ok    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v3: declared, no open contest
+ok    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4: declared, no open contest
 
 VERIFIED: 1 seal(s), 0 contested, 0 broken. State and page agree.
 ```
@@ -552,8 +552,8 @@ was recovered afterwards.
 
 ## Mainnet status
 
-**Path:** `gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v3`
-**Page:** <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v3>
+**Path:** `gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v4`
+**Page:** <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v4>
 **Deploy:** `Est43dpDrZ2kEhoOGz6u483xB8Y53Krxag8lDbnhf8k=`, block 2352345
 **Source:** 19,492 bytes, `sha256 4aa19651f8949404...`, checked byte for byte against this
 repository in `docs/evidencias/diff-fonte-selo-onyx.log`
@@ -605,7 +605,7 @@ The same log, a few lines later, asking the chain what it had just published:
 ```
 published files:
 Msg Traces:
-    0  ... - package "gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v3" is not available
+    0  ... - package "gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v4" is not available
 ```
 
 Success, 27.4M gas burned, and nothing to query. The storage deposit, which is 98% of what a deploy
