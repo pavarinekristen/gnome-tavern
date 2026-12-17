@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seal of Powers: cover</title>
+<style>
+  :root {
+    --navy-0:#0b1430; --navy-1:#0d1b3e; --navy-2:#102350;
+    --amber:#f5c431; --ink:#ffffff; --muted:#93a7cc; --faint:#64799f;
+    --red:#ff6b6b; --green:#4fd38a;
+    --card:rgba(255,255,255,.045); --edge:rgba(255,255,255,.09);
+    --mono:'Cascadia Code','Consolas','DejaVu Sans Mono',monospace;
+    --sans:'Bahnschrift','Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#000; font-family:var(--sans); }
+
+  section.frame {
+    width:1280px; height:720px; position:relative; overflow:hidden;
+    background:
+      radial-gradient(900px 520px at 10% 0%, #16306b 0%, rgba(22,48,107,0) 60%),
+      radial-gradient(700px 460px at 96% 100%, #152a5e 0%, rgba(21,42,94,0) 55%),
+      linear-gradient(155deg, var(--navy-1) 0%, var(--navy-0) 55%, var(--navy-2) 100%);
+    color:var(--ink); padding:56px 64px; display:flex; flex-direction:column;
+  }
+  .kicker {
+    font-size:17px; letter-spacing:.32em; text-transform:uppercase;
+    color:var(--amber); font-weight:600;
+  }
+  h1 {
+    font-size:64px; line-height:1.03; font-weight:700; letter-spacing:-.018em;
+    margin-top:14px;
+  }
+  h1 .amber { color:var(--amber); }
+  p.lede {
+    font-size:21px; line-height:1.42; color:var(--muted); max-width:720px; margin-top:16px;
+  }
+
+  .term {
+    margin-top:22px; border-radius:13px; overflow:hidden; background:#070f26;
+    border:1px solid var(--edge); box-shadow:0 22px 56px rgba(0,0,0,.45);
+    max-width:770px;
+  }
+  .term .bar {
+    height:36px; background:rgba(255,255,255,.055); display:flex; align-items:center;
+    padding:0 14px; gap:7px; border-bottom:1px solid var(--edge);
+  }
+  .term .bar b { width:10px; height:10px; border-radius:50%; display:inline-block; }
+  .term .bar .t {
+    flex:1; text-align:center; font-size:14px; color:var(--faint);
+    font-family:var(--mono);
+  }
+  .term pre {
+    padding:14px 20px; font-family:var(--mono); font-size:15px; line-height:1.45;
+    color:#cfe0ff; white-space:pre-wrap;
+  }
+  .r { color:var(--red); } .g { color:var(--green); } .m { color:var(--faint); }
+  .w { color:#fff; }
+
+  .foot {
+    margin-top:auto; display:flex; align-items:flex-end; justify-content:space-between;
+    padding-top:18px; border-top:1px solid var(--edge);
+  }
+  .stats { display:flex; gap:40px; }
+  .stat .n { font-size:34px; font-weight:700; color:var(--amber); line-height:1; }
+  .stat .b { font-size:14px; color:var(--faint); margin-top:7px; max-width:150px; line-height:1.3; }
+  .url { color:var(--amber); font-size:19px; font-weight:600; }
+  .chain { font-size:14px; color:var(--faint); margin-top:6px; text-align:right; }
+</style>
+</head>
+<body>
+
+<section class="frame">
+  <div class="kicker">Gno.land &middot; Gnome Tavern</div>
+  <h1>Who can drain<br><span class="amber">this realm?</span></h1>
+  <p class="lede">
+    A registry where every realm declares who controls it. Contest it with evidence.
+    Stay silent for 24 hours and the seal breaks, forever. No judge, no admin key.
+  </p>
+
+  <div class="term">
+    <div class="bar">
+      <b style="background:#ff5f57"></b><b style="background:#febc2e"></b>
+      <b style="background:#28c840"></b>
+      <span class="t">live on chain &middot; 17 Dec 2026, 19:26 UTC</span>
+    </div>
+    <pre>- Status: <span class="r">broken</span>
+<span class="r">### 1. sustained</span>  <span class="m"># nobody answered</span>
+
+trying Rebut: <span class="r">refused by the chain</span>
+  selo: no open contest on this seal</pre>
+  </div>
+
+  <div class="foot">
+    <div class="stats">
+      <div class="stat"><div class="n">0</div>
+        <div class="b">admin keys, pause switches, upgrade hooks</div></div>
+      <div class="stat"><div class="n">63</div>
+        <div class="b">tests, 14 sabotaged rules proving they bite</div></div>
+      <div class="stat"><div class="n">2</div>
+        <div class="b">realms, one reading the other</div></div>
+    </div>
+    <div>
+      <div class="url">Seal of Powers</div>
+      <div class="chain">github.com/pavarinekristen/gnome-tavern</div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
