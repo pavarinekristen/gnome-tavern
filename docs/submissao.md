@@ -7,9 +7,18 @@ it describes and every claim in it can be checked against `docs/evidencias/`.
 
 ## The two required lines, top of the Details field
 
+These point at `/selo/v3`, the newest registry that is LIVE on mainnet right now. `/selo/v4`,
+which carries the latest fixes, is submitted and waiting on the approval oracle: if it is live
+when the form is filled in (check with the command below), swap every v3 here for v4.
+
 ```
-Mainnet deployment link: https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v4
-Mainnet realm or package path: gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v4
+docker run --rm gno-v1:local sh -c 'gnokey query vm/qpkgmeta_json   --data "gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v4"   --remote https://rpc.gno.land:443'
+```
+
+
+```
+Mainnet deployment link: https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v3
+Mainnet realm or package path: gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v3
 ```
 
 ---
@@ -50,7 +59,7 @@ on every render, so a listing goes dark with no transaction sent to the director
 
 | What | Where |
 |---|---|
-| Mainnet, live | <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v4> |
+| Mainnet, live | <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v3> |
 | Testnet, the registry | <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4> |
 | Testnet, the directory | <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v4> |
 | Repository | <https://github.com/pavarinekristen/gnome-tavern> |

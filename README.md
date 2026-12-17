@@ -10,17 +10,25 @@ settles the contest against them, and the seal is marked broken, permanently.
 There is no judge and no admin key in this registry. A contest is decided by the clock the chain
 keeps, and nothing can undo it.
 
+That is not a promise. It ran, live on Onyx, on 17 December: a deliberately false declaration was
+contested, its owner stayed silent for twenty four hours, the seal broke, and a directory that
+reads the registry delisted the project **with no transaction sent to it**:
+
+![The directory delisting a broken seal on its own](docs/imagens/delistagem-automatica.png)
+
 ---
 
 ## Open these
 
 | What | Where |
 |---|---|
-| **Mainnet**, live, the registry sealed against itself | <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v4> |
+| **Mainnet**, live, the registry sealed against itself | <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v3> |
 | **Porteiro**, a directory that delists a broken seal on its own | <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v4> |
 | **A transaction that failed on purpose**, contesting a realm that has no seal | <https://gnoscan.io/transactions/details?txhash=CpURqV+zGJFHAf6t3At/XFhHun7D147y3Pm8QNmZq1M=&chainId=onyx-1> |
 | The same registry on Onyx, which the verification scripts check against | <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4> |
-| The first Onyx deployment, where the staged contest is still counting down | <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo> |
+| **A seal that broke today**, settled by the clock after 24 hours of silence | <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo:gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo> |
+| **The settle transaction**, and the two attempts to undo it, both refused | <https://gnoscan.io/transactions/details?txhash=N7CYuix4Lf3EDy/RH3jrROk0pqf+nlKNbfY0pSqLvdI=&chainId=onyx-1> |
+| **The directory that delisted it on its own**, no transaction sent there | <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2> |
 
 The failed transaction is the point, not an accident. The whole value of this registry is that a
 wrong move is refused in public and the refusal is permanent. A chain that only shows you the
@@ -154,8 +162,9 @@ that stops listing one the moment its seal breaks.**
 
 <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v4>
 
-The `v3` in that path is not decoration. The earlier deployments of this directory are still on
-chain at `.../porteiro` and `.../porteiro/v2`, each running the code it was published with, because
+The `v4` in that path is not decoration. The earlier deployments of this directory are still on
+chain at `.../porteiro`, `.../porteiro/v2` and `.../porteiro/v3`, each running the code it was
+published with, because
 a published path on Gno.land cannot be patched. The fixes described below could not be applied to it; they could only be
 published somewhere else. That is the same constraint this README describes for the registry, met
 a second time, and the honest way to show it is to leave the older deployment where it is.
@@ -495,10 +504,34 @@ The rebuttal in step 3 concedes it rather than arguing:
 Both the accusation and the answer are on the page, permanently, and the warning in that answer is
 a real warning: **do not send coins to this realm.** That is the product working on itself.
 
-Steps 4 and 5 are the demonstration that will break. The declaration made there is deliberately
-false in one field, `upgradable: true`, about a realm that address really does control. A published
-Gno.land package path is immutable, so no version of that realm can ever replace it and the claim
-cannot be true. The accusation against it says so, and the declarer will say nothing back.
+Steps 4 and 5 were the demonstration, and it has now run to its end. The declaration made there was
+deliberately false in one field, `upgradable: true`, about a realm that address really does
+control. A published Gno.land package path is immutable, so no version of that realm can ever
+replace it and the claim cannot be true. The accusation against it said so, and the declarer said
+nothing back, on purpose, for twenty four hours.
+
+The window closed at 19:26 UTC on 17 December and anyone was then allowed to settle. From
+`docs/evidencias/liquidacao-onyx.log`:
+
+```
+VERIFIED: the seal is broken, by the deadline passing, with nobody deciding.
+### 1. sustained
+- Rebuttal: none, the window closed in silence
+```
+
+The same log then tries to undo it, on chain, through both doors, and the chain refuses both, with
+the refusing source line recorded in the block:
+
+```
+trying OpenContest: refused -> selo: this seal is already broken
+trying Rebut:       refused -> selo: no open contest on this seal
+```
+
+And the part the second realm exists for: the directory that listed that project delisted it with
+no transaction sent there at all, which `docs/evidencias/delistagem-automatica-onyx.log` records by
+querying both realms directly. The registry answers `broken`; the directory, asked about the same
+path, answers `delisted: the seal is broken`. The last transaction the directory ever received was
+the application that listed the project, hours before its seal collapsed.
 
 ---
 
@@ -558,7 +591,7 @@ was recovered afterwards.
 **Source:** 19,492 bytes, `sha256 4aa19651f8949404...`, checked byte for byte against this
 repository in `docs/evidencias/diff-fonte-selo-onyx.log`
 
-**Three mainnet registries exist, and only the newest one is the product.** A published path
+**Four mainnet registries exist, and only the newest one is the product.** A published path
 cannot be patched, so each round of fixes went to a new path and the older deployments are still
 on chain running the code they shipped with:
 
@@ -566,7 +599,12 @@ on chain running the code they shipped with:
 |---|---|---|
 | `.../selo` | 2349147 | `Rebut` could undo a settled seal |
 | `.../selo/v2` | 2350592 | text a caller chose reached the page unescaped |
-| `.../selo/v3` | 2352345 | current |
+| `.../selo/v3` | 2352345 | the identifier was input too: paths and URLs reached the page raw |
+| `.../selo/v4` | 2354871 | current; submitted and in the approval queue at the time of writing |
+
+The links at the top point at `/v3` for mainnet, because it is the newest one that is live and
+callable right now, and at `/v4` on Onyx, where the queue is not in the way. When the mainnet
+`/v4` clears the oracle, the same source answers at both.
 
 That is not a tidy history and it is left visible on purpose. Each of those paths is a review that
 found something the tests did not, and the chain keeps the receipts either way. The numbers are
