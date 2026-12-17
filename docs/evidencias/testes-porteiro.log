@@ -1,8 +1,8 @@
 === RUN   TestApplyAndRead
---- PASS: TestApplyAndRead (0.01s)
+--- PASS: TestApplyAndRead (0.00s)
 --- GAS:  795043
 === RUN   TestApplyRejectsForeignNamespace
---- PASS: TestApplyRejectsForeignNamespace (0.01s)
+--- PASS: TestApplyRejectsForeignNamespace (0.00s)
 --- GAS:  775292
 === RUN   TestApplyRejectsRealmWithNoSeal
 --- PASS: TestApplyRejectsRealmWithNoSeal (0.00s)
@@ -32,12 +32,12 @@
 --- PASS: TestCheckUnknownPath (0.00s)
 --- GAS:  399645
 === RUN   TestRenderShowsLiveStatus
---- PASS: TestRenderShowsLiveStatus (0.03s)
+--- PASS: TestRenderShowsLiveStatus (0.02s)
 --- GAS:  22358202
 === RUN   TestRenderIsPaginated
---- PASS: TestRenderIsPaginated (0.19s)
+--- PASS: TestRenderIsPaginated (0.25s)
 --- GAS:  234874161
 === RUN   TestRenderUnknownPath
 --- PASS: TestRenderUnknownPath (0.00s)
 --- GAS:  1329599
-ok      . 	3.45s
+ok      . 	2.78s

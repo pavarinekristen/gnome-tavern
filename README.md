@@ -16,11 +16,10 @@ keeps, and nothing can undo it.
 
 | What | Where |
 |---|---|
-| **The registry**, live on Onyx | <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo> |
-| **Porteiro**, a directory that reads it and delists a broken seal on its own | <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2> |
-| **A transaction that worked**, the registry sealing itself | <https://gnoscan.io/transactions/details?txhash=X1ZHcsljfRX3WNRHDIVLnn4XQNtgbYHQlVDNCk9Owk8=&chainId=onyx-1> |
+| **Mainnet**, live, the registry sealed against itself | <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2> |
+| **Porteiro**, a directory that delists a broken seal on its own | <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2> |
 | **A transaction that failed on purpose**, contesting a realm that has no seal | <https://gnoscan.io/transactions/details?txhash=CpURqV+zGJFHAf6t3At/XFhHun7D147y3Pm8QNmZq1M=&chainId=onyx-1> |
-| **Mainnet**, live, with the registry sealing itself | <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo> |
+| The registry on Onyx, where the live demonstration is running | <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2> |
 
 The failed transaction is the point, not an accident. The whole value of this registry is that a
 wrong move is refused in public and the refusal is permanent. A chain that only shows you the
@@ -46,7 +45,7 @@ docker run --rm -v "$PWD:/work" gno-dev:local sh /work/scripts/testes-porteiro.s
 
 # the source running on chain, compared byte for byte with this repository
 docker run --rm -v "$PWD:/work" \
-  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo \
+  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2 \
   gno-dev:local sh /work/scripts/diff-fonte.sh
 ```
 
@@ -250,7 +249,7 @@ script rather than a test because the violation is a machine level fault that
 takes the whole test run down, which no test can catch.
 
 ```sh
-docker run --rm -v "$PWD:/work"   -e SELO_PATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo   gno-dev:local sh /work/scripts/prova-readonly.sh
+docker run --rm -v "$PWD:/work"   -e SELO_PATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2   gno-dev:local sh /work/scripts/prova-readonly.sh
 ```
 
 ```
@@ -345,7 +344,7 @@ The script restores the file itself, and fails if a sabotage slips through or tr
 
 ```sh
 docker run --rm -v "$PWD:/work" \
-  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo \
+  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2 \
   gno-dev:local sh /work/scripts/diff-fonte.sh
 ```
 
@@ -372,7 +371,7 @@ Exit code is 0 only on `VERIFIED`, so it works as a CI step unchanged.
 
 ```sh
 docker run --rm -v "$PWD:/work" \
-  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo \
+  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2 \
   gno-dev:local sh /work/scripts/auditoria.sh
 ```
 
@@ -381,7 +380,7 @@ ok    total seals: 2 on both sides
 ok    contested: 1 on both sides
 ok    broken: 0 on both sides
 ok    gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo: contested, with an open contest and deadline 2026-12-17 19:26 UTC
-ok    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo: declared, no open contest
+ok    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2: declared, no open contest
 
 VERIFIED: 2 seal(s), 1 contested, 0 broken. State and page agree.
 ```
@@ -498,8 +497,8 @@ as it is today. `scripts/deploy.sh` writes the deposit down at deploy time and r
 
 ## Mainnet status
 
-**Path:** `gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo`
-**Page:** <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo>
+**Path:** `gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2`
+**Page:** <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2>
 **Deploy:** `jaDNDBYHZrOGZW40DLKgw8QeFL5j70EttvYr7IihVck=`, block 2349147
 **First seal:** `y7t8SmJCliz9pSu/bdOoQNyFwOllMJSSW8lVo1FZSYc=`, block 2350114, the registry sealing
 itself, 269,000 ugnot of storage
@@ -539,7 +538,7 @@ The same log, a few lines later, asking the chain what it had just published:
 ```
 published files:
 Msg Traces:
-    0  ... - package "gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo" is not available
+    0  ... - package "gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2" is not available
 ```
 
 Success, 22.6M gas burned, and nothing to query. The storage deposit, which is 98% of what a deploy
@@ -549,7 +548,7 @@ control:
 
 ```
 ## vm/qpkgmeta_json: the query that tells the truth
-data: {"path":"gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo","status":"inert",
+data: {"path":"gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2","status":"inert",
        "creator":"g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw","height":2349147,
        "max_deposit":"20000000ugnot",
        "reason":"waiting for a package approver to enable it","pending":true}
@@ -570,7 +569,7 @@ differently. From `docs/evidencias/mainnet-live.log`:
 
 ```
 ## vm/qpkgmeta_json: the package is live
-data: {"path":"gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo","status":"live",
+data: {"path":"gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2","status":"live",
        "creator":"g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw","height":2349147,
        "max_deposit":"20000000ugnot"}
 ```
@@ -613,6 +612,37 @@ It does **not** guarantee:
 - that evidence in a contest is honest. A false accusation can be rebutted, and the false
   accusation stays visible too;
 - that a seal means anything if nobody is watching. This is a registry, not an auditor.
+
+### The bug that made this guarantee false, found by a review
+
+The sentence above, that a broken seal cannot be cleared by anyone, was false in the first
+deployment of this registry. A review pass found it, reproduced it, and it is worth reading because
+nothing in the 26 tests came close.
+
+Accusations do not share a deadline. One opened twelve hours after another still has twelve hours
+left at the moment the first one expires. `Settle` breaks the seal on the expired accusation.
+`Rebut` then looked only for an open contest, found the younger one, and set the status back to
+`declared`:
+
+```
+status after Settle: broken
+status after Rebut:  declared
+```
+
+The seal this realm exists to make permanent was undone by its own API, and the page afterwards
+showed `declared` with an accusation marked "Rebuttal: none, the window closed in silence" directly
+underneath it. Every existing test opened its contests in the same block, so they always expired
+together and the path was never reached.
+
+The fix is one check at the top of `Rebut`, and `TestRebutCannotUndoASettledSeal` staggers the
+deadlines on purpose so the regression cannot come back. Because a published path is immutable, the
+fix could not be applied to the realms that carried the bug: it is published at new paths, `/v2` on
+both networks, and the old deployments are still on chain running the code they were published
+with. The ones linked at the top of this README are the fixed ones.
+
+This is also the honest answer to what the sabotage proof is worth. It showed that six rules were
+enforced; it could not show that a seventh rule was missing. Mutation testing checks the tests
+against the code, and this was a case the code never handled and the tests never imagined.
 
 ### A broken seal has no way back, and that cuts both ways
 
@@ -666,22 +696,34 @@ least ten other realm-auditing entries. An earlier version of this section named
 projects as the strongest neighbours and claimed none of them did this; that was written against
 the wrong sample and it was wrong.
 
-### So what is actually new
+### So what is actually new, and one claim that was not
 
-One thing, and it is narrow. **In every challenge-period design above, silence confirms whoever
-made the claim.** In UMA, an unchallenged assertion becomes true. In Kleros Curate, an unchallenged
-submission is accepted. Here the polarity is inverted: silence from the declarer **destroys** the
-declaration, permanently, with no bond and no juror. No prior art for that inversion was found, and
-it was looked for.
+An earlier version of this section claimed that no prior art existed for silence destroying a
+declaration rather than confirming it. That was wrong, and the counterexample is in this same
+hackathon: [WaxSeal](https://github.com/0xfari/waxseal) gives a researcher the right to disclose
+publicly if the owner stays silent past a response window, which is the same polarity. It differs
+in object and consequence, and it has an arbitrator, but the inversion is not unprecedented and
+saying so was an overclaim. [Ironclad](https://github.com/mevlanayalcin/ironclad), also in this
+hackathon, has nearly the same challenge-and-respond machinery with the opposite polarity: an
+unanswered challenge stays open forever and the attestation survives.
 
-The second part is permanence. Every open registry found is reversible: Curate has removal
-requests, attestation registries have revocation. A broken seal here has no path back for anyone,
-including its author, which is stated as a cost in the section above rather than sold as a feature.
+What does survive scrutiny is narrower and more checkable. **Self-declaration of powers by the
+owner of the path does not appear in any other package published on Onyx or mainnet.** Searching
+the published source of both networks for the framing this realm uses returns nothing outside these
+two realms. Realm auditing is a crowded field in this hackathon, with at least eleven serious
+entries, and every one of them scores a realm from the outside. This one makes the owner speak
+first and then holds them to it. That is the idea, and it is the part that is actually unoccupied.
 
-The third is Gno-specific and cannot be ported. **The package path contains the owner's address**,
-so proving "I control this path" is a string comparison against the caller, with no oracle and no
-signature scheme. ERC-8241 cannot do this and says so; it has to trust the declarer because an EVM
-contract address carries no owner. `namespaceOf` in `selo.gno` is four lines and it is the part of
+Two supporting properties, neither of them unique on its own:
+
+**Permanence.** Every open registry found is reversible: Curate has removal requests, attestation
+registries have revocation. A broken seal here has no path back for anyone, including its author,
+which is stated as a cost in the section above rather than sold as a feature.
+
+**A namespace check instead of an oracle.** The package path contains the owner's address, so
+proving "I control this path" is a string comparison against the caller, with no oracle and no
+signature scheme. ERC-8241 cannot do this and says so; it has to trust the declarer, because an EVM
+contract address carries no owner. `namespaceOf` in `selo.gno` is four lines, and it is the part of
 this project that only exists because it is on Gno.land.
 
 And the registry refuses to hold the power it asks about. Most registries with a dispute mechanism

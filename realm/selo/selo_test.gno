@@ -425,9 +425,10 @@ func TestBrokenSealStaysBroken(cur realm, t *testing.T) {
 	uassert.AbortsWithMessage(t, cur, "selo: this seal is already broken: "+p, func(cur realm) {
 		OpenContest(cross(cur), p, "trying to reopen")
 	})
-	uassert.AbortsWithMessage(t, cur, "selo: no open contest on this seal: "+p, func(cur realm) {
-		Rebut(cross(cur), p, "too late")
-	})
+	uassert.AbortsWithMessage(t, cur,
+		"selo: this seal is broken, nothing can undo that: "+p, func(cur realm) {
+			Rebut(cross(cur), p, "too late")
+		})
 	testing.SetRealm(testing.NewUserRealm(alice))
 	uassert.AbortsWithMessage(t, cur, "selo: this realm already has a seal: "+p, func(cur realm) {
 		Register(cross(cur), p, "g1clean", "nobody", false)
@@ -435,6 +436,46 @@ func TestBrokenSealStaysBroken(cur realm, t *testing.T) {
 
 	s, _ := Get(p)
 	uassert.Equal(t, StatusBroken, s.Status)
+}
+
+// Accusations do not share a deadline, and that is where a broken seal nearly
+// became reversible. One opened twelve hours after another still has twelve
+// hours left at the moment the first one expires and settles the seal. If
+// Rebut only looked for an open contest, the declarer could answer the younger
+// accusation and walk the seal back to declared, undoing the one outcome this
+// realm promises is permanent.
+//
+// Every other test here opens its contests in the same block, so they expire
+// together and this path is never reached. This one staggers them on purpose.
+func TestRebutCannotUndoASettledSeal(cur realm, t *testing.T) {
+	testing.SetRealm(testing.NewUserRealm(alice))
+	p := path(alice, "staggered")
+	Register(cross(cur), p, "g1admin", "g1admin", false)
+
+	testing.SetRealm(testing.NewUserRealm(bob))
+	OpenContest(cross(cur), p, "the first accusation, which will be left to expire")
+
+	// Half a window later, a second challenger files.
+	testing.SkipHeights(blocksPerWindow / 2)
+	testing.SetRealm(testing.NewUserRealm(charlie))
+	OpenContest(cross(cur), p, "a second accusation, still inside its own window")
+
+	// Past the first deadline, not past the second.
+	testing.SkipHeights(blocksPerWindow/2 + 2)
+	testing.SetRealm(testing.NewUserRealm(bob))
+	Settle(cross(cur), p)
+	s, _ := Get(p)
+	uassert.Equal(t, StatusBroken, s.Status, "silence on the first accusation broke it")
+
+	// The declarer answers the younger accusation, whose window is still open.
+	testing.SetRealm(testing.NewUserRealm(alice))
+	uassert.AbortsWithMessage(t, cur,
+		"selo: this seal is broken, nothing can undo that: "+p, func(cur realm) {
+			Rebut(cross(cur), p, "answering the one that is still open")
+		})
+
+	after, _ := Get(p)
+	uassert.Equal(t, StatusBroken, after.Status, "and it is still broken")
 }
 
 // --- the page ---

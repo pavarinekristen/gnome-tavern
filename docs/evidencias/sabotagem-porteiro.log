@@ -2,7 +2,7 @@
 registry staged at: gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
 
 ## 1. With the code intact, the tests pass
-ok      . 	2.59s
+ok      . 	3.06s
 
 ## Sabotage: a project with a broken seal can get itself listed
 expected: failed
@@ -21,12 +21,12 @@ and it failed in the right test: TestWithdrawOnlyByOwner
 ## Sabotage: the directory answers from memory instead of reading the registry
 expected: failed
 --- FAIL: TestListingGoesDarkOnItsOwn (0.01s)
---- FAIL: TestRenderShowsLiveStatus (0.03s)
+--- FAIL: TestRenderShowsLiveStatus (0.04s)
 and it failed in the right test: TestListingGoesDarkOnItsOwn
 
 ## Sabotage: the visitor gets to choose how many rows to render
 expected: failed
---- FAIL: TestRenderIsPaginated (0.24s)
+--- FAIL: TestRenderIsPaginated (0.19s)
 and it failed in the right test: TestRenderIsPaginated
 
 ## Restoring

@@ -3,39 +3,39 @@ network:  onyx (onyx-1)
 rpc:      https://rpc.onyx.testnets.gno.land:443
 key:      selo-dev5
 address:  g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv
-pkgpath:  gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
-balance:  50000000ugnot
+pkgpath:  gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2
+balance:  45493700ugnot
 
 ## 1. dry run, nothing published (-simulate only)
 Enter password.
 
 OK!
 GAS WANTED: 35000000
-GAS USED:   22300116
+GAS USED:   23078954
 HEIGHT:     0
 EVENTS:     []
-INFO:       estimated gas usage: 22300116 (suggested, with 5% margin: 23415122), gas fee: 23416ugnot, current gas price: 1ugnot/1000gas
+INFO:       estimated gas usage: 23078954 (suggested, with 5% margin: 24232902), gas fee: 24232ugnot, current gas price: 1ugnot/1000gas
 
 TX HASH:    
-PKGPATH:    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
+PKGPATH:    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2
 
 ## 2. publishing for real
 Enter password.
 
 OK!
 GAS WANTED: 35000000
-GAS USED:   22300106
-HEIGHT:     1907563
+GAS USED:   23078944
+HEIGHT:     1927993
 EVENTS:     []
 INFO:       
-TX HASH:    /F0a6evRmFS3vrzJW2xIiWadRIlCoFqWsfKoZA/7xOo=
-PKGPATH:    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
+TX HASH:    M9GDP5z+OFl0zWVEXhaM+TJ0ZKNuaxDj/WNzYlbPhN8=
+PKGPATH:    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2
 
 ## 3. what the network says is there
 published files:
 Data: &vm.InvalidPackageError{abciError:vm.abciError{}}
 Msg Traces:
-    0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103 - package "gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo" is not available
+    0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103 - package "gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2" is not available
 Stack Trace:
     0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:93
     1  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103
@@ -48,7 +48,7 @@ storage charged right now:
 the realm's page, first lines:
 Data: vm.InvalidPkgPathError{abciError:vm.abciError{}}
 Msg Traces:
-    0  github.com/gnolang/gno/gno.land/pkg/sdk/vm/errors.go:89 - package not found: gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
+    0  github.com/gnolang/gno/gno.land/pkg/sdk/vm/errors.go:89 - package not found: gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2
 Stack Trace:
     0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:93
     1  github.com/gnolang/gno/gno.land/pkg/sdk/vm/errors.go:89
@@ -58,5 +58,5 @@ Stack Trace:
 could not read the deposit from the network
 
 ## 5. links
-transaction: https://gnoscan.io/transactions/details?txhash=/F0a6evRmFS3vrzJW2xIiWadRIlCoFqWsfKoZA/7xOo=&chainId=onyx-1
-page:        https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
+transaction: https://gnoscan.io/transactions/details?txhash=M9GDP5z+OFl0zWVEXhaM+TJ0ZKNuaxDj/WNzYlbPhN8=&chainId=onyx-1
+page:        https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2

@@ -225,6 +225,16 @@ func (s *Seal) firstUnanswered() int {
 // with the number of people willing to be dishonest.
 func Rebut(cur realm, target, answer string) {
 	s := mustGet(target)
+	// A broken seal is broken, and this check is the only thing that makes that
+	// true. Accusations do not share a deadline: one opened twelve hours after
+	// another still has twelve hours left when the first one expires. Without
+	// this line a declarer could let the first accusation break the seal, then
+	// answer the second one while its window was still open, and Rebut would
+	// set the status back to declared. The seal this realm exists to make
+	// permanent would be undone by its own API.
+	if s.Status == StatusBroken {
+		panic("selo: this seal is broken, nothing can undo that: " + target)
+	}
 	first := s.firstUnanswered()
 	if first < 0 {
 		panic("selo: no open contest on this seal: " + target)

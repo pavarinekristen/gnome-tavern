@@ -14,11 +14,19 @@ jobs:
   verificar:
     runs-on: ubuntu-latest
     env:
-      # Where the two realms are published. A published path is immutable, so a
-      # new version of a realm is a new path rather than a change to this one.
-      # Point these at the current deployment and every check below follows.
-      SELO_PATH: gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
+      # Where the realms are published. A published path is immutable, so a new
+      # version of a realm is a new path rather than a change to an old one, and
+      # the old deployment stays on chain running the code it shipped with.
+      #
+      # SELO_PATH is the current registry, the one this repository's source
+      # matches and the one the diff below verifies.
+      SELO_PATH: gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2
       PORTEIRO_PATH: gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2
+      # SELO_DO_PORTEIRO is the registry the deployed directory actually imports,
+      # which is the previous one. The directory cannot be repointed without a
+      # new path of its own, and the live demonstration whose clock is already
+      # running lives in that older registry, so it stays until the demo is over.
+      SELO_DO_PORTEIRO: gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
       REDE: onyx
 
     steps:
@@ -50,13 +58,13 @@ jobs:
       - name: Tests, the directory
         run: |
           docker run --rm -v "$PWD:/work" \
-            -e SELO_PATH="$SELO_PATH" -e PORTEIRO_PATH="$PORTEIRO_PATH" \
+            -e SELO_PATH="$SELO_DO_PORTEIRO" -e PORTEIRO_PATH="$PORTEIRO_PATH" \
             gno-dev:local sh /work/scripts/testes-porteiro.sh
 
       - name: Sabotage proof, the directory
         run: |
           docker run --rm -v "$PWD:/work" \
-            -e SELO_PATH="$SELO_PATH" -e PORTEIRO_PATH="$PORTEIRO_PATH" \
+            -e SELO_PATH="$SELO_DO_PORTEIRO" -e PORTEIRO_PATH="$PORTEIRO_PATH" \
             gno-dev:local sh /work/scripts/sabotagem-porteiro.sh
 
       # A realm that imports the registry has to be able to read a seal and not
@@ -76,7 +84,7 @@ jobs:
             gno-dev:local sh /work/scripts/diff-fonte.sh
           docker run --rm -v "$PWD:/work" \
             -e REALM=porteiro -e PKGPATH="$PORTEIRO_PATH" \
-            -e SELO_PATH="$SELO_PATH" -e REDE="$REDE" \
+            -e SELO_PATH="$SELO_DO_PORTEIRO" -e REDE="$REDE" \
             gno-dev:local sh /work/scripts/diff-fonte.sh
 
       - name: Public state matches the public page

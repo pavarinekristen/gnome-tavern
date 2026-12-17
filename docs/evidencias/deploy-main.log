@@ -3,18 +3,18 @@ network:  main (gnoland-1)
 rpc:      https://rpc.gno.land:443
 key:      selo
 address:  g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw
-pkgpath:  gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo
-balance:  175960000ugnot
+pkgpath:  gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2
+balance:  171587400ugnot
 
 ## 1. dry run, nothing published (-simulate only)
 Enter password.
 
 OK!
 GAS WANTED: 35000000
-GAS USED:   22617575
+GAS USED:   23079099
 HEIGHT:     0
 EVENTS:     []
-INFO:       estimated gas usage: 22617575, gas fee: 23748ugnot, current gas price: 1ugnot/1000gas
+INFO:       estimated gas usage: 23079099, gas fee: 24234ugnot, current gas price: 1ugnot/1000gas
 
 TX HASH:    
 
@@ -23,17 +23,17 @@ Enter password.
 
 OK!
 GAS WANTED: 35000000
-GAS USED:   22617575
-HEIGHT:     2349147
+GAS USED:   23079099
+HEIGHT:     2350592
 EVENTS:     []
 INFO:       
-TX HASH:    jaDNDBYHZrOGZW40DLKgw8QeFL5j70EttvYr7IihVck=
+TX HASH:    pmhKWm0FxZc1/CCoyPsNH46UZ+XfXyxCVDj8VElwwZc=
 
 ## 3. what the network says is there
 published files:
 Data: &vm.InvalidPackageError{abciError:vm.abciError{}}
 Msg Traces:
-    0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103 - package "gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo" is not available
+    0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103 - package "gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2" is not available
 Stack Trace:
     0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:93
     1  github.com/gnolang/gno/tm2/pkg/errors/errors.go:103
@@ -46,7 +46,7 @@ storage charged right now:
 the realm's page, first lines:
 Data: vm.InvalidPkgPathError{abciError:vm.abciError{}}
 Msg Traces:
-    0  github.com/gnolang/gno/gno.land/pkg/sdk/vm/errors.go:89 - package not found: gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo
+    0  github.com/gnolang/gno/gno.land/pkg/sdk/vm/errors.go:89 - package not found: gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2
 Stack Trace:
     0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:93
     1  github.com/gnolang/gno/gno.land/pkg/sdk/vm/errors.go:89
@@ -56,5 +56,5 @@ Stack Trace:
 could not read the deposit from the network
 
 ## 5. links
-transaction: https://gnoscan.io/transactions/details?txhash=jaDNDBYHZrOGZW40DLKgw8QeFL5j70EttvYr7IihVck=
-page:        https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo
+transaction: https://gnoscan.io/transactions/details?txhash=pmhKWm0FxZc1/CCoyPsNH46UZ+XfXyxCVDj8VElwwZc=
+page:        https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2
