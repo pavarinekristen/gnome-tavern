@@ -21,6 +21,7 @@ keeps, and nothing can undo it.
 | **A transaction that failed on purpose**, contesting a realm that has no seal | <https://gnoscan.io/transactions/details?txhash=CpURqV+zGJFHAf6t3At/XFhHun7D147y3Pm8QNmZq1M=&chainId=onyx-1> |
 
 | **Demo video**, 2 minutes | `TODO: unlisted link goes here before submitting` |
+| **Porteiro**, a directory that reads the registry | <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/porteiro> |
 
 Testnet (Onyx, `onyx-1`), live now:
 <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo>
@@ -127,6 +128,83 @@ means a different amount of time on every chain, so that comment was a lie waiti
 The window is now `24 * time.Hour`, read from block time. Block time comes from the same consensus
 the rest of the state does, it is just as hard to forge as the height, and it means the same thing
 on every chain.
+
+---
+
+## Porteiro: something that actually reads the seal
+
+The fair objection to any registry is that a record nobody reads changes
+nothing. So the repository ships a second realm that reads it.
+
+**Porteiro is a directory that will not list a project whose seal is broken, and
+that stops listing one the moment its seal breaks.**
+
+<https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/porteiro>
+
+To apply, three things have to be true, and none of them is anyone's opinion:
+you control the path, the path carries a seal, and that seal is not broken.
+
+The part worth looking at is what the directory does **not** store. It keeps no
+status of its own. Every time the page is rendered or an entry is checked, it
+asks the registry what that seal looks like right now:
+
+```go
+func statusOf(e *Entry) string {
+	if e.Withdrawn {
+		return StatusWithdrawn
+	}
+	s, ok := selo.Get(e.Target)   // the registry, live, every time
+	if !ok {
+		return StatusNoSeal
+	}
+	if s.Status == selo.StatusBroken {
+		return StatusDelisted
+	}
+	return StatusListed
+}
+```
+
+So nobody delists anything here. Nobody can: there is no moderator, no admin
+key and no delisting button. A listing goes dark because a declaration
+collapsed, with **no transaction sent to this realm at all**. The test
+`TestListingGoesDarkOnItsOwn` is the whole project in one function: a listing
+that is fine, a contest opened in the registry, silence, and then a listing
+that is gone without anyone touching the directory.
+
+### Importing the registry does not give you power over it
+
+`selo.Get` hands a foreign realm a pointer into the registry's own state. If a
+realm could assign through that pointer, any realm on the chain could clear a
+broken seal and the registry's one permanent guarantee would be worth nothing.
+
+It cannot, and that is not a rule the registry wrote. The GnoVM refuses it:
+
+```
+panic: cannot directly modify readonly tainted object
+       (use a method or crossing function): s.Status
+```
+
+`scripts/prova-readonly.sh` proves this the way the sabotage script works: it
+writes code that should be refused and fails loudly if it is allowed. It is a
+script rather than a test because the violation is a machine level fault that
+takes the whole test run down, which no test can catch.
+
+```sh
+docker run --rm -v "$PWD:/work"   -e SELO_PATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo   gno-dev:local sh /work/scripts/prova-readonly.sh
+```
+
+```
+## 1. reading is allowed
+--- PASS: TestReadingIsAllowed (0.00s)
+
+## 2. writing is refused
+panic: cannot directly modify readonly tainted object
+
+## veredito
+VERIFIED: the GnoVM refused the write.
+A realm that imports the registry can read a seal and cannot change one.
+That is enforced by the machine, not by a check the registry wrote.
+```
 
 ---
 
@@ -487,8 +565,9 @@ retention prize is not the reason to keep it running.
 ## Repository layout
 
 ```
-realm/selo/selo.gno        the realm, 314 lines
-realm/selo/selo_test.gno   18 tests, 286 lines
+realm/selo/selo.gno        the registry, 427 lines
+realm/selo/selo_test.gno   26 tests
+realm/porteiro/            the directory that reads the registry, 12 tests
 scripts/lib-rede.sh        shared network helpers: keys, balances, queries, explorer links
 scripts/testes.sh          runs the tests, writes the evidence log
 scripts/sabotagem.sh       breaks three rules, proves the right test catches each
@@ -498,6 +577,10 @@ scripts/ataques.sh         four attacks, each one a public failed transaction
 scripts/liquidar.sh        settles the contest once the window closes
 scripts/diff-fonte.sh      downloads the on-chain source, compares byte for byte
 scripts/auditoria.sh       cross-checks Count() against the rendered page, no key needed
+scripts/prova-readonly.sh  proves a realm that imports the registry cannot write to it
+scripts/testes-porteiro.sh runs the directory tests with both realms staged
+scripts/deploy-porteiro.sh publishes the directory, pointing it at the registry
+video/                     the demo video: slides, script, voice and montage
 docs/evidencias/           every log quoted in this README
 Dockerfile.gno             the toolchain, with the reason written inside
 ```

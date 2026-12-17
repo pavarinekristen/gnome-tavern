@@ -27,10 +27,11 @@
 set -u
 . /work/scripts/lib-rede.sh
 
-LOG="$OUT/diff-fonte-$REDE.log"
+REALM="${REALM:-selo}"
+LOG="$OUT/diff-fonte-$REALM-$REDE.log"
 open_key "$CHAVE" >/dev/null 2>&1
 PKG="$(realm_path)" || exit 1
-DIR="$(stage_source "$PKG")"
+DIR="$(stage_source "$PKG" "$REALM")"
 diffs=0
 
 # trim <file> -> content without trailing blank lines, with one final newline
@@ -42,7 +43,7 @@ trim() {
   echo "# Published source against repository source"
   echo "network: $REDE ($CHAINID)"
   echo "realm:   $PKG"
-  echo "local:   /work/realm/selo"
+  echo "local:   /work/realm/$REALM"
   echo
 
   LIST="$(gnokey query vm/qfile --data "$PKG" --remote "$RPC" 2>&1 | data_only)"

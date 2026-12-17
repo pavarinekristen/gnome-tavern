@@ -16,7 +16,8 @@ jobs:
     env:
       # The realm this repository is published as. Change it here if the
       # deployment moves, and the source diff follows.
-      PKGPATH: gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
+      SELO_PATH: gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
+      PORTEIRO_PATH: gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/porteiro
       REDE: onyx
 
     steps:

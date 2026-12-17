@@ -1,0 +1,16 @@
+# Published source against repository source
+network: onyx (onyx-1)
+realm:   gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/porteiro
+local:   /work/realm/porteiro
+
+published files: gnomod.toml porteiro.gno 
+
+gnomod.toml: identical (84 bytes, sha256 c5e5b16339b747fa...)
+gnomod.toml: node stamp, added by the chain and not by us:
+    [addpkg]
+      creator = "g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv"
+      height = 1912838
+      max_deposit = "20000000ugnot"
+porteiro.gno: identical (7646 bytes, sha256 c7cde1f5aba73901...)
+
+VERIFIED: the code the network runs is exactly this repository.

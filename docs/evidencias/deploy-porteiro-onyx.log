@@ -1,0 +1,43 @@
+# Deploy of the directory
+network:  onyx (onyx-1)
+key:      selo-dev5
+address:  g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv
+pkgpath:  gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/porteiro
+reads:    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
+
+## dry run
+OK!
+GAS WANTED: 35000000
+GAS USED:   12300030
+HEIGHT:     0
+EVENTS:     []
+INFO:       estimated gas usage: 12300030 (suggested, with 5% margin: 12915032), gas fee: 12916ugnot, current gas price: 1ugnot/1000gas
+TX HASH:    
+PKGPATH:    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/porteiro
+
+## publishing
+OK!
+GAS WANTED: 35000000
+GAS USED:   12300020
+HEIGHT:     1912838
+EVENTS:     []
+INFO:       
+TX HASH:    muyryKDCoBKh60ro5vXfGFh7KAuJuxQrL8cBj9E8/sU=
+PKGPATH:    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/porteiro
+
+## the page
+Data: vm.InvalidPkgPathError{abciError:vm.abciError{}}
+Msg Traces:
+    0  github.com/gnolang/gno/gno.land/pkg/sdk/vm/errors.go:89 - package not found: gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/porteiro
+Stack Trace:
+    0  github.com/gnolang/gno/tm2/pkg/errors/errors.go:93
+    1  github.com/gnolang/gno/gno.land/pkg/sdk/vm/errors.go:89
+    2  github.com/gnolang/gno/gno.land/pkg/sdk/vm/keeper.go:2048
+    3  github.com/gnolang/gno/gno.land/pkg/sdk/vm/keeper.go:2013
+    4  github.com/gnolang/gno/gno.land/pkg/sdk/vm/handler.go:212
+    5  github.com/gnolang/gno/gno.land/pkg/sdk/vm/handler.go:150
+    6  github.com/gnolang/gno/tm2/pkg/sdk/baseapp.go:641
+    7  github.com/gnolang/gno/tm2/pkg/sdk/baseapp.go:473
+
+transaction: https://gnoscan.io/transactions/details?txhash=muyryKDCoBKh60ro5vXfGFh7KAuJuxQrL8cBj9E8/sU=&chainId=onyx-1
+page:        https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/porteiro

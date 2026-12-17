@@ -1,0 +1,37 @@
+=== RUN   TestApplyAndRead
+--- PASS: TestApplyAndRead (0.00s)
+--- GAS:  775459
+=== RUN   TestApplyRejectsForeignNamespace
+--- PASS: TestApplyRejectsForeignNamespace (0.00s)
+--- GAS:  775292
+=== RUN   TestApplyRejectsRealmWithNoSeal
+--- PASS: TestApplyRejectsRealmWithNoSeal (0.00s)
+--- GAS:  601131
+=== RUN   TestApplyRejectsEmptyName
+--- PASS: TestApplyRejectsEmptyName (0.00s)
+--- GAS:  715891
+=== RUN   TestApplyRejectsDuplicate
+--- PASS: TestApplyRejectsDuplicate (0.00s)
+--- GAS:  819486
+=== RUN   TestApplyRejectsBrokenSeal
+--- PASS: TestApplyRejectsBrokenSeal (0.00s)
+--- GAS:  1257435
+=== RUN   TestListingGoesDarkOnItsOwn
+--- PASS: TestListingGoesDarkOnItsOwn (0.00s)
+--- GAS:  1978048
+=== RUN   TestWithdrawOnlyByOwner
+--- PASS: TestWithdrawOnlyByOwner (0.00s)
+--- GAS:  1375352
+=== RUN   TestWithdrawRejectsTwice
+--- PASS: TestWithdrawRejectsTwice (0.00s)
+--- GAS:  1064473
+=== RUN   TestCheckUnknownPath
+--- PASS: TestCheckUnknownPath (0.00s)
+--- GAS:  399645
+=== RUN   TestRenderShowsLiveStatus
+--- PASS: TestRenderShowsLiveStatus (0.01s)
+--- GAS:  19104929
+=== RUN   TestRenderUnknownPath
+--- PASS: TestRenderUnknownPath (0.00s)
+--- GAS:  1184935
+ok      . 	2.66s

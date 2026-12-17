@@ -199,15 +199,32 @@ realm_path() {
   printf 'gno.land/r/%s/selo' "$addr"
 }
 
-# stage_source <pkgpath> -> copies the realm to /tmp/selo with the right module
-# The gnomod.toml file has to declare the same path as the deploy, and that path
-# is only known at run time, because it contains the publisher's address.
+# stage_source <pkgpath> [realm dir] -> copies a realm to /tmp/<dir> ready to
+# publish, and prints where it put it.
+#
+# Two things are rewritten on the way, and both are rewritten the same way here
+# and in the deploy script, so that the source compared against the chain is the
+# source that was uploaded:
+#
+#   module     has to declare the same path as the deploy, and that path is only
+#              known at run time because it contains the publisher's address;
+#   the import  of the registry, in the directory realm, points at wherever the
+#              registry was published on this network.
 stage_source() {
   target="${1:?give the pkgpath}"
-  rm -rf /tmp/selo && mkdir -p /tmp/selo
-  cp /work/realm/selo/selo.gno /tmp/selo/
-  sed "s|^module = .*|module = \"$target\"|" /work/realm/selo/gnomod.toml > /tmp/selo/gnomod.toml
-  printf '/tmp/selo'
+  dir="${2:-selo}"
+  destino="/tmp/$dir"
+  rm -rf "$destino" && mkdir -p "$destino"
+  # Only realm source, never tests.
+  for f in /work/realm/"$dir"/*.gno; do
+    case "$f" in *_test.gno) continue ;; esac
+    cp "$f" "$destino/"
+  done
+  sed "s|^module = .*|module = \"$target\"|" /work/realm/"$dir"/gnomod.toml > "$destino/gnomod.toml"
+  if [ -n "${SELO_PATH:-}" ]; then
+    sed -i "s|gno.land/r/[a-z0-9]*/selo\"|$SELO_PATH\"|" "$destino"/*.gno
+  fi
+  printf '%s' "$destino"
 }
 
 # tx <key> <args...> -> runs gnokey maketx with that key's password on stdin
