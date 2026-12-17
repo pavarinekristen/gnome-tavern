@@ -23,7 +23,7 @@ reads the registry delisted the project **with no transaction sent to it**:
 | What | Where |
 |---|---|
 | **Mainnet**, live, the registry sealed against itself | <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v3> |
-| **Porteiro**, a directory that delists a broken seal on its own | <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v4> |
+| **Porteiro**, the directory, current code (the delisting it performed today is two rows down) | <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v4> |
 | **A transaction that failed on purpose**, contesting a realm that has no seal | <https://gnoscan.io/transactions/details?txhash=CpURqV+zGJFHAf6t3At/XFhHun7D147y3Pm8QNmZq1M=&chainId=onyx-1> |
 | The same registry on Onyx, which the verification scripts check against | <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v4> |
 | **A seal that broke today**, settled by the clock after 24 hours of silence | <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo:gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo> |
@@ -396,10 +396,12 @@ VERIFIED: the code the network runs is exactly this repository.
 That is `docs/evidencias/diff-fonte-selo-onyx.log`. The mainnet deployment is not a separate
 build, and `docs/evidencias/diff-fonte-selo-v2-main.log` is the check that says so: it downloads
 the source from both nodes and compares them. That log covers the `/v2` pair, where both chains
-served the same 16,088 bytes with the same `sha256 9f037863de97f94f...`. It has not been re-run
-across the `/v3` pair, so the cross-network claim for the current path rests on the two deploys
-having been made from the same file rather than on a log, and that is said here rather than
-implied.
+served the same 16,088 bytes with the same `sha256 9f037863de97f94f...`. It has not been re-run for
+the newer pairs, so the cross-network claim for the current path rests on the two deploys having
+been made from the same file rather than on a log, and that is said here rather than implied. A
+footnote inside that `/v2` log cites byte counts from an Onyx diff that has since been regenerated
+against newer code; the numbers inside the log describe the `/v2` pair it measured, not today's
+files.
 
 On Gno.land the source itself lives on chain, so this is not a hash compared against a build
 artifact: it downloads the code the node executes and compares it with the repository. The only
@@ -586,7 +588,8 @@ was recovered afterwards.
 ## Mainnet status
 
 **Path:** `gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v4`
-**Page:** <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v4>
+**Page:** <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v3>, the newest one
+live; `/v4` is queued and answers at the same shape of URL once the oracle clears it
 **Deploy:** `XPt1LJ2RX2Fol2rndPXBIJP8x5rQws8HbOUwjdvDHJc=`, block 2354871, the `/v4` in the
 approval queue; `/v3`, the newest one live, went up in `Est43dpDrZ2kEhoOGz6u483xB8Y53Krxag8lDbnhf8k=`
 at block 2352345
@@ -630,7 +633,7 @@ Onyx were run with `REDE=main`. Nothing in them is network specific.
 
 What happened is worth writing down, because the transaction says one thing and the chain says
 another. Every mainnet deploy here behaved the same way, and `docs/evidencias/deploy-main.log` is
-the record of the most recent one, the `/v3` path that the escaping fix forced:
+the record of the most recent one, the `/v4` submission now in the approval queue:
 
 ```
 OK!
@@ -967,9 +970,19 @@ which is stated as a cost in the section above rather than sold as a feature.
 
 **A namespace check instead of an oracle.** The package path contains the owner's address, so
 proving "I control this path" is a string comparison against the caller, with no oracle and no
-signature scheme. ERC-8241 cannot do this and says so; it has to trust the declarer, because an EVM
-contract address carries no owner. `namespaceOf` in `selo.gno` is four lines, and it is the part of
-this project that only exists because it is on Gno.land.
+signature scheme. ERC-8241 has to trust the declarer, because an EVM contract address carries no
+owner; the closest its text comes is calling address bindings "optional compatibility helpers" that
+must not be treated as sufficient to represent every real authority structure. An earlier version
+of this sentence claimed the standard admitted the limitation outright, which it does not, and that
+overclaim is withdrawn here the same way the earlier ones were.
+
+Honesty about the check itself: it is a platform idiom, not this project's invention. The core
+publishes helpers for exactly this (`p/nt/nestedpkg/v0`, and the verifier inside `r/sys/names`),
+and this realm carries its own smaller `namespaceOf` instead, which is why only address-based
+namespaces can be sealed. What is original here is the object the check protects, a declaration of
+powers, not the check. The nearest neighbour makes the contrast concrete: IronSeal accepts any
+caller sealing any path that merely looks like a realm path, which is the thirty-cent attack this
+registry refused on chain in the transaction listed above.
 
 And the registry refuses to hold the power it asks about. Most registries with a dispute mechanism
 keep an admin key for emergencies. This one does not have one to keep.
@@ -1010,9 +1023,9 @@ libraries resolve, see friction items 1 and 2. Nothing to install, nothing to un
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs seven checks on every push: the registry's tests and its sabotage
+`.github/workflows/ci.yml` runs eight checks on every push: the registry's tests and its sabotage
 proof, the directory's tests and its sabotage proof, the proof that a foreign realm cannot write
-into the registry, the on-chain source diff for both realms, and the public state audit. None of
+into the registry, the on-chain source diff for both realms, the public state audit, and a gate that fails when the README's headline figures stop matching the logs the earlier steps regenerate. None of
 them needs a key or a secret, and the ones that touch the chain only read, so CI verifies against
 the live network with nothing stored in the repository settings.
 

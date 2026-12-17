@@ -1,4 +1,4 @@
-# One job, seven checks, no secrets.
+# One job, eight checks, no secrets.
 #
 # Every check is read only: the tests run inside the container, and the two
 # that touch the chain only query it. Nothing here signs a transaction, so the
@@ -87,6 +87,17 @@ jobs:
           docker run --rm -v "$PWD:/work" \
             -e PKGPATH="$SELO_PATH" -e REDE="$REDE" \
             gno-dev:local sh /work/scripts/auditoria.sh
+
+      # The README promises its numbers are copied from logs. This makes that a
+      # rule instead of a promise: it reads the headline figures out of the logs
+      # the steps above just regenerated and fails if the README does not carry
+      # them. The drift it guards against happened twice, both times the same
+      # way: logs were generated, the code moved, the README kept quoting the
+      # smaller program.
+      - name: The README carries the figures its logs print
+        run: |
+          docker run --rm -v "$PWD:/work" \
+            gno-dev:local sh /work/scripts/conferir-readme.sh
 
       - name: Keep the logs
         if: always()
