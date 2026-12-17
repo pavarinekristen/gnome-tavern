@@ -20,7 +20,7 @@ keeps, and nothing can undo it.
 | **Porteiro**, a directory that reads it and delists a broken seal on its own | <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2> |
 | **A transaction that worked**, the registry sealing itself | <https://gnoscan.io/transactions/details?txhash=X1ZHcsljfRX3WNRHDIVLnn4XQNtgbYHQlVDNCk9Owk8=&chainId=onyx-1> |
 | **A transaction that failed on purpose**, contesting a realm that has no seal | <https://gnoscan.io/transactions/details?txhash=CpURqV+zGJFHAf6t3At/XFhHun7D147y3Pm8QNmZq1M=&chainId=onyx-1> |
-| **Mainnet**, submitted and awaiting the approval oracle | see [Mainnet status](#mainnet-status) |
+| **Mainnet**, live, with the registry sealing itself | <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo> |
 
 The failed transaction is the point, not an accident. The whole value of this registry is that a
 wrong move is refused in public and the refusal is permanent. A chain that only shows you the
@@ -499,19 +499,27 @@ as it is today. `scripts/deploy.sh` writes the deposit down at deploy time and r
 ## Mainnet status
 
 **Path:** `gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo`
-**Transaction:** `jaDNDBYHZrOGZW40DLKgw8QeFL5j70EttvYr7IihVck=`, block 2349147
-**State right now:** submitted, parked, waiting on the approval oracle. Not yet callable.
+**Page:** <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo>
+**Deploy:** `jaDNDBYHZrOGZW40DLKgw8QeFL5j70EttvYr7IihVck=`, block 2349147
+**First seal:** `y7t8SmJCliz9pSu/bdOoQNyFwOllMJSSW8lVo1FZSYc=`, block 2350114, the registry sealing
+itself, 269,000 ugnot of storage
+**State:** live and answering. `docs/evidencias/diff-fonte-selo-main.log` compares the source the
+mainnet node executes against this repository byte for byte and closes with VERIFIED.
+
+The deploy did not become callable immediately, and the ninety minutes between the two is the part
+worth writing down.
 
 Two submissions exist at that path, not one. The first,
 `8oHB+WsG4NOWSN5TeoA9vG3J2X4qFcBwvSKBDNIOod4=` at block 2348851, looked like a failed deploy and
 was retried with a toolchain built from the chain's own release tag before the real cause was
-understood. Both are in blocks, both reported success, and both are parked. The log in
-`docs/evidencias/deploy-main.log` is the second one, and the hash above is the one in that log.
+understood. Both are in blocks and both reported success; the second is the one that went live.
+The log in `docs/evidencias/deploy-main.log` is that second one, and the hash above is the one in
+that log. The retry was unnecessary and cost 0.04 GNOT in gas, which is the price of not knowing
+about the query in the note at the end of this section.
 
-Mainnet has no faucet, and both organizer GNOT batches closed on 16 December at 01:00 UTC, before
-this build existed, which the rules cover: *"Builds that pass later need to get mainnet GNOT on
-their own."* The GNOT was bought on an exchange and withdrawn to the key above, and the same
-scripts that were proven on Onyx were run with `REDE=main`.
+Mainnet has no faucet, and both organizer GNOT batches closed before this build existed. The GNOT
+was bought on an exchange and withdrawn to the key above, and the same scripts that were proven on
+Onyx were run with `REDE=main`. Nothing in them is network specific.
 
 What happened next is worth writing down, because the transaction says one thing and the chain
 says another:
@@ -557,14 +565,28 @@ only once an approver sends `MsgEnablePackage`. Publishing is two acts, not one:
 an approver activates. The approver is an oracle that watches blocks, typechecks each package in a
 subprocess, and re-checks what it left pending.
 
-So the realm is on mainnet, at the path above, in a block, with a hash. What it is not yet is
-executable, and that is a queue this project does not control. The testnet deployment is the one
-that answers queries today, and it is the same source: `diff-fonte.sh` compares both byte for byte.
+The queue cleared about ninety minutes after the deploy, and the same query now answers
+differently. From `docs/evidencias/mainnet-live.log`:
 
-A note for anyone who deploys next, because this cost an hour: a parked package reports
-`success:true` and charges gas. `vm/qfile`, `vm/qrender` and gnoweb all answer "not found" for it,
-which reads exactly like a failed deploy. `vm/qpkgmeta_json` is the only query that tells the
-truth, and it is worth checking before concluding anything about a deploy that looked fine.
+```
+## vm/qpkgmeta_json: the package is live
+data: {"path":"gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo","status":"live",
+       "creator":"g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw","height":2349147,
+       "max_deposit":"20000000ugnot"}
+```
+
+Note what the `live` record does not carry: no `pending`, and no `reason`. The realm answered
+`vm/qrender` from that point on, and the registry was then sealed against itself on mainnet in
+transaction `y7t8SmJCliz9pSu/bdOoQNyFwOllMJSSW8lVo1FZSYc=`, which is why the mainnet page shows a
+seal rather than an empty registry.
+
+**A note for anyone who deploys next, because this cost an hour.** A parked package reports
+`success:true` and charges gas, while `vm/qfile`, `vm/qrender` and gnoweb all answer "not found"
+for it, which reads exactly like a failed deploy. It is not one, and retrying makes a second parked
+copy rather than fixing anything. `vm/qpkgmeta_json` is the only query that distinguishes the two,
+and `vm/qinertpaths` lists everything currently waiting: there were 114 packages in that queue when
+this was written, the oldest parked around 526,000 blocks earlier. Check the metadata query before
+concluding anything about a deploy that looked fine, and before paying for a second one.
 
 ---
 

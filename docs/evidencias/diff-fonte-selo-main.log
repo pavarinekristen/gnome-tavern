@@ -1,0 +1,16 @@
+# Published source against repository source
+network: main (gnoland-1)
+realm:   gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo
+local:   /work/realm/selo
+
+published files: gnomod.toml selo.gno 
+
+gnomod.toml: identical (80 bytes, sha256 aba0c644d0909ca7...)
+gnomod.toml: node stamp, added by the chain and not by us:
+    [addpkg]
+      creator = "g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw"
+      height = 2349147
+      max_deposit = "20000000ugnot"
+selo.gno: identical (15482 bytes, sha256 841e42ace6b5fb81...)
+
+VERIFIED: the code the network runs is exactly this repository.
