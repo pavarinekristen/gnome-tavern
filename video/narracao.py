@@ -56,6 +56,12 @@ ROTEIRO = {
         "stop it, and nothing can undo it. The seal is broken forever.",
         13,
     ),
+    "porteiro": (
+        "A second realm reads that registry. A directory that will not list a broken "
+        "seal. Watch the listing go dark. No transaction was ever sent here. It "
+        "stores no status, it just asked.",
+        17,
+    ),
     "prova": (
         "You do not have to take any of this on faith. Three minutes, four commands, "
         "no key and no account needed.",

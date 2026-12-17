@@ -1,5 +1,5 @@
 === RUN   TestApplyAndRead
---- PASS: TestApplyAndRead (0.00s)
+--- PASS: TestApplyAndRead (0.02s)
 --- GAS:  795043
 === RUN   TestApplyRejectsForeignNamespace
 --- PASS: TestApplyRejectsForeignNamespace (0.00s)
@@ -14,30 +14,30 @@
 --- PASS: TestApplyRejectsDuplicate (0.00s)
 --- GAS:  836914
 === RUN   TestApplyRejectsBrokenSeal
---- PASS: TestApplyRejectsBrokenSeal (0.00s)
+--- PASS: TestApplyRejectsBrokenSeal (0.02s)
 --- GAS:  1257435
 === RUN   TestListingGoesDarkOnItsOwn
---- PASS: TestListingGoesDarkOnItsOwn (0.00s)
+--- PASS: TestListingGoesDarkOnItsOwn (0.01s)
 --- GAS:  1997646
 === RUN   TestWithdrawOnlyByOwner
 --- PASS: TestWithdrawOnlyByOwner (0.00s)
 --- GAS:  1404587
 === RUN   TestWithdrawRejectsTwice
---- PASS: TestWithdrawRejectsTwice (0.00s)
+--- PASS: TestWithdrawRejectsTwice (0.02s)
 --- GAS:  1091706
 === RUN   TestGetReturnsACopy
---- PASS: TestGetReturnsACopy (0.00s)
+--- PASS: TestGetReturnsACopy (0.02s)
 --- GAS:  1272909
 === RUN   TestCheckUnknownPath
 --- PASS: TestCheckUnknownPath (0.00s)
 --- GAS:  399645
 === RUN   TestRenderShowsLiveStatus
---- PASS: TestRenderShowsLiveStatus (0.02s)
---- GAS:  22358202
+--- PASS: TestRenderShowsLiveStatus (0.13s)
+--- GAS:  22358680
 === RUN   TestRenderIsPaginated
---- PASS: TestRenderIsPaginated (0.25s)
+--- PASS: TestRenderIsPaginated (0.81s)
 --- GAS:  234874161
 === RUN   TestRenderUnknownPath
 --- PASS: TestRenderUnknownPath (0.00s)
 --- GAS:  1329599
-ok      . 	2.78s
+ok      . 	7.55s

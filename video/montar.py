@@ -38,9 +38,10 @@ ORDEM = [
     ("ataques", "quadro-06.png"),
     ("relogio", "quadro-07.png"),
     ("quebrado", "quadro-08.png"),
-    ("prova", "quadro-09.png"),
-    ("honesto", "quadro-10.png"),
-    ("fecho", "quadro-11.png"),
+    ("porteiro", "quadro-09.png"),
+    ("prova", "quadro-10.png"),
+    ("honesto", "quadro-11.png"),
+    ("fecho", "quadro-12.png"),
 ]
 
 # Chapters, for the video description. Key -> chapter title.
@@ -49,6 +50,7 @@ CAPITULOS = {
     "selo-proprio": "The registry seals itself",
     "ataques": "Five attacks refused by the chain",
     "relogio": "A false declaration, and a clock",
+    "porteiro": "The directory delists it on its own",
     "prova": "Check it in three minutes",
 }
 

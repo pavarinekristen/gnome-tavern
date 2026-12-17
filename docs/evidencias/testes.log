@@ -55,7 +55,7 @@ A seal can only be registered by the address that owns the path, so nobody can b
 
 
 === RUN   TestRegisterAndRead
---- PASS: TestRegisterAndRead (0.00s)
+--- PASS: TestRegisterAndRead (0.02s)
 --- GAS:  643118
 === RUN   TestRegisterRejectsEmptyTarget
 --- PASS: TestRegisterRejectsEmptyTarget (0.00s)
@@ -85,19 +85,19 @@ A seal can only be registered by the address that owns the path, so nobody can b
 --- PASS: TestChallengerCannotStackContests (0.00s)
 --- GAS:  969609
 === RUN   TestSelfContestCannotBlockOthers
---- PASS: TestSelfContestCannotBlockOthers (0.00s)
+--- PASS: TestSelfContestCannotBlockOthers (0.01s)
 --- GAS:  1427286
 === RUN   TestRebutClosesContest
---- PASS: TestRebutClosesContest (0.00s)
+--- PASS: TestRebutClosesContest (0.01s)
 --- GAS:  1240374
 === RUN   TestOneRebuttalAnswersEveryStandingContest
---- PASS: TestOneRebuttalAnswersEveryStandingContest (0.00s)
+--- PASS: TestOneRebuttalAnswersEveryStandingContest (0.02s)
 --- GAS:  3725591
 === RUN   TestRebuttalDoesNotCoverLaterContests
---- PASS: TestRebuttalDoesNotCoverLaterContests (0.00s)
+--- PASS: TestRebuttalDoesNotCoverLaterContests (0.02s)
 --- GAS:  1686709
 === RUN   TestContestInSameBlock
---- PASS: TestContestInSameBlock (0.00s)
+--- PASS: TestContestInSameBlock (0.01s)
 --- GAS:  1627141
 === RUN   TestRebutRejectsStranger
 --- PASS: TestRebutRejectsStranger (0.00s)
@@ -112,27 +112,27 @@ A seal can only be registered by the address that owns the path, so nobody can b
 --- PASS: TestSilenceBreaksTheSeal (0.00s)
 --- GAS:  1209644
 === RUN   TestSettleSustainsEveryExpiredContest
---- PASS: TestSettleSustainsEveryExpiredContest (0.00s)
+--- PASS: TestSettleSustainsEveryExpiredContest (0.01s)
 --- GAS:  1380175
 === RUN   TestBrokenSealStaysBroken
---- PASS: TestBrokenSealStaysBroken (0.00s)
+--- PASS: TestBrokenSealStaysBroken (0.01s)
 --- GAS:  1737508
 === RUN   TestRebutCannotUndoASettledSeal
---- PASS: TestRebutCannotUndoASettledSeal (0.00s)
+--- PASS: TestRebutCannotUndoASettledSeal (0.01s)
 --- GAS:  1847613
 === RUN   TestRenderListsSeals
---- PASS: TestRenderListsSeals (0.03s)
---- GAS:  59116710
+--- PASS: TestRenderListsSeals (0.10s)
+--- GAS:  59117188
 === RUN   TestRenderShowsContestAndRebuttal
---- PASS: TestRenderShowsContestAndRebuttal (0.02s)
+--- PASS: TestRenderShowsContestAndRebuttal (0.06s)
 --- GAS:  22227412
 === RUN   TestRenderUnknownTarget
 --- PASS: TestRenderUnknownTarget (0.00s)
 --- GAS:  896116
 === RUN   TestCountTracksTotals
---- PASS: TestCountTracksTotals (0.00s)
+--- PASS: TestCountTracksTotals (0.03s)
 --- GAS:  2859481
 === RUN   TestRenderSnapshot
---- PASS: TestRenderSnapshot (0.02s)
+--- PASS: TestRenderSnapshot (0.08s)
 --- GAS:  19396986
-ok      . 	2.54s
+ok      . 	4.92s

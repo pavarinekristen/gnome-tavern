@@ -1,8 +1,8 @@
-# Mainnet submission state, queried live
-# network: main (gnoland-1), rpc https://rpc.gno.land:443
+# Mainnet, the fixed registry, queried live
+# network: main (gnoland-1)
 
-## vm/qpkgmeta_json: the package is live
-data: {"path":"gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo","status":"live","creator":"g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw","height":2349147,"max_deposit":"20000000ugnot"}
+## vm/qpkgmeta_json
+data: {"path":"gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2","status":"live","creator":"g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw","height":2350592,"max_deposit":"20000000ugnot"}
 
 ## the realm page
 data: # Selo de Poderes
@@ -13,6 +13,6 @@ Who can drain this realm? The seal answers, and records forever who answered wro
 
 | Realm | Admin | Can withdraw | Upgradable | Status |
 |---|---|---|---|---|
-| [gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo](/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo:gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo) | nobody: this realm has no admin key and no owner field | nobody: this realm holds no funds and has no function that moves any | false | declared |
+| [gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2](/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2:gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2) | nobody: this realm has no admin key and no owner field | nobody: this realm holds no funds and has no function that moves any | false | declared |
 
 No admin key exists in this realm. A contest is settled by the clock the chain itself keeps, after a rebuttal window of 24 hours.

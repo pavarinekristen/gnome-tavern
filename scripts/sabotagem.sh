@@ -105,4 +105,7 @@ sabotage() {
 
 restore
 echo "evidence: $LOG"
-[ "$failures" -eq 0 ]
+# The block above runs in a subshell because of the tee, so the failures
+# counted in there never reach this line. The verdict comes from the log
+# instead, the same way the readonly proof scores itself.
+grep -q '^VERIFIED' "$LOG"
