@@ -16,37 +16,40 @@
 === RUN   TestApplyRejectsBrokenSeal
 --- PASS: TestApplyRejectsBrokenSeal (0.00s)
 --- GAS:  1301499
+=== RUN   TestWindowAloneDoesNotDelist
+--- PASS: TestWindowAloneDoesNotDelist (0.00s)
+--- GAS:  5730519
 === RUN   TestListingGoesDarkOnItsOwn
 --- PASS: TestListingGoesDarkOnItsOwn (0.00s)
---- GAS:  2046002
+--- GAS:  2378334
 === RUN   TestWithdrawOnlyByOwner
 --- PASS: TestWithdrawOnlyByOwner (0.00s)
---- GAS:  1483821
+--- GAS:  1545730
 === RUN   TestWithdrawRejectsTwice
 --- PASS: TestWithdrawRejectsTwice (0.00s)
---- GAS:  1140974
+--- GAS:  1227325
 === RUN   TestGetReturnsACopy
 --- PASS: TestGetReturnsACopy (0.00s)
---- GAS:  1322891
+--- GAS:  1322890
 === RUN   TestCheckUnknownPath
 --- PASS: TestCheckUnknownPath (0.00s)
---- GAS:  399645
+--- GAS:  407134
 === RUN   TestRenderShowsLiveStatus
---- PASS: TestRenderShowsLiveStatus (0.05s)
---- GAS:  37705751
+--- PASS: TestRenderShowsLiveStatus (0.04s)
+--- GAS:  41033625
 === RUN   TestRenderIsPaginated
---- PASS: TestRenderIsPaginated (0.26s)
---- GAS:  343170913
+--- PASS: TestRenderIsPaginated (0.29s)
+--- GAS:  363598001
 === RUN   TestRenderUnknownPath
 --- PASS: TestRenderUnknownPath (0.00s)
 --- GAS:  1329599
 === RUN   TestRenderEscapesHostileNames
---- PASS: TestRenderEscapesHostileNames (0.03s)
---- GAS:  52947072
+--- PASS: TestRenderEscapesHostileNames (0.04s)
+--- GAS:  54188689
 === RUN   TestApplyRejectsOversizedFields
 --- PASS: TestApplyRejectsOversizedFields (0.00s)
---- GAS:  1896631
+--- GAS:  1883815
 === RUN   TestWithdrawCannotLaunderABrokenSeal
 --- PASS: TestWithdrawCannotLaunderABrokenSeal (0.00s)
 --- GAS:  6144087
-ok      . 	2.87s
+ok      . 	4.43s

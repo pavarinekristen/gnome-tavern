@@ -186,8 +186,9 @@ STORAGE FEE:    269000ugnot
 <span class="w">| Realm                     | Admin  | Can withdraw | Upgradable | Status   |</span>
 | .../g1vc66p9.../selo      | nobody | nobody       | false      | declared |
 
-<span class="m">No admin key exists in this realm. A contest is settled by the clock
-the chain itself keeps, after a rebuttal window of 24 hours.</span></pre>
+<span class="m">No admin key exists in this realm. A contest is decided against the
+clock the chain itself keeps: once the 24 hour window closes, anyone can
+settle it, and no key can stop them or undo it.</span></pre>
   </div>
 </section>
 
@@ -296,7 +297,7 @@ the chain itself keeps, after a rebuttal window of 24 hours.</span></pre>
 <!-- 8b. porteiro: the directory delists on its own -->
 <section class="frame">
   <div class="kicker">And something that reads it</div>
-  <h2 style="margin-top:22px">A directory that delists a broken seal,<br>with
+  <h2 style="margin-top:22px">The settle broke the seal. The directory delists,<br>with
     <span class="mark">no transaction sent to it</span>.</h2>
   <div class="term" style="margin-top:30px">
     <div class="bar"><b style="background:#ff5f57"></b><b style="background:#febc2e"></b>
@@ -304,7 +305,7 @@ the chain itself keeps, after a rebuttal window of 24 hours.</span></pre>
     <pre class="small">PLACEHOLDER_PORTEIRO</pre>
   </div>
   <div class="foot"><span>Porteiro stores no status: it asks the registry on every render</span>
-    <span class="url">no moderator, no admin key, no delist button</span></div>
+    <span class="url">the registry decided it, no moderator and no delist button here</span></div>
 </section>
 
 <!-- 9. prova -->

@@ -94,8 +94,42 @@ func TestApplyRejectsBrokenSeal(cur realm, t *testing.T) {
 	})
 }
 
+// The limit, written down instead of hidden. The clock does not delist
+// anything. A seal only becomes broken when somebody settles the contest in the
+// registry, and until that call is paid for the registry keeps answering
+// "contested" and this directory keeps answering "listed", for as long as that
+// takes. The claim this realm actually makes is the narrower one: whatever
+// happens, no transaction is ever sent here.
+func TestWindowAloneDoesNotDelist(cur realm, t *testing.T) {
+	p := selado(cur, alice, "unsettled")
+	Apply(cross(cur), p, "Still Listed", "contested, past the deadline, nobody settled")
+
+	testing.SetRealm(testing.NewUserRealm(bob))
+	selo.OpenContest(cross(cur), p, "the declaration is false and nobody will settle it")
+
+	// Far past the deadline, by any measure a reader would call generous.
+	skipPastWindow()
+	testing.SkipHeights(100_000)
+
+	s, ok := selo.Get(p)
+	uassert.True(t, ok, "the seal is still there")
+	uassert.Equal(t, selo.StatusContested, s.Status,
+		"the window closing does not break the seal by itself")
+	uassert.Equal(t, StatusListed, Check(p),
+		"so the directory still lists it, because that is what the registry says")
+	uassert.True(t, strings.Contains(Render("/"+p), StatusListed),
+		"and the page says the same thing the registry does")
+
+	// The Settle is what moves it, and anyone can pay for it. Bob is still the
+	// caller here, which is the point: he is not the declarer and not an admin.
+	selo.Settle(cross(cur), p)
+	uassert.Equal(t, StatusDelisted, Check(p),
+		"the settle in the registry is what takes the listing down")
+}
+
 // The point of the whole realm: nobody delists anything. The listing goes dark
-// because the declaration behind it collapsed, with no transaction sent here.
+// because the registry recorded the collapse of the declaration behind it, with
+// no transaction sent here.
 func TestListingGoesDarkOnItsOwn(cur realm, t *testing.T) {
 	p := selado(cur, alice, "willbreak")
 	Apply(cross(cur), p, "Fine For Now", "listed while the seal still stands")

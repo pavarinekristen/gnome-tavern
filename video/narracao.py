@@ -57,10 +57,11 @@ ROTEIRO = {
         13,
     ),
     "porteiro": (
-        "A second realm reads that registry. A directory that will not list a broken "
-        "seal. Watch the listing go dark. No transaction was ever sent here. It "
-        "stores no status, it just asked.",
-        17,
+        "A second realm reads that registry: a directory that will not list a broken "
+        "seal. The settle broke the seal, over there, and watch the listing go dark "
+        "here. No transaction was ever sent to this directory. It stores no status, "
+        "it just asked.",
+        19,
     ),
     "prova": (
         "You do not have to take any of this on faith. Three minutes, four commands, "

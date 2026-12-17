@@ -8,7 +8,18 @@
 // its own. Every time the directory is rendered, or an entry is checked, it
 // asks the registry what that seal looks like right now. Nobody delists a
 // project here. Nobody can. A listing goes dark because a declaration
-// collapsed, and it does so with no transaction, no moderator and no key.
+// collapsed, and it does so with no transaction sent to this directory, no
+// moderator and no key.
+//
+// Say that precisely, because the precise version is the one that is true. The
+// deadline passing is not what takes a listing down: the registry only marks a
+// seal broken when somebody settles the contest against it, and anybody may.
+// Until that Settle is paid for, the registry still answers "contested" and
+// this page still says "listed", however long the window has been closed.
+// TestWindowAloneDoesNotDelist pins that down on purpose. What this realm
+// claims is narrower and still worth claiming: the collapse is decided over in
+// the registry, by a call no operator of this directory can make, refuse or
+// undo, and the listing follows it with nobody ever calling in here.
 //
 // There is no admin address in this realm either, for the same reason there is
 // none in the registry: a directory that asks who controls a project has no
@@ -69,7 +80,7 @@ var (
 	// Kept as a counter rather than recounted, because a withdrawal only ever
 	// happens inside a transaction here. The number of listed and delisted
 	// entries cannot be counted this way, and must not be: that answer lives in
-	// the registry and changes with no transaction at all.
+	// the registry and changes with no transaction sent to this realm.
 	withdrawnCount int
 )
 
@@ -180,7 +191,10 @@ func Withdraw(cur realm, target string) {
 
 // Check reports where a path stands right now. The answer is computed from the
 // registry on every call and is never cached, which is the whole point: a seal
-// that breaks takes its listing down without anybody doing anything.
+// the registry has marked broken takes its listing down without anybody writing
+// to this realm. A seal still contested is not broken yet, however long its
+// window has been closed, and this reports it as listed because that is what
+// the registry says it is.
 func Check(target string) string {
 	target = strings.TrimSpace(target)
 	v := entries.Get(target)
@@ -338,8 +352,12 @@ func Render(path string) string {
 	}
 
 	out += "\nNo moderator, no admin key and no delisting button exist here. "
-	out += "A listing goes dark when the declaration behind it collapses, and the "
-	out += "registry decides that, not this realm.\n"
+	out += "A listing goes dark when the registry records that the declaration "
+	out += "behind it collapsed, and no transaction is ever sent to this realm to "
+	out += "make that happen. The registry decides it, and it decides it when "
+	out += "somebody settles the contest there, which anyone may do and nobody can "
+	out += "undo. A deadline that has passed with no settle leaves the seal "
+	out += "contested, so a row above can read listed after its window closed.\n"
 	return out
 }
 
