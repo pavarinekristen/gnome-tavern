@@ -3,7 +3,7 @@
 
 Who can drain this realm? The seal answers, and records forever who answered wrong.
 
-22 seals, 5 contested, 7 broken.
+22 seals registered. Showing 25 per page.
 
 | Realm | Admin | Can withdraw | Upgradable | Status |
 |---|---|---|---|---|
@@ -30,6 +30,8 @@ Who can drain this realm? The seal answers, and records forever who answered wro
 | [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/staggered](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/staggered) | g1admin | g1admin | false | **broken** |
 | [gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/stranger](/r/selo:gno.land/r/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh/stranger) | g1admin | nobody | false | _contested_ |
 
+On this page: 5 contested, 7 broken.
+
 No admin key exists in this realm. A contest is settled by the clock the chain itself keeps, after a rebuttal window of 24 hours.
 
 A seal can only be registered by the address that owns the path, so nobody can be marked broken here by a stranger.
@@ -54,6 +56,12 @@ A seal can only be registered by the address that owns the path, so nobody can b
 - Rebuttal: none, the window closed in silence
 
 
+rebuttal text stored, 1 challenger:  1009 bytes
+rebuttal text stored, 20 challengers: 1009 bytes
+registry page, 55 seals:   4980 bytes
+registry page, 85 seals: 4972 bytes
+one seal's page, 27 accusations of 2048 bytes: 44996 bytes
+one seal's page, 67 accusations of 2048 bytes: 44999 bytes
 === RUN   TestRegisterAndRead
 --- PASS: TestRegisterAndRead (0.00s)
 --- GAS:  681949
@@ -74,7 +82,7 @@ A seal can only be registered by the address that owns the path, so nobody can b
 --- GAS:  995364
 === RUN   TestContestOpens
 --- PASS: TestContestOpens (0.00s)
---- GAS:  1118794
+--- GAS:  1121669
 === RUN   TestContestRejectsUnknownTarget
 --- PASS: TestContestRejectsUnknownTarget (0.00s)
 --- GAS:  556613
@@ -83,68 +91,77 @@ A seal can only be registered by the address that owns the path, so nobody can b
 --- GAS:  905564
 === RUN   TestChallengerCannotStackContests
 --- PASS: TestChallengerCannotStackContests (0.00s)
---- GAS:  1015398
+--- GAS:  1015526
 === RUN   TestSelfContestCannotBlockOthers
 --- PASS: TestSelfContestCannotBlockOthers (0.00s)
---- GAS:  1462782
+--- GAS:  1463038
 === RUN   TestRebutClosesContest
 --- PASS: TestRebutClosesContest (0.00s)
---- GAS:  1286163
+--- GAS:  1301050
 === RUN   TestOneRebuttalAnswersEveryStandingContest
 --- PASS: TestOneRebuttalAnswersEveryStandingContest (0.00s)
---- GAS:  3778338
+--- GAS:  3786027
 === RUN   TestRebuttalDoesNotCoverLaterContests
 --- PASS: TestRebuttalDoesNotCoverLaterContests (0.00s)
---- GAS:  1727143
+--- GAS:  1734704
 === RUN   TestContestInSameBlock
 --- PASS: TestContestInSameBlock (0.00s)
---- GAS:  1679888
+--- GAS:  1694794
 === RUN   TestRebutRejectsStranger
 --- PASS: TestRebutRejectsStranger (0.00s)
---- GAS:  1165880
+--- GAS:  1166008
 === RUN   TestRebutRejectsWhenNoContestIsOpen
 --- PASS: TestRebutRejectsWhenNoContestIsOpen (0.00s)
 --- GAS:  840810
 === RUN   TestSettleRejectedBeforeDeadline
 --- PASS: TestSettleRejectedBeforeDeadline (0.00s)
---- GAS:  1161379
+--- GAS:  1161507
 === RUN   TestSilenceBreaksTheSeal
 --- PASS: TestSilenceBreaksTheSeal (0.00s)
---- GAS:  1243271
+--- GAS:  1243399
 === RUN   TestSettleSustainsEveryExpiredContest
 --- PASS: TestSettleSustainsEveryExpiredContest (0.00s)
---- GAS:  1415671
+--- GAS:  1415927
 === RUN   TestBrokenSealStaysBroken
 --- PASS: TestBrokenSealStaysBroken (0.00s)
---- GAS:  1774614
+--- GAS:  1774742
 === RUN   TestRebutCannotUndoASettledSeal
 --- PASS: TestRebutCannotUndoASettledSeal (0.00s)
---- GAS:  1884067
+--- GAS:  1884323
 === RUN   TestRenderListsSeals
 --- PASS: TestRenderListsSeals (0.05s)
---- GAS:  81414284
+--- GAS:  81803470
 === RUN   TestRenderShowsContestAndRebuttal
---- PASS: TestRenderShowsContestAndRebuttal (0.03s)
---- GAS:  26218393
+--- PASS: TestRenderShowsContestAndRebuttal (0.02s)
+--- GAS:  26778334
 === RUN   TestRenderUnknownTarget
 --- PASS: TestRenderUnknownTarget (0.00s)
---- GAS:  896116
+--- GAS:  975109
 === RUN   TestCountTracksTotals
 --- PASS: TestCountTracksTotals (0.00s)
---- GAS:  2901791
+--- GAS:  2901919
 === RUN   TestRenderSnapshot
---- PASS: TestRenderSnapshot (0.04s)
---- GAS:  46024345
+--- PASS: TestRenderSnapshot (0.03s)
+--- GAS:  45772802
 === RUN   TestRenderEscapesHostileFields
 --- PASS: TestRenderEscapesHostileFields (0.04s)
---- GAS:  69545535
+--- GAS:  69119618
 === RUN   TestRegisterRejectsOversizedFields
 --- PASS: TestRegisterRejectsOversizedFields (0.00s)
 --- GAS:  938013
 === RUN   TestContestAndRebuttalAreBounded
 --- PASS: TestContestAndRebuttalAreBounded (0.00s)
---- GAS:  2217893
+--- GAS:  2218021
 === RUN   TestSettleClosesEveryAccusation
---- PASS: TestSettleClosesEveryAccusation (0.02s)
---- GAS:  13837746
-ok      . 	2.74s
+--- PASS: TestSettleClosesEveryAccusation (0.01s)
+--- GAS:  14134377
+=== RUN   TestRebuttalCostDoesNotScaleWithChallengers
+--- PASS: TestRebuttalCostDoesNotScaleWithChallengers (0.05s)
+--- GAS:  43973109
+=== RUN   TestRenderIsPaginated
+--- PASS: TestRenderIsPaginated (0.45s)
+--- GAS:  661853960
+=== RUN   TestRenderCapsTheContestList
+--- PASS: TestRenderCapsTheContestList (0.97s)
+--- GAS:  1723733382
+ok      . 	4.38s

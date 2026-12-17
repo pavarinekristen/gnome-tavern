@@ -114,10 +114,16 @@ deadline, open another, and hold the only slot forever, so no real challenger co
 Exclusivity in a registry with no gatekeeper is a lock that whoever moves first gets to keep.
 
 What stops a flood instead is arithmetic. Every contest costs its challenger a storage deposit, and
-a single rebuttal answers every accusation standing when it is written. Ten challengers pay ten
-deposits; the declarer pays one transaction. **The side acting in bad faith is the side that pays
-more**, which is the only durable way to price abuse when nobody is allowed to be in charge. One
-standing contest per challenger address keeps a single address from doing the flooding alone.
+a single rebuttal answers every accusation standing when it is written, at a cost that does not
+grow with how many there are. Ten challengers pay ten deposits; the declarer pays one transaction.
+**The side acting in bad faith is the side that pays more**, which is the only durable way to price
+abuse when nobody is allowed to be in charge. One standing contest per challenger address keeps a
+single address from doing the flooding alone.
+
+That sentence was false of the code until a review found `Rebut` copying its whole answer into
+every standing accusation, which made the declarer's one transaction grow with the size of the
+swarm. The fix, the measurements and the test that holds it are in **Seven more, found the same
+way** below.
 
 ### Why the rebuttal window is 24 hours of block time, not a block count
 
@@ -148,9 +154,9 @@ that stops listing one the moment its seal breaks.**
 
 <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v3>
 
-The `v2` in that path is not decoration. The first deployment of this directory is still on chain
-at `.../porteiro`, running the code it was published with, because a published path on Gno.land
-cannot be patched. The fixes described below could not be applied to it; they could only be
+The `v3` in that path is not decoration. The earlier deployments of this directory are still on
+chain at `.../porteiro` and `.../porteiro/v2`, each running the code it was published with, because
+a published path on Gno.land cannot be patched. The fixes described below could not be applied to it; they could only be
 published somewhere else. That is the same constraint this README describes for the registry, met
 a second time, and the honest way to show it is to leave the older deployment where it is.
 
@@ -163,19 +169,24 @@ asks the registry what that seal looks like right now:
 
 ```go
 func statusOf(e *Entry) string {
+	s, ok := selo.Get(e.Target)   // the registry, live, every time
+	if ok && s.Status == selo.StatusBroken {
+		return StatusDelisted     // asked before anything else can relabel it
+	}
 	if e.Withdrawn {
 		return StatusWithdrawn
 	}
-	s, ok := selo.Get(e.Target)   // the registry, live, every time
 	if !ok {
 		return StatusNoSeal
-	}
-	if s.Status == selo.StatusBroken {
-		return StatusDelisted
 	}
 	return StatusListed
 }
 ```
+
+The order of those questions is not cosmetic. It used to ask about the
+withdrawal first, which let an owner whose seal had just collapsed send
+`Withdraw` and turn a delisting into a tidy exit; that is one of the seven
+defects described further down.
 
 So nobody delists anything here. Nobody can: there is no moderator, no admin
 key and no delisting button. A listing goes dark because a declaration
@@ -183,6 +194,13 @@ collapsed, with **no transaction sent to this realm at all**. The test
 `TestListingGoesDarkOnItsOwn` is the whole project in one function: a listing
 that is fine, a contest opened in the registry, silence, and then a listing
 that is gone without anyone touching the directory.
+
+That is a claim about this realm and not about the system around it, and the
+difference matters. A seal becomes `broken` only when somebody pays for a
+`Settle` in the registry, and nobody is paid to do it. Until that transaction
+is signed, the accusation sits expired, the seal still reads `declared`, and
+the listing stays lit. The directory needs no transaction. The collapse that
+darkens it does.
 
 ### Three things the directory does that the registry does not yet
 
@@ -314,6 +332,7 @@ and checks that the *right* test fails (`docs/evidencias/sabotagem.log`):
 | a stranger may seal a path they do not control | `TestRegisterRejectsForeignNamespace` |
 | a rebuttal answers only the newest accusation | `TestOneRebuttalAnswersEveryStandingContest` |
 | an accusation filed in the same block as a rebuttal gets stuck | `TestContestInSameBlock` |
+| text a caller chose reaches the page unescaped | `TestRenderEscapesHostileFields` |
 
 The directory gets the same treatment, in `scripts/sabotagem-porteiro.sh`:
 
@@ -323,6 +342,8 @@ The directory gets the same treatment, in `scripts/sabotagem-porteiro.sh`:
 | a stranger can list a path they do not control | `TestApplyRejectsForeignNamespace` |
 | anyone can withdraw somebody else's listing | `TestWithdrawOnlyByOwner` |
 | the directory answers from memory instead of reading the registry | `TestListingGoesDarkOnItsOwn` |
+| a withdrawal is allowed to relabel a collapse | `TestWithdrawCannotLaunderABrokenSeal` |
+| a listing name reaches the page unescaped | `TestRenderEscapesHostileNames` |
 | the visitor gets to choose how many rows to render | `TestRenderIsPaginated` |
 
 The last one restores a single character: it puts the pager's `size` parameter
@@ -337,9 +358,9 @@ mistake that would turn the whole realm into decoration: a directory that
 remembers a status instead of asking for it would keep listing a project whose
 seal had already collapsed.
 
-The last two rows of the registry's table guard fixes described earlier in this README. A fix
-without a test that fails when the fix is
-removed is a comment, not a rule.
+The bottom three rows of the registry's table, and the two the directory gained above its pager
+row, guard fixes that a review found rather than rules the first version shipped with. A fix
+without a test that fails when the fix is removed is a comment, not a rule.
 
 The script restores the file itself, and fails if a sabotage slips through or trips the wrong test.
 
@@ -352,21 +373,24 @@ docker run --rm -v "$PWD:/work" \
 ```
 
 ```
-gnomod.toml: identical (83 bytes, sha256 cbfe7ed8403d016c...)
+gnomod.toml: identical (83 bytes, sha256 d8e36e26d2f57199...)
 gnomod.toml: node stamp, added by the chain and not by us:
     [addpkg]
       creator = "g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv"
-      height = 1927993
+      height = 1929174
       max_deposit = "20000000ugnot"
-selo.gno: identical (16088 bytes, sha256 9f037863de97f94f...)
+selo.gno: identical (19492 bytes, sha256 4aa19651f8949404...)
 
 VERIFIED: the code the network runs is exactly this repository.
 ```
 
-That is `docs/evidencias/diff-fonte-selo-onyx.log`. The mainnet deployment is not a
-separate build: both chains serve the same 19,492 bytes with the same
-`sha256 9f037863de97f94f...`, which `docs/evidencias/diff-fonte-selo-v2-main.log` checks by
-downloading the source from each node and comparing them.
+That is `docs/evidencias/diff-fonte-selo-onyx.log`. The mainnet deployment is not a separate
+build, and `docs/evidencias/diff-fonte-selo-v2-main.log` is the check that says so: it downloads
+the source from both nodes and compares them. That log covers the `/v2` pair, where both chains
+served the same 16,088 bytes with the same `sha256 9f037863de97f94f...`. It has not been re-run
+across the `/v3` pair, so the cross-network claim for the current path rests on the two deploys
+having been made from the same file rather than on a log, and that is said here rather than
+implied.
 
 On Gno.land the source itself lives on chain, so this is not a hash compared against a build
 artifact: it downloads the code the node executes and compares it with the repository. The only
@@ -480,7 +504,9 @@ cannot be true. The accusation against it says so, and the declarer will say not
 
 ## Deployment cost, measured
 
-This is the deploy of the registry currently linked at the top, `.../selo/v2`, on mainnet.
+This is the deploy of `.../selo/v2` on mainnet, the registry this README linked before the
+escaping fix forced a third path. The figures were recovered for that deploy and have not been
+recovered for `/v3`, so they are labelled as what they are rather than reused.
 
 | Item | ugnot | GNOT |
 |---|---|---|
@@ -504,11 +530,12 @@ the ugnot.
 asks `vm/qstorage` what each realm holds today and subtracts the storage events of every write
 since. The first registry, `.../selo`, comes back at 16,352 units at deploy time on both chains,
 from two different arithmetics: on mainnet one seal later it reports 19,042, and on Onyx five
-lifecycle writes later it reports 25,623 with a deposit of 2,562,300 ugnot. The directory,
-deployed later and holding two entries, reports 23,015.
+lifecycle writes later it reports 25,623 with a deposit of 2,562,300 ugnot. The directory at
+`.../porteiro/v2`, deployed later and holding two entries, reports 23,015.
 
 **The unit `vm/qstorage` reports is not the size of the source.** The `selo.gno` published at
-`.../selo/v2` is 16,088 bytes (`docs/evidencias/diff-fonte-selo-onyx.log`) and cost 16,475 units.
+`.../selo/v2` is 16,088 bytes (`docs/evidencias/deposito-deploy.log`, section 4) and cost 16,475
+units.
 The earlier one was 15,482 bytes and cost 16,352: 606 more bytes of source bought 123 more units.
 Whatever that number counts, it is not file bytes, and it is not documented. The figures here are
 quoted as what the chain charged, which is the part that is verifiable, and no claim is made about
@@ -562,15 +589,15 @@ was bought on an exchange and withdrawn to the key above, and the same scripts t
 Onyx were run with `REDE=main`. Nothing in them is network specific.
 
 What happened is worth writing down, because the transaction says one thing and the chain says
-another. Both mainnet deploys behaved the same way, and `docs/evidencias/deploy-main.log` is the
-record of the second one:
+another. Every mainnet deploy here behaved the same way, and `docs/evidencias/deploy-main.log` is
+the record of the most recent one, the `/v3` path that the escaping fix forced:
 
 ```
 OK!
 GAS WANTED: 35000000
-GAS USED:   23079099
-HEIGHT:     2350592
-TX HASH:    pmhKWm0FxZc1/CCoyPsNH46UZ+XfXyxCVDj8VElwwZc=
+GAS USED:   27426081
+HEIGHT:     2352345
+TX HASH:    Est43dpDrZ2kEhoOGz6u483xB8Y53Krxag8lDbnhf8k=
 ```
 
 The same log, a few lines later, asking the chain what it had just published:
@@ -581,7 +608,7 @@ Msg Traces:
     0  ... - package "gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v3" is not available
 ```
 
-Success, 23.1M gas burned, and nothing to query. The storage deposit, which is 98% of what a deploy
+Success, 27.4M gas burned, and nothing to query. The storage deposit, which is 98% of what a deploy
 costs, had not been charged at that moment either. The chain explains itself when asked the right
 question. From `docs/evidencias/mainnet-inert-main.log`, taken while the first deploy was still
 waiting, which also queries a package known to be live as a control:
@@ -604,20 +631,22 @@ only once an approver sends `MsgEnablePackage`. Publishing is two acts, not one:
 an approver activates. The approver is an oracle that watches blocks, typechecks each package in a
 subprocess, and re-checks what it left pending.
 
-The queue cleared for both of them, and the same query answers differently now. From
-`docs/evidencias/mainnet-live.log`:
+The queue clears, and the same query answers differently afterwards. From
+`docs/evidencias/mainnet-live.log`, taken when `/v2` was the path this README linked:
 
 ```
-## vm/qpkgmeta_json: the package is live
-data: {"path":"gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v3","status":"live",
+## vm/qpkgmeta_json
+data: {"path":"gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2","status":"live",
        "creator":"g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw","height":2350592,
        "max_deposit":"20000000ugnot"}
 ```
 
 Note what the `live` record does not carry: no `pending`, and no `reason`. The realm answered
-`vm/qrender` from that point on, and the registry was then sealed against itself on mainnet in
+`vm/qrender` from that point on, and that registry was then sealed against itself on mainnet in
 transaction `wJE51aAsy5BeiOJstMtlQQOekGXo3dEuoTq9f7wWXj0=`, which is why the mainnet page shows a
-seal rather than an empty registry.
+seal rather than an empty registry. `/v3` went through the same queue and is answering now; the log
+above has not been re-taken against it, and saying so costs less than implying a query that was not
+run.
 
 How long the wait was is bounded rather than measured. The first deploy was still `inert` when the
 log above was taken and was answering calls by block 2350114, so the approver enabled it somewhere
@@ -686,13 +715,131 @@ together and the path was never reached.
 
 The fix is one check at the top of `Rebut`, and `TestRebutCannotUndoASettledSeal` staggers the
 deadlines on purpose so the regression cannot come back. Because a published path is immutable, the
-fix could not be applied to the realms that carried the bug: it is published at new paths, `/v2` on
-both networks, and the old deployments are still on chain running the code they were published
-with. The ones linked at the top of this README are the fixed ones.
+fix could not be applied to the realms that carried the bug: it went to new paths, `/v2` on both
+networks, and the old deployments are still on chain running the code they were published with.
+A later review then forced a third path, so the realms linked at the top are `/v3` and carry this
+fix and the seven below it.
 
 This is also the honest answer to what the sabotage proof is worth. It showed that six rules were
 enforced; it could not show that a seventh rule was missing. Mutation testing checks the tests
 against the code, and this was a case the code never handled and the tests never imagined.
+
+### Seven more, found the same way
+
+That bug was the first of eight. A second adversarial pass went through both realms looking for the
+same shape of mistake and found seven more, every one of them reproduced with a test that failed
+before the fix existed. Three of them made sentences in this README false, and those sentences have
+been rewritten where they appear rather than quietly dropped. They are written out here instead of
+compressed into a changelog because a project whose whole claim is that declaring wrong has a
+permanent consequence owes the reader an account of its own wrong declarations.
+
+**A stranger could print `broken` next to somebody else's realm without touching a single byte of
+state.** Nothing escaped the text a caller chooses. Every field went into the markdown raw, and the
+index table is shared by every seal, so a field could close its own cell and open a row of its own.
+The attack stays inside the rules the registry enforces: seal a path in your own namespace, which
+is allowed and costs about thirty cents, and put a whole table row in the `Admin` field, pipes and
+a newline included. The front page then prints the victim's real path marked **broken**, directly
+above the victim's true line:
+
+```
+| gno.land/r/g1attacker/anything | g1admin | nobody | false | declared |
+| gno.land/r/g1victim/their-realm | ? | ? | ? | **broken** |
+| gno.land/r/g1victim/their-realm | nobody | nobody | false | declared |
+```
+
+No seal was altered. `Count()` kept answering the truth, and that is what made it convincing: a
+reader who checks the page sees a verdict the state never recorded. The footer of that same page
+read, and still reads:
+
+> A seal can only be registered by the address that owns the path, so nobody can be marked broken
+> here by a stranger.
+
+The same trick worked through `Evidence` on a single seal's page, and through `Name` in the
+directory, where the footer counted "0 delisted" on the same page a forged row said otherwise. The
+fix escapes at the rendering edge and not at the write, because the seals already published cannot
+be rewritten and have to render safely too. `TestRenderEscapesHostileFields` and
+`TestRenderEscapesHostileNames` are the regression, and both sabotage scripts put the raw render
+back to prove those two tests are the ones that catch it.
+
+**`Settle` broke the seal and left an accusation open on it.** It sustained only the accusations
+whose window had closed, which is right, and then marked the seal broken regardless, which left any
+younger accusation sitting `open` on a seal that was already broken. The page went on offering the
+declarer a deadline to answer it. That deadline was never real: `Rebut` refuses a broken seal,
+permanently, so the page advertised a door the code had already welded shut. It also held the
+challenger's storage deposit until somebody paid for a second `Settle`, and nobody has a reason to
+pay for that. `Settle` now closes every accusation on a seal it breaks, which is
+`TestSettleClosesEveryAccusation`.
+
+**No field had a length limit.** A single `Register` with a 200,000 byte `Admin` took the front
+page from 699 bytes to 200,865. A query is capped at 3,000,000,000 gas, and a page that goes past
+that stops answering for good, on a path nobody can redeploy. The same unbounded field reached
+`chain.Emit` through the directory's `Apply`, which is worse than it sounds: above 4,096 bytes in
+one field `chain.Emit` panics rather than truncating, so a long name turned a domain rule into a
+raw panic out of the VM. Every field a caller writes now has a ceiling checked at the entry point.
+
+**The anti-flood argument was true of the design and false of the code.** The sentence earlier in
+this README about ten challengers paying ten deposits while the declarer pays one transaction is
+the load-bearing economic claim of the whole thing. `Rebut` copied the full answer into every
+standing accusation: 1,119 bytes stored with one accusation, 22,380 with twenty. The declarer's one
+transaction got more expensive with every challenger who showed up, which is the asymmetry this
+project leans on, running backwards. A swarm large enough would have priced the honest side out.
+The answer is stored once now, and `TestContestAndRebuttalAreBounded` holds the line.
+
+**A broken seal could be laundered into a tidy withdrawal.** In the directory, `statusOf` asked
+whether the entry had been withdrawn before it asked the registry anything at all. So an owner
+whose seal had just collapsed could send `Withdraw` and watch **delisted: the seal is broken**
+become _withdrawn by its owner_, with `Count()` agreeing that nothing was delisted. The registry's
+record was untouched and invisible from the one page that exists to read it. The order of those two
+questions is the entire fix, and `TestWithdrawCannotLaunderABrokenSeal` is what keeps it in that
+order.
+
+**And the directory promised something the system cannot deliver.** The claim that a listing goes
+dark with no transaction at all is true of the directory and false of everything around it: a seal
+turns `broken` only when somebody pays for a `Settle`. Until that transaction is signed, the
+accusation sits expired, the seal still reads `declared`, and the listing stays lit for as long as
+nobody bothers. Nobody is paid to settle. The sentence now says what it can actually support, which
+is that the directory needs no transaction, not that the system needs none.
+
+### What all seven had in common
+
+Every test in both suites used well-behaved strings. `"g1admin"`, `"nobody"`, `"Withdraw() at line
+42 pays any caller"`. Sentences a careful author would type. That is the same blind spot that hid
+the first bug, where every test opened its contests in the same block and none of them ever
+staggered a deadline: the suites were thorough about the paths they imagined and silent about the
+inputs nobody thought to write. Four of the seven follow directly from the fact that no field in
+any test ever held a pipe, a newline, or more bytes than a page can afford.
+
+So the suites now carry a rule, written down here because it is the part that transfers to any
+other realm on this chain: **every field a stranger controls appears in at least one test holding a
+`|`, a newline, and more bytes than the limit allows.** `TestRenderEscapesHostileFields`,
+`TestRenderEscapesHostileNames`, `TestRegisterRejectsOversizedFields` and
+`TestApplyRejectsOversizedFields` are that rule in the two suites, and they are why the test count
+moved to 31 and 17.
+
+### Nine things the same review checked and did not find
+
+A review that reports only hits is not a review, so the misses are here too. Nine other suspicions
+were priced in the same pass and none of them held. A contest opened in exactly the block of the
+deadline settles correctly, because that boundary already has a test and a sabotage behind it.
+`Settle` called twice on the same seal is refused by the broken check rather than counting
+anything twice. The same challenger returning after their accusation was answered opens a new
+contest and pays a new deposit, which is the intended behaviour and not a way to stack. Six more
+questions were asked and closed the same way. The seven findings above are only worth the reader's
+trust if the sweep that produced them was real, and a sweep that confirms every suspicion was not a
+sweep.
+
+### What the fixes cost, on a chain that does not let you undo
+
+Both review rounds ended the same way: a new package path, because a published one cannot be
+patched. The table under **Mainnet status** is that history, and it is not a figure of speech.
+`.../selo` is still on chain carrying the `Rebut` bug. `.../selo/v2` is still on chain carrying the
+unescaped render, which means the injection described above can be performed against that page
+today, by anybody, and no version of this project can stop it. Each fix bought a new path and left
+the old one answering.
+
+That is this project's own thesis landing on itself. A registry arguing that a published mistake is
+permanent does not get an exception for its own published mistakes, and the honest thing is to
+leave the old deployments up, link the current one, and say plainly which is which.
 
 ### A broken seal has no way back, and that cuts both ways
 

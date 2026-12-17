@@ -2,6 +2,7 @@ package selo
 
 import (
 	"chain/runtime"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -137,7 +138,7 @@ func TestContestOpens(cur realm, t *testing.T) {
 	uassert.Equal(t, c.OpenedAt+int64(RebuttalWindow/time.Second), c.Deadline,
 		"the deadline is exactly one rebuttal window after the contest opened")
 	uassert.True(t, c.OpenedAtBlock > 0, "the opening block height is recorded")
-	uassert.Equal(t, "", c.Rebuttal)
+	uassert.Equal(t, "", c.RebuttalText(s))
 }
 
 func TestContestRejectsUnknownTarget(cur realm, t *testing.T) {
@@ -231,7 +232,8 @@ func TestRebutClosesContest(cur realm, t *testing.T) {
 	s, _ := Get(p)
 	uassert.Equal(t, StatusDeclared, s.Status)
 	uassert.Equal(t, OutcomeRebutted, s.Contests[0].Outcome)
-	uassert.True(t, strings.Contains(s.Contests[0].Rebuttal, "guarded at line 18"), "rebuttal is recorded")
+	uassert.True(t, strings.Contains(s.Contests[0].RebuttalText(s), "guarded at line 18"),
+		"rebuttal is recorded")
 	uassert.Equal(t, 1, len(s.Contests), "the accusation is kept, not deleted")
 }
 
@@ -640,4 +642,189 @@ func TestSettleClosesEveryAccusation(cur realm, t *testing.T) {
 	}
 	uassert.False(t, strings.Contains(Render("/"+p), "The declarer has until"),
 		"a broken seal does not offer a deadline it cannot honour")
+}
+
+// --- what a flood costs ---
+//
+// Everything below this line is about arithmetic rather than about rules. The
+// comment on OpenContest promises that "ten challengers pay ten deposits; the
+// declarer pays one transaction", and that promise is the whole anti-flood
+// defence of this realm. A promise about cost that nothing measures is a
+// promise that quietly stops being true, which is exactly what happened: Rebut
+// wrote a full copy of the answer onto every standing accusation, so the honest
+// declarer's bill grew with the number of people accusing him.
+
+// floodAndRebut registers a seal, has n different addresses accuse it, answers
+// all of them with one rebuttal, and reports how many bytes of answer text the
+// seal ended up storing.
+func floodAndRebut(cur realm, nome string, n int, answer string) int {
+	testing.SetRealm(testing.NewUserRealm(alice))
+	p := path(alice, nome)
+	Register(cross(cur), p, "g1admin", "nobody", false)
+
+	for i := 0; i < n; i++ {
+		testing.SetRealm(testing.NewUserRealm(testutils.TestAddress("flood" + nome + strconv.Itoa(i))))
+		OpenContest(cross(cur), p, "accusation number "+strconv.Itoa(i))
+	}
+
+	testing.SetRealm(testing.NewUserRealm(alice))
+	Rebut(cross(cur), p, answer)
+
+	s, _ := Get(p)
+	return s.rebuttalBytes()
+}
+
+// TestRebuttalCostDoesNotScaleWithChallengers is the regression test for the
+// defect that turned the anti-flood promise upside down. Twenty challengers
+// with one line of evidence each used to force the declarer to store twenty
+// copies of his answer, so the side acting in good faith was the side paying
+// more, which is the opposite of what the registry says it does.
+//
+// The answer is stored once on the seal now and every accusation points at it,
+// so the number below is the same for one accuser and for twenty.
+func TestRebuttalCostDoesNotScaleWithChallengers(cur realm, t *testing.T) {
+	// No leading or trailing space: Rebut trims the answer, and the point of
+	// this test is to compare stored bytes against the bytes that went in.
+	answer := strings.Repeat("the declaration stands, and here is why. ", 24) +
+		"that is the whole answer."
+
+	um := floodAndRebut(cur, "custo1", 1, answer)
+	vinte := floodAndRebut(cur, "custo20", 20, answer)
+
+	println("rebuttal text stored, 1 challenger: ", um, "bytes")
+	println("rebuttal text stored, 20 challengers:", vinte, "bytes")
+
+	uassert.Equal(t, len(answer), um, "one accusation stores the answer once")
+	uassert.Equal(t, um, vinte,
+		"twenty accusations store the same answer, not twenty copies of it")
+
+	// Storing it once is only useful if every accusation still reads it back.
+	s, _ := Get(path(alice, "custo20"))
+	uassert.Equal(t, 20, len(s.Contests))
+	for i := range s.Contests {
+		uassert.Equal(t, OutcomeRebutted, s.Contests[i].Outcome)
+		uassert.Equal(t, answer, s.Contests[i].RebuttalText(s),
+			"every accusation still carries the declarer's answer")
+	}
+}
+
+// --- the page cannot be killed ---
+
+// linhasDaTabela counts the seal rows on the registry page: every line of the
+// table except its header and the dashes under it. The page picker is a line of
+// links, not a table row, so it is not counted either.
+func linhasDaTabela(page string) int {
+	n := 0
+	for _, linha := range strings.Split(page, "\n") {
+		if !strings.HasPrefix(linha, "| ") || strings.HasPrefix(linha, "| Realm |") {
+			continue
+		}
+		n++
+	}
+	return n
+}
+
+// Anyone can add a row to the registry page by paying for a seal in their own
+// namespace. Without a page size, enough rows push one render past the query
+// gas ceiling, and the page stops answering for good on a path that can never
+// be republished. This checks the page stops, and that the rest stays
+// reachable.
+func TestRenderIsPaginated(cur realm, t *testing.T) {
+	// The loops below are written out rather than wrapped in a helper on
+	// purpose. Calling cross(cur) from inside a closure loses the realm chain,
+	// so Register sees the test machine as the caller instead of alice and
+	// refuses the path for being outside its namespace.
+	for i := 0; i < PorPagina+2; i++ {
+		testing.SetRealm(testing.NewUserRealm(alice))
+		Register(cross(cur), path(alice, "paged"+strconv.Itoa(i)), "g1admin", "nobody", false)
+	}
+	total := seals.Size()
+	uassert.True(t, total > PorPagina, "there is more than one page to draw")
+
+	primeira := Render("")
+	uassert.Equal(t, PorPagina, linhasDaTabela(primeira),
+		"the first page shows exactly one page worth of rows")
+
+	// What is left over, unless that is itself more than a page.
+	restante := total - PorPagina
+	if restante > PorPagina {
+		restante = PorPagina
+	}
+	segunda := Render("?page=2")
+	uassert.False(t, primeira == segunda, "the second page is not the first one again")
+	uassert.Equal(t, restante, linhasDaTabela(segunda), "and holds the remainder")
+
+	// A page nobody could have meant falls back to the first one rather than
+	// breaking a page anyone can open.
+	uassert.Equal(t, linhasDaTabela(primeira), linhasDaTabela(Render("?page=0")),
+		"page zero falls back to the first page")
+	uassert.Equal(t, linhasDaTabela(primeira), linhasDaTabela(Render("?page=abc")),
+		"so does a page number that is not a number")
+
+	// The reader cannot choose how many rows to render. That parameter is the
+	// page size by another name, and the page size is the whole defence.
+	uassert.Equal(t, PorPagina, linhasDaTabela(Render("?size=100000")),
+		"asking for a huge page size changes nothing")
+
+	// And the measurement the page size exists for. Thirty more seals are
+	// thirty more rows anybody could have bought, and the page a reader opens
+	// does not get bigger for them.
+	for i := 0; i < 30; i++ {
+		testing.SetRealm(testing.NewUserRealm(alice))
+		Register(cross(cur), path(alice, "mais"+strconv.Itoa(i)), "g1admin", "nobody", false)
+	}
+	maior := Render("")
+	uassert.Equal(t, PorPagina, linhasDaTabela(maior),
+		"thirty more seals do not add a single row to the page")
+	uassert.True(t, len(maior)-len(primeira) < MaxCampo,
+		"nor a row's worth of bytes: what grows is the seal count in the header")
+
+	println("registry page,", total, "seals:  ", len(primeira), "bytes")
+	println("registry page,", seals.Size(), "seals:", len(maior), "bytes")
+}
+
+// A single seal's page is the other unbounded list, and it is the cheaper one
+// to attack: one target, as many accusations as the attacker cares to pay for,
+// each carrying the largest evidence the realm accepts.
+func TestRenderCapsTheContestList(cur realm, t *testing.T) {
+	p := path(alice, "inundado")
+	testing.SetRealm(testing.NewUserRealm(alice))
+	Register(cross(cur), p, "g1admin", "nobody", false)
+
+	// Every accusation carries the largest evidence the realm accepts, which is
+	// the worst case a page can be made to draw.
+	// Written out rather than wrapped in a helper: calling cross(cur) from
+	// inside a closure loses the realm chain, so every accusation would arrive
+	// from the same caller and the second one would be refused for stacking.
+	quantas := MaxContestsShown + 7
+	for i := 0; i < quantas; i++ {
+		testing.SetRealm(testing.NewUserRealm(testutils.TestAddress("mob" + strconv.Itoa(i))))
+		OpenContest(cross(cur), p, strings.Repeat("x", MaxTexto))
+	}
+
+	page := Render("/" + p)
+	uassert.Equal(t, MaxContestsShown, strings.Count(page, "- Challenger: "),
+		"the page prints at most one capped list of accusations")
+	uassert.True(t, strings.Contains(page,
+		"Contests ("+strconv.Itoa(quantas)+", kept forever)"),
+		"and still says how many were really opened")
+	uassert.True(t, strings.Contains(page,
+		strconv.Itoa(quantas-MaxContestsShown)+" older accusations are not shown"),
+		"the reader is told what is missing rather than left to guess")
+
+	// Forty more accusations, each the maximum size, and the page stops being
+	// allowed to grow with them. That is the whole fix: the bytes a render
+	// costs no longer depend on a number an attacker chooses.
+	for i := 0; i < 40; i++ {
+		testing.SetRealm(testing.NewUserRealm(testutils.TestAddress("horda" + strconv.Itoa(i))))
+		OpenContest(cross(cur), p, strings.Repeat("x", MaxTexto))
+	}
+	maior := Render("/" + p)
+	uassert.Equal(t, MaxContestsShown, strings.Count(maior, "- Challenger: "),
+		"forty more accusations, the same twenty on the page")
+	uassert.True(t, len(maior)-len(page) < MaxTexto,
+		"and not even one accusation's worth of extra bytes")
+
+	println("one seal's page,", quantas, "accusations of", MaxTexto, "bytes:", len(page), "bytes")
+	println("one seal's page,", quantas+40, "accusations of", MaxTexto, "bytes:", len(maior), "bytes")
 }

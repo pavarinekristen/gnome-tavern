@@ -1,17 +1,17 @@
 # Sabotaging the rules of the Seal of Powers
 
 ## 1. With the code intact, the tests pass
-ok      . 	2.56s
+ok      . 	4.34s
 
 ## Sabotage: a duplicate seal stops being refused
 expected: failed
 --- FAIL: TestRegisterRejectsDuplicate (0.00s)
---- FAIL: TestBrokenSealStaysBroken (0.01s)
+--- FAIL: TestBrokenSealStaysBroken (0.00s)
 and it failed in the right test: TestRegisterRejectsDuplicate
 
 ## Sabotage: the rebuttal window stops being enforced, the seal breaks at once
 expected: failed
---- FAIL: TestSettleRejectedBeforeDeadline (0.01s)
+--- FAIL: TestSettleRejectedBeforeDeadline (0.00s)
 and it failed in the right test: TestSettleRejectedBeforeDeadline
 
 ## Sabotage: anyone may rebut on the declarer's behalf
@@ -37,7 +37,7 @@ and it failed in the right test: TestContestInSameBlock
 
 ## Sabotage: text a caller chose reaches the page unescaped
 expected: failed
---- FAIL: TestRenderEscapesHostileFields (0.04s)
+--- FAIL: TestRenderEscapesHostileFields (0.16s)
 and it failed in the right test: TestRenderEscapesHostileFields
 
 ## Restoring

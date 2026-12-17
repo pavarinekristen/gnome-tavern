@@ -20,6 +20,7 @@ import (
 	"strings"
 	"time"
 
+	"gno.land/p/nt/avl/pager/v0"
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/nt/ufmt/v0"
 )
@@ -53,6 +54,19 @@ const (
 	MaxTexto = 2048 // Evidence, Rebuttal
 )
 
+// PorPagina is how many seals one page of the registry shows, and
+// MaxContestsShown is how many accusations one seal's page prints. Bounding the
+// fields is not enough on its own: a page with no row limit grows with the
+// number of rows anybody is willing to pay for, and the gas ceiling above turns
+// that into a page that stops rendering for good.
+//
+// The cost of drawing a page therefore has to stop growing somewhere the reader
+// did not choose and an attacker cannot move.
+const (
+	PorPagina        = 25
+	MaxContestsShown = 20
+)
+
 // Seal is one realm's public declaration of who controls it.
 type Seal struct {
 	Target      string  // realm path the declaration is about
@@ -70,6 +84,20 @@ type Seal struct {
 	// out-spend a single honest declarer.
 	AnsweredThrough int64
 
+	// Rebuttals holds the text of every answer the declarer has written, in
+	// the order they were written, and is only ever appended to. An accusation
+	// stores the index of the answer that covers it, not a copy of the text.
+	//
+	// That indirection is the arithmetic the anti-flood promise on OpenContest
+	// depends on. Rebut used to copy the whole answer onto every standing
+	// accusation, so twenty challengers with one line of evidence each made the
+	// honest declarer store his answer twenty times: one transaction, but
+	// twenty storage deposits. Measured, a one kilobyte answer cost 1,009 bytes
+	// against one accusation and 20,180 against twenty. Stored once, the same
+	// answer costs the same whether one person is accusing or a hundred, which
+	// is what the realm claims in writing.
+	Rebuttals []string
+
 	Contests []Contest // every contest ever opened, kept forever
 }
 
@@ -81,8 +109,40 @@ type Contest struct {
 	OpenedAtBlock int64  // block height, kept as provenance
 	OpenedAt      int64  // block time the contest was opened, unix seconds
 	Deadline      int64  // block time the rebuttal window closes, unix seconds
-	Rebuttal      string // the declarer's answer, empty while unanswered
-	Outcome       string // "open", "rebutted" or "sustained"
+	// RebuttalIdx points into Seal.Rebuttals, and is -1 while this accusation
+	// is unanswered. It is -1 and not 0 because 0 is a perfectly good index:
+	// a zero value that happened to mean "the first answer" would quietly hand
+	// every brand new accusation somebody else's rebuttal.
+	RebuttalIdx int
+
+	Outcome string // "open", "rebutted" or "sustained"
+}
+
+// RebuttalText is the declarer's answer to this contest, empty while
+// unanswered. Every reader goes through here rather than reaching into
+// Seal.Rebuttals, so where the text lives is one decision in one place.
+//
+// An index that points nowhere reads as unanswered instead of panicking. The
+// realm never writes one, and that is the point: this page lives on an
+// immutable path, so a bug that could only ever crash it has to be written in a
+// way that cannot.
+func (c Contest) RebuttalText(s *Seal) string {
+	if c.RebuttalIdx < 0 || c.RebuttalIdx >= len(s.Rebuttals) {
+		return ""
+	}
+	return s.Rebuttals[c.RebuttalIdx]
+}
+
+// rebuttalBytes is how many bytes of answer text this seal stores. The
+// anti-flood promise on OpenContest is arithmetic, so it is measured instead of
+// asserted: TestRebuttalCostDoesNotScaleWithChallengers reads this number for
+// one challenger and for twenty and refuses to let them differ.
+func (s *Seal) rebuttalBytes() int {
+	n := 0
+	for i := range s.Rebuttals {
+		n += len(s.Rebuttals[i])
+	}
+	return n
 }
 
 // Contest outcomes.
@@ -101,6 +161,23 @@ var (
 	// package, which this realm does not import.
 	selfPath string
 )
+
+// paginas uses the pager the ecosystem already publishes, rather than a hand
+// rolled one. It reads the page out of the query string, which is where gnoweb
+// puts it, and renders the page picker in the same shape every other paginated
+// realm uses.
+//
+// With one change. Out of the box the pager also reads "?size=", which lets the
+// reader choose how many rows to render, and a reader who asks for a hundred
+// thousand rows has just undone the page size. Clearing SizeQueryParam turns
+// that parameter off, so the only thing a visitor can choose is which page.
+var paginas = pagerFixo()
+
+func pagerFixo() *pager.Pager {
+	p := pager.NewPager(seals, PorPagina, false)
+	p.SizeQueryParam = ""
+	return p
+}
 
 // Register publishes a declaration for a realm path.
 //
@@ -211,6 +288,7 @@ func OpenContest(cur realm, target, evidence string) {
 		OpenedAtBlock: runtime.ChainHeight(),
 		OpenedAt:      now.Unix(),
 		Deadline:      now.Add(RebuttalWindow).Unix(),
+		RebuttalIdx:   -1,
 		Outcome:       OutcomeOpen,
 	})
 	s.Status = StatusContested
@@ -245,7 +323,7 @@ func (s *Seal) firstUnanswered() int {
 
 // Rebut answers every contest standing against the seal. Only the declarer can
 // answer, and only before the oldest standing contest runs out of time. The
-// answer is recorded next to each accusation, forever.
+// answer is recorded once and every accusation it covers points at it, forever.
 //
 // One call answers all of them on purpose. The declarer owes the registry an
 // answer, not an answer per accuser, or the cost of being honest would scale
@@ -285,9 +363,17 @@ func Rebut(cur realm, target, answer string) {
 		panic("selo: the rebuttal window has closed, this contest can only be settled")
 	}
 
+	// The answer is written once and every standing accusation is pointed at
+	// it. Writing a copy per accusation is what made the cost of being honest
+	// grow with the number of accusers, which is the one thing the comment
+	// above promises cannot happen. There is always at least one standing
+	// accusation here, because firstUnanswered refused the call otherwise, so
+	// this never appends an answer nothing refers to.
+	s.Rebuttals = append(s.Rebuttals, answer)
+	idx := len(s.Rebuttals) - 1
 	for i := range s.Contests {
 		if s.unanswered(i) {
-			s.Contests[i].Rebuttal = answer
+			s.Contests[i].RebuttalIdx = idx
 			s.Contests[i].Outcome = OutcomeRebutted
 		}
 	}
@@ -368,31 +454,71 @@ func Count() (total, contested, broken int) {
 //
 //	""               the registry
 //	"<realm path>"   one seal, with every contest ever opened against it
+//
+// gnoweb hands Render everything after the colon plus the query string, so a
+// link like "/r/.../selo:gno.land/r/x/y?page=2" arrives here as
+// "gno.land/r/x/y?page=2". The part before the question mark picks a seal, and
+// the pager reads the rest.
 func Render(path string) string {
 	path = strings.TrimPrefix(path, "/")
-	if path != "" {
-		s, ok := Get(path)
+
+	alvo := path
+	if i := strings.Index(alvo, "?"); i >= 0 {
+		alvo = alvo[:i]
+	}
+
+	if alvo != "" {
+		s, ok := Get(alvo)
 		if !ok {
-			return header() + "No seal for `" + path + "`.\n"
+			return header() + "No seal for `" + alvo + "`.\n"
 		}
 		return renderOne(s)
 	}
 
-	total, contested, broken := Count()
 	out := header()
-	out += ufmt.Sprintf("%d seals, %d contested, %d broken.\n\n", total, contested, broken)
+	total := seals.Size()
 	if total == 0 {
 		return out + "_No seal registered yet._\n"
 	}
+
+	// The summary deliberately no longer says how many seals in the whole
+	// registry are contested and how many are broken. Count() answers that by
+	// walking every seal there is, which is one more unbounded loop on the path
+	// a reader opens, and anybody can lengthen it by registering seals in their
+	// own namespace. The size of the tree is one read; the rest of the tally is
+	// taken from the page the reader is actually looking at.
+	out += ufmt.Sprintf("%d seals registered. Showing %d per page.\n\n", total, PorPagina)
+
+	// Not MustGetPageByPath: that one panics when the path will not parse as a
+	// URL, and a public page should not be something a visitor can take down by
+	// typing. A page number that makes no sense already falls back to the first
+	// page inside the pager; this covers the rest.
+	pagina, err := paginas.GetPageByPath(path)
+	if err != nil {
+		pagina = paginas.GetPage(1)
+	}
+
+	contestados, quebrados := 0, 0
 	out += "| Realm | Admin | Can withdraw | Upgradable | Status |\n|---|---|---|---|---|\n"
 	here := selfLink()
-	seals.Iterate("", "", func(k string, v any) bool {
-		s := v.(*Seal)
+	for _, item := range pagina.Items {
+		s := item.Value.(*Seal)
+		switch s.Status {
+		case StatusContested:
+			contestados++
+		case StatusBroken:
+			quebrados++
+		}
 		out += ufmt.Sprintf("| [%s](%s) | %s | %s | %t | %s |\n",
-			seguro(k), here+":"+k, seguro(s.Admin), seguro(s.CanWithdraw),
+			seguro(item.Key), here+":"+item.Key, seguro(s.Admin), seguro(s.CanWithdraw),
 			s.Upgradable, badge(s.Status))
-		return false
-	})
+	}
+
+	out += ufmt.Sprintf("\nOn this page: %d contested, %d broken.\n", contestados, quebrados)
+	if pagina.TotalPages > 1 {
+		out += "\n" + pagina.Picker(path) + "\n"
+	}
+
 	out += "\nNo admin key exists in this realm. A contest is settled by the clock the "
 	out += ufmt.Sprintf("chain itself keeps, after a rebuttal window of %d hours.\n",
 		int64(RebuttalWindow/time.Hour))
@@ -478,15 +604,35 @@ func renderOne(s *Seal) string {
 	}
 
 	out += ufmt.Sprintf("\n## Contests (%d, kept forever)\n\n", len(s.Contests))
-	for i := range s.Contests {
+
+	// Only the newest accusations are printed, and the count above is still the
+	// real one. This is the cheaper of the two lists to attack: one target, as
+	// many accusations as the attacker is willing to pay for, each carrying the
+	// largest evidence the realm accepts. Twenty seven of them already drew a
+	// 60,373 byte page costing 1.37 billion gas, against a query ceiling of 3
+	// billion, and a page that goes past the ceiling stops rendering for good
+	// on a path nobody can republish.
+	//
+	// The newest end is the one kept because a rebuttal answers every
+	// accusation older than itself, so whatever is still standing is at the
+	// back of the list. The older ones are on chain either way, and a reader
+	// who wants them can read the state directly.
+	inicio := 0
+	if escondidas := len(s.Contests) - MaxContestsShown; escondidas > 0 {
+		inicio = escondidas
+		out += ufmt.Sprintf("_The %d older accusations are not shown, so that no number "+
+			"of them can stop this page from rendering. They are still on chain, and the "+
+			"count above includes them._\n\n", escondidas)
+	}
+	for i := inicio; i < len(s.Contests); i++ {
 		c := s.Contests[i]
 		out += ufmt.Sprintf("### %d. %s\n\n", i+1, c.Outcome)
 		out += ufmt.Sprintf("- Challenger: %s\n", c.Challenger.String())
 		out += ufmt.Sprintf("- Evidence: %s\n", seguro(c.Evidence))
 		out += ufmt.Sprintf("- Opened at block %d, %s\n", c.OpenedAtBlock, emUTC(c.OpenedAt))
 		out += ufmt.Sprintf("- Rebuttal window closes %s\n", emUTC(c.Deadline))
-		if c.Rebuttal != "" {
-			out += ufmt.Sprintf("- Rebuttal: %s\n", seguro(c.Rebuttal))
+		if texto := c.RebuttalText(s); texto != "" {
+			out += ufmt.Sprintf("- Rebuttal: %s\n", seguro(texto))
 		} else if c.Outcome == OutcomeSustained {
 			out += "- Rebuttal: none, the window closed in silence\n"
 		}
