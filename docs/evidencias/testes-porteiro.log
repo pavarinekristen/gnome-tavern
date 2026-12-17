@@ -29,9 +29,9 @@
 --- PASS: TestCheckUnknownPath (0.00s)
 --- GAS:  399645
 === RUN   TestRenderShowsLiveStatus
---- PASS: TestRenderShowsLiveStatus (0.01s)
+--- PASS: TestRenderShowsLiveStatus (0.02s)
 --- GAS:  19104929
 === RUN   TestRenderUnknownPath
 --- PASS: TestRenderUnknownPath (0.00s)
 --- GAS:  1184935
-ok      . 	2.66s
+ok      . 	2.27s

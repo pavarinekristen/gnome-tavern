@@ -1,7 +1,7 @@
 # Sabotaging the rules of the Seal of Powers
 
 ## 1. With the code intact, the tests pass
-ok      . 	2.51s
+ok      . 	2.61s
 
 ## Sabotage: a duplicate seal stops being refused
 expected: failed

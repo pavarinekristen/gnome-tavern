@@ -116,18 +116,18 @@ EOF
   echo "## veredito"
   if echo "$saida" | grep -q "REACHED"; then
     echo "FAILED: the write went through. The registry's guarantee does not survive being imported."
-    veredito=1
   elif echo "$saida" | grep -q "readonly tainted object"; then
     echo "VERIFIED: the GnoVM refused the write."
     echo "A realm that imports the registry can read a seal and cannot change one."
     echo "That is enforced by the machine, not by a check the registry wrote."
-    veredito=0
   else
     echo "FAILED: the run neither reached the assertion nor was refused for being readonly."
-    veredito=1
   fi
 } 2>&1 | tee "$LOG"
 
 rm -rf "$SONDA_DIR"
 echo "evidence: $LOG"
-exit "${veredito:-1}"
+# The block above runs in a subshell because of the tee, so a variable set in
+# there never reaches this line. The verdict comes from the log instead, the
+# same way the attack script scores itself.
+grep -q '^VERIFIED' "$LOG"

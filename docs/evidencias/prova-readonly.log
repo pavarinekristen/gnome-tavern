@@ -6,11 +6,11 @@ probe:    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/sonda
 --- PASS: TestReadingIsAllowed (0.00s)
 --- GAS:  1046513
 --- GAS:  519298
-ok      . 	2.65s
+ok      . 	2.93s
 
 ## 2. writing is refused
 panic: cannot directly modify readonly tainted object (use a method or crossing function): s<VPBlock(1,1)>.Status
-FAIL    . 	2.45s
+FAIL    . 	2.42s
 FAIL
 FAIL: 0 build errors, 1 test errors
 
