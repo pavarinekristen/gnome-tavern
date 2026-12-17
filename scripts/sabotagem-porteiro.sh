@@ -85,8 +85,20 @@ sabotage() {
   # its own memory instead of asking the registry, a broken seal would keep its
   # listing and the whole realm would be decoration.
   sabotage "the directory answers from memory instead of reading the registry" \
-    '/^func statusOf/,/^}/ s@if s.Status == selo.StatusBroken {@if false \&\& s.Status == selo.StatusBroken { // SABOTAGED@' \
+    '/^func statusOf/,/^}/ s@if ok \&\& s.Status == selo.StatusBroken {@if false \&\& ok \&\& s.Status == selo.StatusBroken { // SABOTAGED@' \
     'TestListingGoesDarkOnItsOwn'
+
+  # A broken seal outranks a withdrawal. Putting the withdrawal first reads as
+  # harmless ordering and is how an owner whose seal had already collapsed could
+  # send a Withdraw and have the page relabel the collapse as leaving by choice.
+  sabotage "a withdrawal is allowed to relabel a collapse" \
+    '/^func statusOf/,/^}/ s@if ok \&\& s.Status == selo.StatusBroken {@if e.Withdrawn { return StatusWithdrawn }; if ok \&\& s.Status == selo.StatusBroken { // SABOTAGED@' \
+    'TestWithdrawCannotLaunderABrokenSeal'
+
+  # Text a caller chose, reaching the shared table unescaped.
+  sabotage "a listing name reaches the page unescaped" \
+    's@return strings.ReplaceAll(s, "|", "\\\\|")@return s // SABOTAGED@' \
+    'TestRenderEscapesHostileNames'
 
   # The page size is the only thing standing between this page and a list long
   # enough to stop rendering. Leaving the pager's own "size" parameter switched
@@ -107,7 +119,7 @@ sabotage() {
 
   echo
   if [ "$failures" -eq 0 ]; then
-    echo "VERIFIED: all 5 broken rules brought down the right test. The tests have teeth."
+    echo "VERIFIED: all 7 broken rules brought down the right test. The tests have teeth."
   else
     echo "FAILED: $failures problem(s). See the marked lines above."
   fi

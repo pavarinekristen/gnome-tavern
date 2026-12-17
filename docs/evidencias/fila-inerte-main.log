@@ -1,0 +1,49 @@
+# The mainnet queue of parked packages, measured
+# network: main (gnoland-1), rpc https://rpc.gno.land:443
+# date (UTC): 2026-12-17 16:53
+#
+# Mainnet accepts MsgAddPackage from anyone and parks the package without
+# typechecking it. It becomes callable only when an approver enables it.
+# vm/qinertpaths lists everything still waiting, and vm/qpkgmeta_json gives
+# the height each one was submitted at.
+#
+#   docker run --rm gno-v1:local sh -c \
+#     'gnokey query vm/qinertpaths --data "" --remote https://rpc.gno.land:443'
+#
+#   then, for every path it returned:
+#   gnokey query vm/qpkgmeta_json --data "<path>" --remote https://rpc.gno.land:443
+#
+# This file exists because the README quoted a queue depth and an age for the
+# oldest parked package, and no log in this directory held either number.
+
+## chain head at the time of the measurement
+"latest_block_height": "2351827"
+"latest_block_time": "2026-12-17T16:53:33.043162468Z"
+
+## how many packages are waiting
+COUNT 112
+
+## the five oldest, by submission height
+50849 gno.land/r/g1w93f099t4pp9jamyghp88p60fvkg39dxz2qzrc/gems5/campaign
+50850 gno.land/r/g1w93f099t4pp9jamyghp88p60fvkg39dxz2qzrc/gems5/stable
+50851 gno.land/r/g1w93f099t4pp9jamyghp88p60fvkg39dxz2qzrc/gems5/v1
+57658 gno.land/r/g1n4pl5uc4yt5r96m9w6fmdznx3x0jyg8l6arhmt/zdex/v1
+79250 gno.land/r/g1r6luttvrkksxh9h4asjq2qd8zsd5nlkrzvyjur/pixelgnomes
+
+## the five newest, by submission height
+2351115 gno.land/p/nym-loreweave001/loreweave
+2351117 gno.land/r/nym-loreweave001/loreweave
+2351119 gno.land/r/nym-loreweave001/loreweave_quests
+2351124 gno.land/r/g1lqmhwlz3hagn5rdqr8wz2umlqtg4n42r8sasn6/wanderhat/quests/v1
+2351126 gno.land/r/g1sj0rglavvfqfrg5nd4h4lhdle5vtqqp44xap5e/demo_vault_v2
+
+## packages parked below height 1,000,000
+UNDER_1M 9
+
+## the age of the oldest, in blocks
+2351827 - 50849 = 2300978
+
+# The queue is not a short backlog. The oldest entry has been waiting
+# 2,300,978 blocks, and nine entries were submitted before height 1,000,000.
+# A reader checking a fresh deploy should expect the queue to move, and should
+# not read a place in it as a promise about when.

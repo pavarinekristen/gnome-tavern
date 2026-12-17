@@ -16,10 +16,11 @@ keeps, and nothing can undo it.
 
 | What | Where |
 |---|---|
-| **Mainnet**, live, the registry sealed against itself | <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2> |
-| **Porteiro**, a directory that delists a broken seal on its own | <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2> |
+| **Mainnet**, live, the registry sealed against itself | <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v3> |
+| **Porteiro**, a directory that delists a broken seal on its own | <https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v3> |
 | **A transaction that failed on purpose**, contesting a realm that has no seal | <https://gnoscan.io/transactions/details?txhash=CpURqV+zGJFHAf6t3At/XFhHun7D147y3Pm8QNmZq1M=&chainId=onyx-1> |
-| The registry on Onyx, where the live demonstration is running | <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2> |
+| The same registry on Onyx, which the verification scripts check against | <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v3> |
+| The first Onyx deployment, where the staged contest is still counting down | <https://onyx.testnets.gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo> |
 
 The failed transaction is the point, not an accident. The whole value of this registry is that a
 wrong move is refused in public and the refusal is permanent. A chain that only shows you the
@@ -33,19 +34,20 @@ happy path is not showing you the product.
 git clone https://github.com/pavarinekristen/gnome-tavern && cd gnome-tavern
 
 # one-time: build the Gno toolchain in a container (see "Why a container" below).
-# CI does this from scratch on every run and the whole run takes 131 s.
+# CI does this from scratch on every run, which is most of the 130 s to 171 s
+# the five most recent runs took (docs/evidencias/ci-tempos.log).
 docker build -f Dockerfile.gno -t gno-dev:local .
 
-# 26 tests, with gas per test and a snapshot of the rendered page
+# 31 tests, with gas per test and a snapshot of the rendered page
 docker run --rm -v "$PWD:/work" -v "$PWD/realm/selo:/gno/examples/gno.land/r/selo" \
   gno-dev:local sh /work/scripts/testes.sh
 
-# 14 more for the directory, with both realms staged at their deployed paths
+# 17 more for the directory, with both realms staged at their deployed paths
 docker run --rm -v "$PWD:/work" gno-dev:local sh /work/scripts/testes-porteiro.sh
 
 # the source running on chain, compared byte for byte with this repository
 docker run --rm -v "$PWD:/work" \
-  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2 \
+  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v3 \
   gno-dev:local sh /work/scripts/diff-fonte.sh
 ```
 
@@ -144,7 +146,7 @@ nothing. So the repository ships a second realm that reads it.
 **Porteiro is a directory that will not list a project whose seal is broken, and
 that stops listing one the moment its seal breaks.**
 
-<https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2>
+<https://onyx.testnets.gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v3>
 
 The `v2` in that path is not decoration. The first deployment of this directory is still on chain
 at `.../porteiro`, running the code it was published with, because a published path on Gno.land
@@ -249,7 +251,7 @@ script rather than a test because the violation is a machine level fault that
 takes the whole test run down, which no test can catch.
 
 ```sh
-docker run --rm -v "$PWD:/work"   -e SELO_PATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2   gno-dev:local sh /work/scripts/prova-readonly.sh
+docker run --rm -v "$PWD:/work"   -e SELO_PATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v3   gno-dev:local sh /work/scripts/prova-readonly.sh
 ```
 
 ```
@@ -287,9 +289,10 @@ Wall clock on a laptop with the toolchain image already built, measured by
 | **total** | **63 s** |
 
 Building the toolchain image is a one-time cost on top of that, and it dominates: CI builds it from
-scratch on every run, and a whole CI run including the build takes 131 s.
+scratch on every run, and a whole CI run including the build took between 130 s and 171 s across
+the five most recent runs on this branch (`docs/evidencias/ci-tempos.log`).
 
-### 1. The tests pass, and they have teeth, 3 s + 19 s
+### 1. The tests pass, and they have teeth, 4 s + 21 s
 
 ```sh
 docker run --rm -v "$PWD:/work" -v "$PWD/realm/selo:/gno/examples/gno.land/r/selo" \
@@ -298,7 +301,7 @@ docker run --rm -v "$PWD:/work" -v "$PWD/realm/selo:/gno/examples/gno.land/r/sel
   gno-dev:local sh /work/scripts/sabotagem.sh
 ```
 
-26 tests pass, consuming 126,035,070 gas in total (`docs/evidencias/testes.log`).
+31 tests pass, consuming 271,046,918 gas in total (`docs/evidencias/testes.log`).
 
 Tests that pass against broken code are not evidence, so `sabotagem.sh` breaks one rule at a time
 and checks that the *right* test fails (`docs/evidencias/sabotagem.log`):
@@ -340,25 +343,30 @@ removed is a comment, not a rule.
 
 The script restores the file itself, and fails if a sabotage slips through or trips the wrong test.
 
-### 2. The code on chain is this code, 3 s
+### 2. The code on chain is this code, 4 s
 
 ```sh
 docker run --rm -v "$PWD:/work" \
-  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2 \
+  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v3 \
   gno-dev:local sh /work/scripts/diff-fonte.sh
 ```
 
 ```
-gnomod.toml: identical (80 bytes, sha256 ac62ec5ff2cb7582...)
+gnomod.toml: identical (83 bytes, sha256 cbfe7ed8403d016c...)
 gnomod.toml: node stamp, added by the chain and not by us:
     [addpkg]
       creator = "g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv"
-      height = 1907563
+      height = 1927993
       max_deposit = "20000000ugnot"
-selo.gno: identical (15482 bytes, sha256 841e42ace6b5fb81...)
+selo.gno: identical (16088 bytes, sha256 9f037863de97f94f...)
 
 VERIFIED: the code the network runs is exactly this repository.
 ```
+
+That is `docs/evidencias/diff-fonte-selo-onyx.log`. The mainnet deployment is not a
+separate build: both chains serve the same 19,492 bytes with the same
+`sha256 9f037863de97f94f...`, which `docs/evidencias/diff-fonte-selo-v2-main.log` checks by
+downloading the source from each node and comparing them.
 
 On Gno.land the source itself lives on chain, so this is not a hash compared against a build
 artifact: it downloads the code the node executes and compares it with the repository. The only
@@ -371,19 +379,22 @@ Exit code is 0 only on `VERIFIED`, so it works as a CI step unchanged.
 
 ```sh
 docker run --rm -v "$PWD:/work" \
-  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2 \
+  -e PKGPATH=gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v3 \
   gno-dev:local sh /work/scripts/auditoria.sh
 ```
 
 ```
-ok    total seals: 2 on both sides
-ok    contested: 1 on both sides
+ok    total seals: 1 on both sides
+ok    contested: 0 on both sides
 ok    broken: 0 on both sides
-ok    gno.land/r/g1kudmsg4muwtdnl4fssy23ptf3u8fscuykc3ckq/selo: contested, with an open contest and deadline 2026-12-17 19:26 UTC
-ok    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2: declared, no open contest
+ok    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v3: declared, no open contest
 
-VERIFIED: 2 seal(s), 1 contested, 0 broken. State and page agree.
+VERIFIED: 1 seal(s), 0 contested, 0 broken. State and page agree.
 ```
+
+That is `docs/evidencias/auditoria-onyx.log`, against the republished registry, which carries
+only its own seal so far. The staged dispute described further down ran on the first
+deployment, at `.../selo`, and is still on that realm's page.
 
 It asks `Count()` through `vm/qeval`, asks the page through `vm/qrender`, and checks one against
 the other. No key, no signature, nothing trusted. If the page ever showed one number while the
@@ -428,14 +439,16 @@ presented here as a feature.
 | 2 | a second address contests that declaration | `g1kudmsg…` | 156,100 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=6Bcic/zAbGGZgbR+QvM2ybvV1VYtHb3g59cEJ8XuTQY=&chainId=onyx-1>) |
 | 3 | the declarer rebuts, in time | `g1vc66p9…` | 47,400 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=Kv9XybBdUZ5RfxXdsvekwnnxGYUThAweqMplIap2Jiw=&chainId=onyx-1>) |
 | 4 | a declaration that is false on purpose | `g1kudmsg…` | 364,200 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=fZVfcCvWiVJMD/av9u95xYaz100PO76vKwIn1qT4zVc=&chainId=onyx-1>) |
-| 5 | it is contested, and left in silence | `g1vc66p9…` | not recorded, see below | [tx](<https://gnoscan.io/transactions/details?txhash=Rvr4uHQ+ELp2hZcW1PrWgSNUMuoHJxR1fPNt99aJwVQ=&chainId=onyx-1>) |
+| 5 | it is contested, and left in silence | `g1vc66p9…` | 150,400 ugnot | [tx](<https://gnoscan.io/transactions/details?txhash=Rvr4uHQ+ELp2hZcW1PrWgSNUMuoHJxR1fPNt99aJwVQ=&chainId=onyx-1>) |
 
 The first four costs come from `docs/evidencias/provas-onyx.log`, which prints the `TOTAL TX COST`
-each transaction reported. The fifth does not have one: the broadcast timed out with
-`RPC error -32603 ... request timeout` and the log records the timeout instead of the receipt. The
-transaction itself landed, and the chain still has it at height 1907675 with 4,589,717 gas used,
-which is why the link works. What was lost is the cost line, and an estimate is not put in its
-place here, because every other number in this README comes from a log.
+each transaction reported. The fifth is not in that log: the broadcast timed out with
+`RPC error -32603 ... request timeout` and the CLI printed the error instead of the receipt. The
+transaction itself landed, so the receipt was never lost, only never shown, and
+`docs/evidencias/contestacao-sem-recibo-onyx.log` reads it back off the chain: height 1907675,
+4,589,717 gas used, a storage deposit of 135,400 ugnot and the same 15,000 ugnot gas fee every
+other call in the run carried. Those two add to the 150,400 in the table, the way `TOTAL TX COST`
+is built on the four rows above it. Nothing here is estimated.
 
 Step 1 is worth reading on the page itself. The registry's own seal declares:
 
@@ -467,70 +480,97 @@ cannot be true. The accusation against it says so, and the declarer will say not
 
 ## Deployment cost, measured
 
+This is the deploy of the registry currently linked at the top, `.../selo/v2`, on mainnet.
+
 | Item | ugnot | GNOT |
 |---|---|---|
 | gas fee (the full `-gas-fee` value is charged, not the gas used) | 40,000 | 0.040 |
-| storage deposit, 16,352 storage units at 100 ugnot each | 1,635,200 | 1.6352 |
-| **total for one deploy** | **1,675,200** | **1.6752** |
+| storage deposit, 16,475 storage units at 100 ugnot each | 1,647,500 | 1.6475 |
+| **total for one deploy** | **1,687,500** | **1.6875** |
 
 The storage deposit is 98% of the cost and does not appear as a fee anywhere in the `addpkg`
 output; only `vm/qstorage` shows it. A `call`, by contrast, prints `STORAGE FEE` and
 `TOTAL TX COST` right there. The one place the number is hidden is the one place it is largest.
 
-**Storage is charged for state too, not only for code.** The realm reported 16,352 units right
-after the deploy, before any seal existed (`docs/evidencias/deploy-onyx.deposito`). Queried again
-today, after the five lifecycle transactions, the same realm reports 25,623 units and a deposit of
-2,562,300 ugnot (`docs/evidencias/armazenamento-onyx.log`). The seals written since the deploy are
-the difference. The directory, deployed later and holding two entries, reports 23,015.
+Both rows had to be recovered rather than read off a receipt, and
+`docs/evidencias/taxa-cheia-main.log` is that work. The gas fee is a field on the signed
+transaction, so the chain has it: 40,000 ugnot on the deploy, charged in full against 23,079,099
+gas that was worth about 23,079 ugnot at the price the CLI itself prints. The deposit comes out of
+the account: the balance just before the deploy, the two fees, the seal's storage event, and the
+balance now leave 1,647,500 ugnot unaccounted for, and that is the deposit. The ledger closes to
+the ugnot.
 
-**The unit `vm/qstorage` reports is not the size of the source.** The `selo.gno` published to Onyx
-is 15,482 bytes (`docs/evidencias/diff-fonte-selo-onyx.log`) and reported 16,352 units at deploy
-time. Whatever that number counts, it is not file bytes, and it is not documented. The figures here
-are quoted as what the chain charged, which is the part that is verifiable, and no claim is made
-about what the unit means.
+**Storage is charged for state too, not only for code.** `docs/evidencias/deposito-deploy.log`
+asks `vm/qstorage` what each realm holds today and subtracts the storage events of every write
+since. The first registry, `.../selo`, comes back at 16,352 units at deploy time on both chains,
+from two different arithmetics: on mainnet one seal later it reports 19,042, and on Onyx five
+lifecycle writes later it reports 25,623 with a deposit of 2,562,300 ugnot. The directory,
+deployed later and holding two entries, reports 23,015.
+
+**The unit `vm/qstorage` reports is not the size of the source.** The `selo.gno` published at
+`.../selo/v2` is 16,088 bytes (`docs/evidencias/diff-fonte-selo-onyx.log`) and cost 16,475 units.
+The earlier one was 15,482 bytes and cost 16,352: 606 more bytes of source bought 123 more units.
+Whatever that number counts, it is not file bytes, and it is not documented. The figures here are
+quoted as what the chain charged, which is the part that is verifiable, and no claim is made about
+what the unit means.
 
 That also means `vm/qstorage` cannot be asked later what a deploy cost: it answers with the realm
-as it is today. `scripts/deploy.sh` writes the deposit down at deploy time and reads it back from
-`docs/evidencias/deploy-<network>.deposito`, and says so in the output when it has to fall back.
+as it is today. `scripts/deploy.sh` tries to write the deposit down at deploy time into
+`docs/evidencias/deploy-<network>.deposito` and read it back, and on both of these deploys that
+file came back empty, because a package that is still parked has no storage to report yet. The
+script says so in its output rather than inventing a number, and the log above is how the number
+was recovered afterwards.
 
 ---
 
 ## Mainnet status
 
-**Path:** `gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2`
-**Page:** <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2>
-**Deploy:** `jaDNDBYHZrOGZW40DLKgw8QeFL5j70EttvYr7IihVck=`, block 2349147
-**First seal:** `y7t8SmJCliz9pSu/bdOoQNyFwOllMJSSW8lVo1FZSYc=`, block 2350114, the registry sealing
-itself, 269,000 ugnot of storage
-**State:** live and answering. `docs/evidencias/diff-fonte-selo-main.log` compares the source the
-mainnet node executes against this repository byte for byte and closes with VERIFIED.
+**Path:** `gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v3`
+**Page:** <https://gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v3>
+**Deploy:** `Est43dpDrZ2kEhoOGz6u483xB8Y53Krxag8lDbnhf8k=`, block 2352345
+**Source:** 19,492 bytes, `sha256 4aa19651f8949404...`, checked byte for byte against this
+repository in `docs/evidencias/diff-fonte-selo-onyx.log`
 
-The deploy did not become callable immediately, and the ninety minutes between the two is the part
-worth writing down.
+**Three mainnet registries exist, and only the newest one is the product.** A published path
+cannot be patched, so each round of fixes went to a new path and the older deployments are still
+on chain running the code they shipped with:
 
-Two submissions exist at that path, not one. The first,
+| Path | Block | Why it was replaced |
+|---|---|---|
+| `.../selo` | 2349147 | `Rebut` could undo a settled seal |
+| `.../selo/v2` | 2350592 | text a caller chose reached the page unescaped |
+| `.../selo/v3` | 2352345 | current |
+
+That is not a tidy history and it is left visible on purpose. Each of those paths is a review that
+found something the tests did not, and the chain keeps the receipts either way. The numbers are
+easy to mix up, and an earlier version of this README did mix them up: it printed the `.../selo`
+figures under a `.../selo/v2` heading.
+
+The first deploy did not become callable immediately, and that wait is the part worth writing down.
+
+Two submissions exist at `.../selo`, not one. The first,
 `8oHB+WsG4NOWSN5TeoA9vG3J2X4qFcBwvSKBDNIOod4=` at block 2348851, looked like a failed deploy and
 was retried with a toolchain built from the chain's own release tag before the real cause was
-understood. Both are in blocks and both reported success; the second is the one that went live.
-The log in `docs/evidencias/deploy-main.log` is that second one, and the hash above is the one in
-that log. The retry was unnecessary and cost 0.04 GNOT in gas, which is the price of not knowing
-about the query in the note at the end of this section.
+understood. Both are in blocks and both reported success; the second, at block 2349147, is the one
+the approver enabled, and it is the height the live record carries. The retry was unnecessary and
+cost 40,000 ugnot, 0.040 GNOT, in gas fee, which is the price of not knowing about the query in the
+note at the end of this section. Both hashes, both heights and both fees are in
+`docs/evidencias/mainnet-transacoes-main.log` and `docs/evidencias/taxa-cheia-main.log`.
 
 Mainnet has no faucet, and both organizer GNOT batches closed before this build existed. The GNOT
 was bought on an exchange and withdrawn to the key above, and the same scripts that were proven on
 Onyx were run with `REDE=main`. Nothing in them is network specific.
 
-What happened next is worth writing down, because the transaction says one thing and the chain
-says another:
-
-From `docs/evidencias/deploy-main.log`:
+What happened is worth writing down, because the transaction says one thing and the chain says
+another. Both mainnet deploys behaved the same way, and `docs/evidencias/deploy-main.log` is the
+record of the second one:
 
 ```
 OK!
 GAS WANTED: 35000000
-GAS USED:   22617575
-HEIGHT:     2349147
-TX HASH:    jaDNDBYHZrOGZW40DLKgw8QeFL5j70EttvYr7IihVck=
+GAS USED:   23079099
+HEIGHT:     2350592
+TX HASH:    pmhKWm0FxZc1/CCoyPsNH46UZ+XfXyxCVDj8VElwwZc=
 ```
 
 The same log, a few lines later, asking the chain what it had just published:
@@ -538,17 +578,17 @@ The same log, a few lines later, asking the chain what it had just published:
 ```
 published files:
 Msg Traces:
-    0  ... - package "gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2" is not available
+    0  ... - package "gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v3" is not available
 ```
 
-Success, 22.6M gas burned, and nothing to query. The storage deposit, which is 98% of what a deploy
-costs on Onyx, was never charged either. The chain explains itself when asked the right question.
-From `docs/evidencias/mainnet-inert-main.log`, which also queries a package known to be live as a
-control:
+Success, 23.1M gas burned, and nothing to query. The storage deposit, which is 98% of what a deploy
+costs, had not been charged at that moment either. The chain explains itself when asked the right
+question. From `docs/evidencias/mainnet-inert-main.log`, taken while the first deploy was still
+waiting, which also queries a package known to be live as a control:
 
 ```
 ## vm/qpkgmeta_json: the query that tells the truth
-data: {"path":"gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2","status":"inert",
+data: {"path":"gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo","status":"inert",
        "creator":"g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw","height":2349147,
        "max_deposit":"20000000ugnot",
        "reason":"waiting for a package approver to enable it","pending":true}
@@ -564,28 +604,38 @@ only once an approver sends `MsgEnablePackage`. Publishing is two acts, not one:
 an approver activates. The approver is an oracle that watches blocks, typechecks each package in a
 subprocess, and re-checks what it left pending.
 
-The queue cleared about ninety minutes after the deploy, and the same query now answers
-differently. From `docs/evidencias/mainnet-live.log`:
+The queue cleared for both of them, and the same query answers differently now. From
+`docs/evidencias/mainnet-live.log`:
 
 ```
 ## vm/qpkgmeta_json: the package is live
-data: {"path":"gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2","status":"live",
-       "creator":"g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw","height":2349147,
+data: {"path":"gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v3","status":"live",
+       "creator":"g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw","height":2350592,
        "max_deposit":"20000000ugnot"}
 ```
 
 Note what the `live` record does not carry: no `pending`, and no `reason`. The realm answered
 `vm/qrender` from that point on, and the registry was then sealed against itself on mainnet in
-transaction `y7t8SmJCliz9pSu/bdOoQNyFwOllMJSSW8lVo1FZSYc=`, which is why the mainnet page shows a
+transaction `wJE51aAsy5BeiOJstMtlQQOekGXo3dEuoTq9f7wWXj0=`, which is why the mainnet page shows a
 seal rather than an empty registry.
+
+How long the wait was is bounded rather than measured. The first deploy was still `inert` when the
+log above was taken and was answering calls by block 2350114, so the approver enabled it somewhere
+in those 967 blocks, a window of 63 minutes. The second waited 1001 blocks, 65 minutes, between
+its submission and its seal. The block times behind both numbers are in
+`docs/evidencias/mainnet-transacoes-main.log`, and neither is the time the approver took, only the
+window it falls inside.
 
 **A note for anyone who deploys next, because this cost an hour.** A parked package reports
 `success:true` and charges gas, while `vm/qfile`, `vm/qrender` and gnoweb all answer "not found"
 for it, which reads exactly like a failed deploy. It is not one, and retrying makes a second parked
 copy rather than fixing anything. `vm/qpkgmeta_json` is the only query that distinguishes the two,
-and `vm/qinertpaths` lists everything currently waiting: there were 114 packages in that queue when
-this was written, the oldest parked around 526,000 blocks earlier. Check the metadata query before
-concluding anything about a deploy that looked fine, and before paying for a second one.
+and `vm/qinertpaths` lists everything currently waiting. `docs/evidencias/fila-inerte-main.log`
+asks it, then asks `vm/qpkgmeta_json` for the submission height of every path it returned: 112
+packages were waiting at block 2351827, and the oldest had been there since block 50849, which is
+2,300,978 blocks. Nine of them were submitted before block 1,000,000. Check the metadata query
+before concluding anything about a deploy that looked fine, and before paying for a second one,
+and do not read a place in that queue as a promise about when.
 
 ---
 
@@ -617,7 +667,7 @@ It does **not** guarantee:
 
 The sentence above, that a broken seal cannot be cleared by anyone, was false in the first
 deployment of this registry. A review pass found it, reproduced it, and it is worth reading because
-nothing in the 26 tests came close.
+nothing in the 27 tests before it came close.
 
 Accusations do not share a deadline. One opened twelve hours after another still has twelve hours
 left at the moment the first one expires. `Settle` breaks the seal on the expired accusation.
@@ -745,8 +795,8 @@ it is more useful to the Gno.land team than to me.
 | 5 | `Render` cannot learn its own package path without importing `runtime/unsafe`, which that package's own documentation tells you to avoid | ~20 min | `selfPath` / `rememberSelf` in `selo.gno` |
 | 6 | `vm/qfile` answers "package is not available" for a package published seconds earlier, pointing the reader at the wrong problem | ~15 min | `docs/evidencias/deploy-onyx-v1-janela-por-blocos.log` |
 | 7 | `addpkg` never shows the storage deposit it charged, while `call` shows `STORAGE FEE` and `TOTAL TX COST`, the largest cost is the one that is not printed | ~20 min | `deploy-onyx.log` vs `provas-onyx.log` |
-| 8 | the fee charged is the full `-gas-fee` value, not the gas consumed, and nothing in the output says so. 1 GNOT was paid where 0.015 would do | ~10 min | `deploy-onyx.taxa`, and the balance before and after |
-| 9 | `vm/qstorage` reports a number that is not the source size and is not documented: 15,482 bytes of source reported 16,352 units | ~15 min | `deploy-onyx.deposito` vs `diff-fonte-selo-onyx.log` |
+| 8 | the fee charged is the full `-gas-fee` value, not the gas consumed, and nothing in the output says so. 1 GNOT was paid where 0.015 would do | ~10 min | `taxa-cheia-main.log`, section 3, against `deploy-onyx-v1-janela-por-blocos.log` |
+| 9 | `vm/qstorage` reports a number that is not the source size and is not documented: 16,088 bytes of source cost 16,475 units | ~15 min | `deposito-deploy.log` vs `diff-fonte-selo-onyx.log` |
 | 10 | a broadcast can time out on the reply after the transaction was already accepted, leaving the CLI printing an error and no hash for a transaction that succeeded | ~20 min | `provas-onyx.log`, the note in step 4 |
 
 Item 8 is the one worth reporting upstream: three commands reproduce it, it hits everybody who
@@ -771,8 +821,10 @@ into the registry, the on-chain source diff for both realms, and the public stat
 them needs a key or a secret, and the ones that touch the chain only read, so CI verifies against
 the live network with nothing stored in the repository settings.
 
-The two most recent runs, on this branch, both green: **131 s** on push and **149 s** on the pull
-request. Most of that is building the toolchain from source, which CI does from scratch every time.
+The five most recent runs on this branch were all green, between **130 s** and **171 s**, every one
+of them triggered by a push: `docs/evidencias/ci-tempos.log` lists the run id, the trigger and the
+start and finish timestamp of each. Most of that time is building the toolchain from source, which
+CI does from scratch every time.
 <https://github.com/pavarinekristen/gnome-tavern/actions>
 
 The same commands produce the logs in `docs/evidencias/`, which are versioned with the code, so a
@@ -836,13 +888,13 @@ retention prize is not the reason to keep it running.
 ## Repository layout
 
 ```
-realm/selo/selo.gno        the registry, 427 lines
-realm/selo/selo_test.gno   26 tests
-realm/porteiro/            the directory that reads the registry, 14 tests
+realm/selo/selo.gno        the registry, 496 lines
+realm/selo/selo_test.gno   31 tests
+realm/porteiro/            the directory that reads the registry, 17 tests
 LICENSE                    Apache-2.0
 scripts/lib-rede.sh        shared network helpers: keys, balances, queries, explorer links
 scripts/testes.sh          runs the tests, writes the evidence log
-scripts/sabotagem.sh       breaks six rules, proves the right test catches each
+scripts/sabotagem.sh       breaks seven rules, proves the right test catches each
 scripts/deploy.sh          publishes the realm and measures what it really cost
 scripts/provas.sh          the full lifecycle as signed transactions
 scripts/ataques.sh         five attacks, each one a public failed transaction
@@ -859,11 +911,14 @@ Dockerfile.gno             the toolchain, with the reason written inside
 ```
 
 A note on language. The realm, the tests, the scripts and this README are in English. Three logs in
-`docs/evidencias/` are in Portuguese and carry an English note at the top saying why: they were
-produced before the scripts were translated, and the main one, the five lifecycle transactions , 
-cannot be regenerated, because `Register` refuses a duplicate seal. That refusal is one of the
-rules this project exists to enforce, so working around it to tidy up a log would have been the
-wrong trade. Every transaction hash in those logs is live on the explorer.
+`docs/evidencias/` still have Portuguese in them, all produced before the scripts were translated:
+`deploy-onyx-transacao.log` and `deploy-onyx-v1-janela-por-blocos.log`, each carrying an English
+note at the top saying why, and `faucet-onyx.log`, whose first block is Portuguese and whose later
+blocks are not, and which carries no such note. Neither deploy log can be regenerated: both record
+an `addpkg` to a path that now exists, and `addpkg` to an existing path is refused. That refusal is
+one of the rules this project exists to enforce, so working around it to tidy up a log would have
+been the wrong trade. The log of the five lifecycle transactions, `provas-onyx.log`, is in English
+and is not one of the three. Every transaction hash in all of them is live on the explorer.
 
 Every script that talks to a network takes the same variables: `REDE` (`onyx` or `main`), `CHAVE`,
 `CHAVE2`, `SENHA`, `PKGPATH`.

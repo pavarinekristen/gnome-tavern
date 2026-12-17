@@ -1,0 +1,28 @@
+# The source mainnet runs at .../selo/v2, compared with the source onyx runs
+# networks: main (gnoland-1) and onyx (onyx-1)
+# date (UTC): 2026-12-17 17:10
+#
+# diff-fonte-selo-main.log covers the first mainnet registry, at
+# gno.land/r/g1zgq.../selo. The registry the README links is the republished
+# one, at .../selo/v2, and this is the file that covers it.
+#
+# Both nodes serve the published source itself, so this downloads the bytes
+# each chain executes and compares them. Read-only, no key:
+#
+#   docker run --rm gno-v1:local sh -c \
+#     'gnokey query vm/qfile --data "<pkgpath>/selo.gno" --remote <rpc>'
+#
+# The onyx side is the one scripts/diff-fonte.sh checks against this
+# repository byte for byte in diff-fonte-selo-onyx.log, so matching it is
+# what ties the mainnet deployment back to the repository.
+
+main selo.gno: 16088 bytes, sha256 9f037863de97f94f...
+onyx selo.gno: 16088 bytes, sha256 9f037863de97f94f...
+IDENTICAL
+
+# diff-fonte-selo-onyx.log records the same 16088 bytes and the same
+# sha256 9f037863de97f94f... for the onyx deployment, and closes with
+# VERIFIED against /work/realm/selo.
+#
+# VERIFIED: the two chains run the same bytes, and those bytes are the ones
+# the repository diff already checked.

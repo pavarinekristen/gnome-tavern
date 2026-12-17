@@ -1,0 +1,63 @@
+# What the storage deposit of a deploy actually was, recovered from the chain
+# networks: onyx (onyx-1) and main (gnoland-1)
+# date (UTC): 2026-12-17 16:58
+#
+# addpkg prints no storage deposit event, so the deposit a deploy paid is not
+# in the deploy receipt and is not in deploy-onyx.log or deploy-main.log, both
+# of which say "could not read the deposit from the network". deploy-*.deposito
+# came back empty for the same reason. That is friction item 7.
+#
+# vm/qstorage answers with the realm as it is today, source plus every write
+# since. But every write on these realms is a transaction whose receipt does
+# carry a storage event, so the deploy figure comes back by subtraction, with
+# every term read from the chain rather than estimated.
+#
+#   docker run --rm gno-v1:local sh -c \
+#     'gnokey query vm/qstorage --data "<path>" --remote <rpc>'
+#
+#   curl -sS '<rpc>/tx?hash="<hash url-encoded>"'   for each storage event
+#
+# This file exists because the README quoted 16,352 units and a 1,635,200 ugnot
+# deposit for a deploy, and no log in this directory held either number.
+
+## 1. vm/qstorage, read live just now
+gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo       data: storage: 25623, deposit: 2562300
+gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2    data: storage: 19183, deposit: 1918300
+gno.land/r/g14962eyugfnuq0sv0vvrvc0tvsl82k5d6xpj0z5/porteiro/v2  data: storage: 23015, deposit: 2301500
+gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo        data: storage: 19042, deposit: 1904200
+gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2     data: storage: 19183, deposit: 1918300
+
+## 2. the registry currently linked from the README, main and onyx, .../selo/v2
+# one seal has been written on each, and nothing else.
+# the seal's storage event, from mainnet-transacoes-main.log:
+bytes_delta 2708  (wJE51aAsy5BeiOJstMtlQQOekGXo3dEuoTq9f7wWXj0=, height 2351593)
+
+19183 - 2708 = 16475 units at deploy
+16475 * 100 ugnot = 1647500 ugnot = 1.6475 GNOT
+
+The onyx copy of the same code reports the same 19183 units and the same one
+seal, so the deploy figure there is 16475 as well.
+
+## 3. the same arithmetic on the first registry, .../selo, as a cross-check
+# mainnet, one seal only, from mainnet-transacoes-main.log:
+19042 - 2690 = 16352 units at deploy
+
+# onyx, five lifecycle writes, from provas-onyx.log and
+# contestacao-sem-recibo-onyx.log:
+#   Register          2690
+#   OpenContest       1411
+#   Rebut              324
+#   Register target   3492
+#   OpenContest       1354
+#   sum               9271
+25623 - 9271 = 16352 units at deploy
+
+Two different chains, the same source, the same answer: 16352 units. That is
+the number the README used to quote without a log behind it.
+
+## 4. the unit is not the size of the source
+selo.gno at .../selo      is 15482 bytes  (diff-fonte-selo-main.log)  -> 16352 units
+selo.gno at .../selo/v2   is 16088 bytes  (diff-fonte-selo-onyx.log)  -> 16475 units
+
+606 more bytes of source bought 123 more units. Whatever vm/qstorage counts,
+it is not file bytes, and it is not documented.

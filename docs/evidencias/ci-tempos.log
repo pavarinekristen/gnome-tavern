@@ -1,0 +1,28 @@
+# Wall clock of the CI workflow, read from GitHub Actions
+# repository: pavarinekristen/gnome-tavern
+# branch: main
+# date (UTC): 2026-12-17 16:55
+#
+# How this was produced:
+#
+#   gh run list --branch main --limit 5 \
+#     --json databaseId,event,status,conclusion,startedAt,updatedAt
+#
+# The duration is updatedAt minus startedAt, which is the whole run including
+# building the Gno toolchain from source. CI does that build from scratch
+# every time, and it is most of the time below.
+#
+# This file exists because the README quoted CI times that no log in this
+# directory held, and named a pull request run that does not exist on this
+# branch: every run on main was triggered by a push.
+
+run id       event          result   started              -> finished             duration
+50104870134  push           success  2026-12-17T16:45:03Z -> 2026-12-17T16:47:54Z   171 s
+50101040534  push           success  2026-12-17T16:27:15Z -> 2026-12-17T16:29:25Z   130 s
+50084222713  push           success  2026-12-17T15:07:40Z -> 2026-12-17T15:10:17Z   157 s
+50080907240  push           success  2026-12-17T14:52:10Z -> 2026-12-17T14:54:36Z   146 s
+49958211544  push           success  2026-12-17T02:18:54Z -> 2026-12-17T02:21:04Z   130 s
+
+five most recent runs on main: all green
+fastest: 130 s
+slowest: 171 s

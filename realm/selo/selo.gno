@@ -43,6 +43,16 @@ const (
 // means the same thing everywhere.
 const RebuttalWindow = 24 * time.Hour
 
+// How much text a caller may store. Not tidiness: every one of these fields is
+// printed on a page that other people's seals share, and nothing is ever
+// deleted, so an unbounded field is a way to buy a page that stops rendering.
+// A query is capped at 3,000,000,000 gas, and a page that goes past that stops
+// answering for good, on a path that cannot be republished.
+const (
+	MaxCampo = 256  // Target, Admin, CanWithdraw
+	MaxTexto = 2048 // Evidence, Rebuttal
+)
+
 // Seal is one realm's public declaration of who controls it.
 type Seal struct {
 	Target      string  // realm path the declaration is about
@@ -124,10 +134,24 @@ func Register(cur realm, target, admin, canWithdraw string, upgradable bool) {
 		panic("selo: this realm already has a seal: " + target)
 	}
 
+	// Size is checked before the namespace is, for the same reason the duplicate
+	// check comes first: what is wrong with the request is named before who is
+	// asking, so the caller is told the first thing actually wrong rather than
+	// the last check that happened to run. Neither leaks anything.
+	admin = strings.TrimSpace(admin)
+	canWithdraw = strings.TrimSpace(canWithdraw)
+	if len(target) > MaxCampo {
+		panic("selo: target realm path is too long")
+	}
+	if len(admin) > MaxCampo || len(canWithdraw) > MaxCampo {
+		panic("selo: a declared field is too long, keep it under 256 bytes")
+	}
+
 	mine := namespaceOf(cur.Previous().Address())
 	if !strings.HasPrefix(target, mine) || len(target) == len(mine) {
 		panic("selo: you can only seal a path in your own namespace, " + mine + "<name>")
 	}
+
 	seals.Set(target, &Seal{
 		Target:      target,
 		Declarer:    cur.Previous().Address(),
@@ -165,6 +189,9 @@ func OpenContest(cur realm, target, evidence string) {
 	evidence = strings.TrimSpace(evidence)
 	if evidence == "" {
 		panic("selo: evidence is empty, say which function contradicts the declaration")
+	}
+	if len(evidence) > MaxTexto {
+		panic("selo: evidence is too long, point at the source instead of pasting it")
 	}
 	if s.Status == StatusBroken {
 		panic("selo: this seal is already broken: " + target)
@@ -239,12 +266,17 @@ func Rebut(cur realm, target, answer string) {
 	if first < 0 {
 		panic("selo: no open contest on this seal: " + target)
 	}
-	if cur.Previous().Address() != s.Declarer {
-		panic("selo: only the declarer can rebut")
-	}
+	// Same order as Register: what is wrong with the answer is named before who
+	// is asking.
 	answer = strings.TrimSpace(answer)
 	if answer == "" {
 		panic("selo: rebuttal is empty")
+	}
+	if len(answer) > MaxTexto {
+		panic("selo: rebuttal is too long, keep it under 2048 bytes")
+	}
+	if cur.Previous().Address() != s.Declarer {
+		panic("selo: only the declarer can rebut")
 	}
 
 	now := time.Now().Unix()
@@ -276,11 +308,15 @@ func Settle(cur realm, target string) {
 		panic("selo: the rebuttal window is still open, wait for the deadline")
 	}
 
-	// Every accusation the declarer let expire is sustained, not just the one
-	// that happened to be checked.
-	now := time.Now().Unix()
+	// Every unanswered accusation is sustained, including one whose own window
+	// has not closed yet. It used to be only the expired ones, which left a
+	// settled seal carrying an accusation marked "open", and a page that
+	// offered the declarer a deadline to answer it. That deadline was not real:
+	// Rebut refuses a broken seal, permanently, so an accusation left open on a
+	// broken seal is a promise the realm cannot keep, and it also stranded the
+	// challenger's deposit until somebody paid for a second Settle.
 	for i := range s.Contests {
-		if s.unanswered(i) && now > s.Contests[i].Deadline {
+		if s.unanswered(i) {
 			s.Contests[i].Outcome = OutcomeSustained
 		}
 	}
@@ -353,7 +389,8 @@ func Render(path string) string {
 	seals.Iterate("", "", func(k string, v any) bool {
 		s := v.(*Seal)
 		out += ufmt.Sprintf("| [%s](%s) | %s | %s | %t | %s |\n",
-			k, here+":"+k, s.Admin, s.CanWithdraw, s.Upgradable, badge(s.Status))
+			seguro(k), here+":"+k, seguro(s.Admin), seguro(s.CanWithdraw),
+			s.Upgradable, badge(s.Status))
 		return false
 	})
 	out += "\nNo admin key exists in this realm. A contest is settled by the clock the "
@@ -390,6 +427,23 @@ func header() string {
 		"Who can drain this realm? The seal answers, and records forever who answered wrong.\n\n"
 }
 
+// seguro neutralises text a caller chose before it becomes markdown. Every
+// field on these pages is written by somebody, and the index table is shared:
+// an Admin field carrying a pipe and a newline closes its own row and opens a
+// new one, so a stranger could print a row claiming somebody else's realm is
+// broken, on the page whose own footer says that cannot happen. The state was
+// never touched, which is exactly what makes it convincing.
+//
+// Escaping happens here, at the edge, rather than at write time, because the
+// seals already published cannot be rewritten and they have to render safely
+// too. Writes are also bounded, in Register and OpenContest, but that only
+// protects what is stored from today onward.
+func seguro(s string) string {
+	s = strings.ReplaceAll(s, "\r", " ")
+	s = strings.ReplaceAll(s, "\n", " ")
+	return strings.ReplaceAll(s, "|", "\\|")
+}
+
 func badge(status string) string {
 	switch status {
 	case StatusBroken:
@@ -402,20 +456,25 @@ func badge(status string) string {
 }
 
 func renderOne(s *Seal) string {
-	out := ufmt.Sprintf("# Seal: %s\n\n", s.Target)
+	out := ufmt.Sprintf("# Seal: %s\n\n", seguro(s.Target))
 	out += ufmt.Sprintf("- Status: %s\n", badge(s.Status))
 	out += ufmt.Sprintf("- Declared by: %s, at block %d\n", s.Declarer.String(), s.DeclaredAt)
-	out += ufmt.Sprintf("- Admin: %s\n", s.Admin)
-	out += ufmt.Sprintf("- Can withdraw: %s\n", s.CanWithdraw)
+	out += ufmt.Sprintf("- Admin: %s\n", seguro(s.Admin))
+	out += ufmt.Sprintf("- Can withdraw: %s\n", seguro(s.CanWithdraw))
 	out += ufmt.Sprintf("- Declarer claims the code is upgradable: %t\n", s.Upgradable)
 
 	if len(s.Contests) == 0 {
 		return out + "\n_No contest has ever been opened against this declaration._\n"
 	}
 
-	if first := s.firstUnanswered(); first >= 0 {
-		out += ufmt.Sprintf("\nThe declarer has until %s to answer. One rebuttal answers every "+
-			"accusation standing at the moment it is written.\n", emUTC(s.Contests[first].Deadline))
+	// A broken seal never offers a deadline, whatever the contests say: Rebut
+	// refuses it for good, so printing a window would be inviting the reader to
+	// wait for something that cannot happen.
+	if s.Status != StatusBroken {
+		if first := s.firstUnanswered(); first >= 0 {
+			out += ufmt.Sprintf("\nThe declarer has until %s to answer. One rebuttal answers every "+
+				"accusation standing at the moment it is written.\n", emUTC(s.Contests[first].Deadline))
+		}
 	}
 
 	out += ufmt.Sprintf("\n## Contests (%d, kept forever)\n\n", len(s.Contests))
@@ -423,11 +482,11 @@ func renderOne(s *Seal) string {
 		c := s.Contests[i]
 		out += ufmt.Sprintf("### %d. %s\n\n", i+1, c.Outcome)
 		out += ufmt.Sprintf("- Challenger: %s\n", c.Challenger.String())
-		out += ufmt.Sprintf("- Evidence: %s\n", c.Evidence)
+		out += ufmt.Sprintf("- Evidence: %s\n", seguro(c.Evidence))
 		out += ufmt.Sprintf("- Opened at block %d, %s\n", c.OpenedAtBlock, emUTC(c.OpenedAt))
 		out += ufmt.Sprintf("- Rebuttal window closes %s\n", emUTC(c.Deadline))
 		if c.Rebuttal != "" {
-			out += ufmt.Sprintf("- Rebuttal: %s\n", c.Rebuttal)
+			out += ufmt.Sprintf("- Rebuttal: %s\n", seguro(c.Rebuttal))
 		} else if c.Outcome == OutcomeSustained {
 			out += "- Rebuttal: none, the window closed in silence\n"
 		}

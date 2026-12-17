@@ -1,8 +1,8 @@
 # Sabotaging the rules of the directory
-registry staged at: gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo
+registry staged at: gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v3
 
 ## 1. With the code intact, the tests pass
-ok      . 	3.06s
+ok      . 	2.86s
 
 ## Sabotage: a project with a broken seal can get itself listed
 expected: failed
@@ -21,15 +21,26 @@ and it failed in the right test: TestWithdrawOnlyByOwner
 ## Sabotage: the directory answers from memory instead of reading the registry
 expected: failed
 --- FAIL: TestListingGoesDarkOnItsOwn (0.01s)
---- FAIL: TestRenderShowsLiveStatus (0.04s)
+--- FAIL: TestRenderShowsLiveStatus (0.03s)
+--- FAIL: TestWithdrawCannotLaunderABrokenSeal (0.02s)
 and it failed in the right test: TestListingGoesDarkOnItsOwn
+
+## Sabotage: a withdrawal is allowed to relabel a collapse
+expected: failed
+--- FAIL: TestWithdrawCannotLaunderABrokenSeal (0.01s)
+and it failed in the right test: TestWithdrawCannotLaunderABrokenSeal
+
+## Sabotage: a listing name reaches the page unescaped
+expected: failed
+--- FAIL: TestRenderEscapesHostileNames (0.03s)
+and it failed in the right test: TestRenderEscapesHostileNames
 
 ## Sabotage: the visitor gets to choose how many rows to render
 expected: failed
---- FAIL: TestRenderIsPaginated (0.19s)
+--- FAIL: TestRenderIsPaginated (0.25s)
 and it failed in the right test: TestRenderIsPaginated
 
 ## Restoring
 file restored and the tests are green again
 
-VERIFIED: all 5 broken rules brought down the right test. The tests have teeth.
+VERIFIED: all 7 broken rules brought down the right test. The tests have teeth.

@@ -85,6 +85,16 @@ sabotage() {
     'c.OpenedAt > s.AnsweredThrough // SABOTAGED' \
     'TestContestInSameBlock'
 
+  # The one a reader should try to break by hand. Taking the escape out changes
+  # nothing anyone would notice: every page still renders and every honest seal
+  # still looks right. What comes back is the ability for a stranger to print a
+  # row claiming somebody else's realm is broken, on the page whose own footer
+  # promises that cannot happen.
+  sabotage "text a caller chose reaches the page unescaped" \
+    'return strings.ReplaceAll(s, "|", "\\\\|")' \
+    'return s // SABOTAGED' \
+    'TestRenderEscapesHostileFields'
+
   echo
   echo "## Restoring"
   restore
@@ -97,7 +107,7 @@ sabotage() {
 
   echo
   if [ "$failures" -eq 0 ]; then
-    echo "VERIFIED: all 6 broken rules brought down the right test. The tests have teeth."
+    echo "VERIFIED: all 7 broken rules brought down the right test. The tests have teeth."
   else
     echo "FAILED: $failures problem(s). See the marked lines above."
   fi

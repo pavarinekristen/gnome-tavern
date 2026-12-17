@@ -1,6 +1,6 @@
 # Audit of the public state
 network: onyx (onyx-1)
-realm:   gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2
+realm:   gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v3
 read by: public queries only, no key and no signature
 
 ## 1. what Count() answers
@@ -21,6 +21,6 @@ ok    contested: 0 on both sides
 ok    broken: 0 on both sides
 
 ## 4. every seal, on its own page
-ok    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2: declared, no open contest
+ok    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v3: declared, no open contest
 
 VERIFIED: 1 seal(s), 0 contested, 0 broken. State and page agree.

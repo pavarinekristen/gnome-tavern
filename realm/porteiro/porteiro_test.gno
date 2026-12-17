@@ -8,7 +8,7 @@ import (
 
 	"gno.land/p/nt/testutils/v0"
 	"gno.land/p/nt/uassert/v0"
-	"gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo"
+	"gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v3"
 )
 
 var (
@@ -259,4 +259,64 @@ func TestRenderIsPaginated(cur realm, t *testing.T) {
 func TestRenderUnknownPath(t *testing.T) {
 	page := Render("/gno.land/r/nobody/nothing")
 	uassert.True(t, strings.Contains(page, "is not in this directory"), "says so plainly")
+}
+
+// --- hostile input ---
+//
+// The rule, learned the hard way in the registry: every field a stranger
+// controls appears in at least one test carrying a pipe, a newline, and more
+// bytes than it is allowed. Without it, a Name could close its own table row
+// and open a forged one claiming somebody else's project was delisted, on the
+// page whose footer says no delist button exists.
+
+func TestRenderEscapesHostileNames(cur realm, t *testing.T) {
+	honesto := selado(cur, bob, "honest")
+	testing.SetRealm(testing.NewUserRealm(bob))
+	Apply(cross(cur), honesto, "Honest Project", "")
+
+	isca := selado(cur, alice, "bait")
+	forjada := "Bait |\n| Honest Project | `" + honesto + "` | **delisted: the seal is broken**"
+	testing.SetRealm(testing.NewUserRealm(alice))
+	Apply(cross(cur), isca, forjada, "")
+
+	page := Render("")
+	// The honest project is listed, so the only way its path can appear next to
+	// a delisted badge is a row the attacker wrote.
+	uassert.False(t, strings.Contains(page, "`"+honesto+"` | **"+StatusDelisted+"**"),
+		"a forged row must not claim somebody else is delisted")
+	uassert.True(t, strings.Contains(page, "\\|"), "the pipe is escaped instead")
+}
+
+func TestApplyRejectsOversizedFields(cur realm, t *testing.T) {
+	p := selado(cur, alice, "toolong")
+	testing.SetRealm(testing.NewUserRealm(alice))
+	uassert.AbortsContains(t, cur, "porteiro: name is too long", func(cur realm) {
+		Apply(cross(cur), p, strings.Repeat("n", MaxCampo+1), "")
+	})
+	uassert.AbortsContains(t, cur, "porteiro: blurb is too long", func(cur realm) {
+		Apply(cross(cur), p, "Fine", strings.Repeat("b", MaxTexto+1))
+	})
+}
+
+// A broken seal outranks a withdrawal. The other order let an owner whose seal
+// had already collapsed send a Withdraw and have the page relabel the collapse
+// as leaving by choice, which is the record laundering this realm exists to
+// refuse.
+func TestWithdrawCannotLaunderABrokenSeal(cur realm, t *testing.T) {
+	p := selado(cur, alice, "laundered")
+	Apply(cross(cur), p, "Will Break", "")
+
+	testing.SetRealm(testing.NewUserRealm(bob))
+	selo.OpenContest(cross(cur), p, "an accusation nobody will answer")
+	skipPastWindow()
+	selo.Settle(cross(cur), p)
+	uassert.Equal(t, StatusDelisted, Check(p), "the seal collapsed")
+
+	testing.SetRealm(testing.NewUserRealm(alice))
+	Withdraw(cross(cur), p)
+
+	uassert.Equal(t, StatusDelisted, Check(p),
+		"withdrawing does not relabel a collapse as leaving by choice")
+	uassert.True(t, strings.Contains(Render("/"+p), StatusDelisted),
+		"and the page still says so")
 }

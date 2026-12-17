@@ -1,0 +1,61 @@
+# The gas fee is charged in full, and the deploy deposit is charged late
+# network: main (gnoland-1), rpc https://rpc.gno.land:443
+# date (UTC): 2026-12-17 17:02
+#
+# Nothing in the CLI output says what -gas-fee actually costs you. The fee is
+# a field on the signed transaction, so the chain has it, and the account
+# balance has the consequence. Both are read-only.
+#
+#   curl -sS 'https://rpc.gno.land/tx?hash="<hash url-encoded>"'
+#     then base64-decode the "tx" field: the fee and the max deposit are
+#     plain strings inside the signed bytes.
+#
+#   docker run --rm gno-v1:local sh -c \
+#     'gnokey query auth/accounts/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw \
+#        --remote https://rpc.gno.land:443'
+#
+# This file exists because the README claimed a fee of 1 GNOT against a
+# citation to deploy-onyx.taxa, which holds 40000ugnot and says nothing about
+# a fee being charged in full.
+
+## 1. the fee field each mainnet transaction carried
+8oHB+WsG4NOWSN5TeoA9vG3J2X4qFcBwvSKBDNIOod4=  max_deposit 20000000ugnot  gas-fee   40000ugnot
+jaDNDBYHZrOGZW40DLKgw8QeFL5j70EttvYr7IihVck=  max_deposit 20000000ugnot  gas-fee   40000ugnot
+y7t8SmJCliz9pSu/bdOoQNyFwOllMJSSW8lVo1FZSYc=  max_deposit 20000000ugnot  gas-fee 1000000ugnot
+pmhKWm0FxZc1/CCoyPsNH46UZ+XfXyxCVDj8VElwwZc=  max_deposit 20000000ugnot  gas-fee   40000ugnot
+wJE51aAsy5BeiOJstMtlQQOekGXo3dEuoTq9f7wWXj0=  max_deposit 20000000ugnot  gas-fee 1000000ugnot
+
+## 2. the ledger, closed to the ugnot
+# deploy-main.log read the balance just before the /selo/v2 deploy:
+balance before: 171587400ugnot
+
+# every charge after that point, each one read from a chain receipt:
+  -    40000   gas fee, pmhKWm... the /selo/v2 deploy        (gas-fee field above)
+  -  1647500   storage deposit for that deploy, 16475 units  (by difference, see below)
+  -  1000000   gas fee, wJE5... the first seal on /selo/v2   (gas-fee field above)
+  -   270800   storage deposit for that seal, 2708 bytes     (mainnet-transacoes-main.log)
+  = 168629100
+
+# the account, read live just now:
+"coins": "168629100ugnot"
+
+The ledger closes exactly. The storage deposit of a deploy is real and is
+1647500ugnot here, even though the addpkg receipt shows no storage event at
+all: on mainnet the package is parked, and the deposit lands when the
+approver enables it, which is why deploy-main.log could not read it.
+
+## 3. the fee is not the gas
+wJE5... used 4201540 gas. At the gas price the CLI itself prints,
+1ugnot/1000gas, that is worth 4202ugnot. The transaction was charged
+1000000ugnot, the full -gas-fee, and nothing in the output says so.
+
+The same thing on the very first deploy, onyx, tx
+fjBUdqe3aFwwZUdjaa/fGi0/9hc1AmnEU3N3wUQFmHQ= at height 1900455:
+  gas-fee field on the transaction:  1000000ugnot   (1 GNOT)
+  gas used:                          14843723
+  what the CLI's own dry run suggested as a fee: 15586ugnot  (0.015 GNOT)
+      (deploy-onyx-v1-janela-por-blocos.log, section 1)
+
+1 GNOT paid where the CLI's own estimate was 0.015 GNOT. Later deploys in
+this repository set -gas-fee to 40000ugnot for exactly this reason
+(deploy-onyx.taxa, deploy-main.taxa).

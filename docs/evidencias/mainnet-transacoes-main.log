@@ -1,0 +1,94 @@
+# Every mainnet transaction of this project, read back from the chain
+# network: main (gnoland-1), rpc https://rpc.gno.land:443
+# date (UTC): 2026-12-17
+#
+# How this was produced: one read-only call per hash against the node's own
+# /tx endpoint, which replays the receipt the chain stored. No key, no
+# signature, nothing local.
+#
+#   curl -sS 'https://rpc.gno.land/tx?hash="<hash url-encoded>"'
+#
+# Only the receipt fields are kept here: height, gas, and the storage deposit
+# event. The full reply also carries the signed transaction bytes.
+#
+# This file exists because the README quoted a block height, a transaction
+# hash and a storage figure for mainnet that no log in this directory held.
+
+## 1. the first submission at gno.land/r/g1zgq.../selo, parked
+"hash": "8oHB+WsG4NOWSN5TeoA9vG3J2X4qFcBwvSKBDNIOod4="
+"height": "2348851"
+"Log": "msg:0,success:true,log:,events:[]"
+"GasWanted": "35000000"
+"GasUsed": "22300261"
+(no storage deposit event: a parked package is not executed, so nothing is charged for storage)
+
+## 2. the second submission at the same path, retried, also parked
+"hash": "jaDNDBYHZrOGZW40DLKgw8QeFL5j70EttvYr7IihVck="
+"height": "2349147"
+"Log": "msg:0,success:true,log:,events:[]"
+"GasWanted": "35000000"
+"GasUsed": "22617575"
+(no storage deposit event)
+
+Both reported success and both were accepted into blocks. The approver enabled
+the package submitted at height 2349147, which is the height the live record
+in mainnet-live.log carries.
+
+## 3. the first seal written at gno.land/r/g1zgq.../selo
+"hash": "y7t8SmJCliz9pSu/bdOoQNyFwOllMJSSW8lVo1FZSYc="
+"height": "2350114"
+"bytes_delta": "2690"
+"fee_delta": "269000ugnot"
+"pkg_path": "gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo"
+"Log": "msg:0,success:true,log:,events:[]"
+"GasWanted": "10000000"
+"GasUsed": "4199105"
+
+## 4. the republish at gno.land/r/g1zgq.../selo/v2
+# the path changed because a published path cannot be patched and the registry
+# carried the bug where Rebut could undo a settled seal.
+"hash": "pmhKWm0FxZc1/CCoyPsNH46UZ+XfXyxCVDj8VElwwZc="
+"height": "2350592"
+"Log": "msg:0,success:true,log:,events:[]"
+"GasWanted": "35000000"
+"GasUsed": "23079099"
+(no storage deposit event)
+
+## 5. the first seal written at gno.land/r/g1zgq.../selo/v2
+"hash": "wJE51aAsy5BeiOJstMtlQQOekGXo3dEuoTq9f7wWXj0="
+"height": "2351593"
+"bytes_delta": "2708"
+"fee_delta": "270800ugnot"
+"pkg_path": "gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2"
+"Log": "msg:0,success:true,log:,events:[]"
+"GasWanted": "10000000"
+"GasUsed": "4201540"
+
+## 6. the block times, so the waits can be read in minutes
+#   curl -sS 'https://rpc.gno.land/block?height=<n>'   , field "time"
+2348851 "time": "2026-12-17T13:39:05.530795893Z"   first submission at /selo
+2349147 "time": "2026-12-17T13:58:27.783319613Z"   second submission at /selo
+2350114 "time": "2026-12-17T15:01:39.071587772Z"   first seal at /selo
+2350592 "time": "2026-12-17T15:32:56.972312894Z"   submission at /selo/v2
+2351593 "time": "2026-12-17T16:38:20.092007215Z"   first seal at /selo/v2
+
+The package at /selo was still parked when mainnet-inert-main.log was taken
+and was callable by the time the seal at 2350114 landed, so it was enabled
+somewhere inside those 967 blocks, a window of 63 minutes. /selo/v2 waited in
+the same queue: 1001 blocks, 65 minutes, between its submission and its seal.
+Neither is the time the approver took, only the window it falls inside.
+
+## 7. what the chain reports for both paths now
+#   gnokey query vm/qpkgmeta_json --data "<path>" --remote https://rpc.gno.land:443
+data: {"path":"gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo","status":"live","creator":"g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw","height":2349147,"max_deposit":"20000000ugnot"}
+data: {"path":"gno.land/r/g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw/selo/v2","status":"live","creator":"g1zgqgctqy4lpp0d4pzwe247d4fnr5eeff0hkjzw","height":2350592,"max_deposit":"20000000ugnot"}
+
+Both are live. The height each record carries is the submission that the
+approver enabled, which for /selo is the second of the two, not the first.
+
+## note on the two seals
+The seal at /selo and the seal at /selo/v2 carry the same declaration text, so
+their storage deltas differ only by the three characters the longer path adds:
+2,690 bytes against 2,708 bytes, 269,000 ugnot against 270,800 ugnot. The two
+figures are close enough to be mistaken for each other, and the README did
+mistake them: it printed the /selo figure under the /selo/v2 heading.

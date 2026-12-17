@@ -1,16 +1,16 @@
 # Can a realm that imports the registry write to it?
-registry: gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2
+registry: gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v3
 probe:    gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/sonda
 
 ## 1. reading is allowed
 --- PASS: TestReadingIsAllowed (0.00s)
---- GAS:  1046513
+--- GAS:  1085344
 --- GAS:  519298
-ok      . 	2.08s
+ok      . 	2.17s
 
 ## 2. writing is refused
 panic: cannot directly modify readonly tainted object (use a method or crossing function): s<VPBlock(1,1)>.Status
-FAIL    . 	2.00s
+FAIL    . 	2.30s
 FAIL
 FAIL: 0 build errors, 1 test errors
 

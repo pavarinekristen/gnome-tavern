@@ -23,7 +23,7 @@ import (
 	"gno.land/p/nt/avl/pager/v0"
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/nt/ufmt/v0"
-	"gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo"
+	"gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v3"
 )
 
 // Entry is one project's application to be listed. Nothing here is ever
@@ -54,6 +54,14 @@ const (
 // capped at 3,000,000,000 gas, and a page that goes past that stops rendering
 // for good.
 const PorPagina = 25
+
+// How much text a caller may store, for the same reason the registry bounds
+// its own fields: these are printed on a page every listing shares, and the
+// name and the path are also emitted as event attributes.
+const (
+	MaxCampo = 256
+	MaxTexto = 1024
+)
 
 var (
 	entries = avl.NewTree() // target path -> *Entry
@@ -100,6 +108,19 @@ func Apply(cur realm, target, name, blurb string) {
 	name = strings.TrimSpace(name)
 	if name == "" {
 		panic("porteiro: name is empty")
+	}
+	// Bounded because both of these are emitted as event attributes, and
+	// chain.Emit panics above 4096 bytes per field rather than truncating, so
+	// an unbounded path would make a sealed realm permanently unlistable with
+	// a raw VM panic instead of an error that says what is wrong.
+	if len(name) > MaxCampo {
+		panic("porteiro: name is too long, keep it under 256 bytes")
+	}
+	if len(target) > MaxCampo {
+		panic("porteiro: target realm path is too long")
+	}
+	if len(blurb) > MaxTexto {
+		panic("porteiro: blurb is too long, keep it under 1024 bytes")
 	}
 
 	// What is wrong with the request comes before who is asking, so the error a
@@ -170,15 +191,20 @@ func Check(target string) string {
 }
 
 func statusOf(e *Entry) string {
+	// The registry is asked first, and a broken seal outranks a withdrawal.
+	// The other order let an owner whose seal had already collapsed send a
+	// Withdraw and have the page relabel the collapse as leaving by choice,
+	// which is exactly the record laundering the comment on Withdraw says a
+	// directory must not allow.
+	s, ok := selo.Get(e.Target)
+	if ok && s.Status == selo.StatusBroken {
+		return StatusDelisted
+	}
 	if e.Withdrawn {
 		return StatusWithdrawn
 	}
-	s, ok := selo.Get(e.Target)
 	if !ok {
 		return StatusNoSeal
-	}
-	if s.Status == selo.StatusBroken {
-		return StatusDelisted
 	}
 	return StatusListed
 }
@@ -301,7 +327,8 @@ func Render(path string) string {
 		case StatusDelisted:
 			deslistados++
 		}
-		out += ufmt.Sprintf("| %s | `%s` | %s |\n", e.Name, item.Key, badge(status))
+		out += ufmt.Sprintf("| %s | `%s` | %s |\n",
+			seguro(e.Name), seguro(item.Key), badge(status))
 	}
 
 	out += ufmt.Sprintf("\nOn this page: %d listed, %d delisted by a broken seal.\n",
@@ -316,6 +343,18 @@ func Render(path string) string {
 	return out
 }
 
+// seguro neutralises text a caller chose before it becomes markdown. The
+// directory's table is shared by every listing, so a Name carrying a pipe and a
+// newline closes its own row and opens a forged one, claiming somebody else's
+// project is delisted on the page whose own footer says no delist button
+// exists. Escaping happens at render time because entries already applied for
+// cannot be rewritten and have to render safely too.
+func seguro(s string) string {
+	s = strings.ReplaceAll(s, "\r", " ")
+	s = strings.ReplaceAll(s, "\n", " ")
+	return strings.ReplaceAll(s, "|", "\\|")
+}
+
 func badge(status string) string {
 	switch status {
 	case StatusDelisted:
@@ -328,12 +367,12 @@ func badge(status string) string {
 }
 
 func renderOne(e *Entry) string {
-	out := ufmt.Sprintf("## %s\n\n", e.Name)
-	out += ufmt.Sprintf("- Realm: `%s`\n", e.Target)
+	out := ufmt.Sprintf("## %s\n\n", seguro(e.Name))
+	out += ufmt.Sprintf("- Realm: `%s`\n", seguro(e.Target))
 	out += ufmt.Sprintf("- Status: %s\n", badge(statusOf(e)))
 	out += ufmt.Sprintf("- Applied by %s, at block %d\n", e.Owner.String(), e.ListedAt)
 	if e.Blurb != "" {
-		out += ufmt.Sprintf("- %s\n", e.Blurb)
+		out += ufmt.Sprintf("- %s\n", seguro(e.Blurb))
 	}
 	if e.Withdrawn {
 		out += ufmt.Sprintf("- Withdrawn by its owner at block %d\n", e.WithdrawnAt)

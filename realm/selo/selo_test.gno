@@ -557,3 +557,87 @@ func TestRenderSnapshot(cur realm, t *testing.T) {
 	println("----- page: one seal -----")
 	println(Render("/" + p))
 }
+
+// --- hostile input ---
+//
+// Every test above this line uses well behaved strings: "g1admin", "nobody",
+// sentences. That is a blind spot of the same shape as the one that hid the
+// reversible broken seal, and it hid a worse defect: nothing escaped the text a
+// caller chose, so a stranger could seal a path in their own namespace, put a
+// whole table row in the Admin field, and have the shared index page print a
+// forged row marking somebody else's realm broken. The state was never touched,
+// which is what made it convincing, on the page whose own footer says that
+// cannot happen.
+//
+// The rule these tests enforce: every field a stranger controls appears in at
+// least one test carrying a pipe, a newline, and more bytes than it is allowed.
+
+func TestRenderEscapesHostileFields(cur realm, t *testing.T) {
+	vitima := path(bob, "honest")
+	testing.SetRealm(testing.NewUserRealm(bob))
+	Register(cross(cur), vitima, "g1admin", "g1admin", false)
+
+	// The attacker seals a path they really do own, and smuggles a row.
+	forjada := "nobody |\n| " + vitima + " | g1thief | anyone | true | **broken**"
+	testing.SetRealm(testing.NewUserRealm(alice))
+	Register(cross(cur), path(alice, "bait"), forjada, "nobody", false)
+
+	page := Render("")
+	uassert.False(t, strings.Contains(page, "| g1thief | anyone |"),
+		"a forged table row must not survive into the page")
+	uassert.True(t, strings.Contains(page, "\\|"),
+		"the pipe is escaped instead")
+}
+
+func TestRegisterRejectsOversizedFields(cur realm, t *testing.T) {
+	grande := strings.Repeat("a", MaxCampo+1)
+	testing.SetRealm(testing.NewUserRealm(alice))
+	uassert.AbortsContains(t, cur, "selo: a declared field is too long", func(cur realm) {
+		Register(cross(cur), path(alice, "huge"), grande, "nobody", false)
+	})
+}
+
+func TestContestAndRebuttalAreBounded(cur realm, t *testing.T) {
+	p := path(alice, "bounded")
+	testing.SetRealm(testing.NewUserRealm(alice))
+	Register(cross(cur), p, "g1admin", "g1admin", false)
+
+	testing.SetRealm(testing.NewUserRealm(bob))
+	uassert.AbortsContains(t, cur, "selo: evidence is too long", func(cur realm) {
+		OpenContest(cross(cur), p, strings.Repeat("b", MaxTexto+1))
+	})
+
+	OpenContest(cross(cur), p, "a normal accusation")
+	testing.SetRealm(testing.NewUserRealm(alice))
+	uassert.AbortsContains(t, cur, "selo: rebuttal is too long", func(cur realm) {
+		Rebut(cross(cur), p, strings.Repeat("c", MaxTexto+1))
+	})
+}
+
+// A settled seal leaves nothing open, and its page never offers a deadline.
+// Before this, Settle sustained only the accusations whose own window had
+// closed, so a younger one stayed "open" on a broken seal and the page invited
+// the declarer to answer by a deadline that Rebut would refuse.
+func TestSettleClosesEveryAccusation(cur realm, t *testing.T) {
+	p := path(alice, "allclosed")
+	testing.SetRealm(testing.NewUserRealm(alice))
+	Register(cross(cur), p, "g1admin", "g1admin", false)
+
+	testing.SetRealm(testing.NewUserRealm(bob))
+	OpenContest(cross(cur), p, "the first accusation")
+	testing.SkipHeights(blocksPerWindow / 2)
+	testing.SetRealm(testing.NewUserRealm(charlie))
+	OpenContest(cross(cur), p, "a younger accusation, still inside its window")
+
+	testing.SkipHeights(blocksPerWindow/2 + 2)
+	testing.SetRealm(testing.NewUserRealm(bob))
+	Settle(cross(cur), p)
+
+	s, _ := Get(p)
+	for i := range s.Contests {
+		uassert.Equal(t, OutcomeSustained, s.Contests[i].Outcome,
+			"every accusation on a settled seal is sustained, none left open")
+	}
+	uassert.False(t, strings.Contains(Render("/"+p), "The declarer has until"),
+		"a broken seal does not offer a deadline it cannot honour")
+}

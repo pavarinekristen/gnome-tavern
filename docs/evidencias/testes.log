@@ -55,84 +55,96 @@ A seal can only be registered by the address that owns the path, so nobody can b
 
 
 === RUN   TestRegisterAndRead
---- PASS: TestRegisterAndRead (0.02s)
---- GAS:  643118
+--- PASS: TestRegisterAndRead (0.00s)
+--- GAS:  681949
 === RUN   TestRegisterRejectsEmptyTarget
 --- PASS: TestRegisterRejectsEmptyTarget (0.00s)
 --- GAS:  539429
 === RUN   TestRegisterRejectsDuplicate
 --- PASS: TestRegisterRejectsDuplicate (0.00s)
---- GAS:  650743
+--- GAS:  689574
 === RUN   TestRegisterRejectsForeignNamespace
 --- PASS: TestRegisterRejectsForeignNamespace (0.00s)
---- GAS:  536917
+--- GAS:  575748
 === RUN   TestRegisterRejectsBareNamespace
 --- PASS: TestRegisterRejectsBareNamespace (0.00s)
---- GAS:  515532
+--- GAS:  554363
 === RUN   TestStrangerCannotBrandAnyoneBroken
 --- PASS: TestStrangerCannotBrandAnyoneBroken (0.00s)
---- GAS:  917702
+--- GAS:  995364
 === RUN   TestContestOpens
 --- PASS: TestContestOpens (0.00s)
---- GAS:  1076484
+--- GAS:  1118794
 === RUN   TestContestRejectsUnknownTarget
 --- PASS: TestContestRejectsUnknownTarget (0.00s)
 --- GAS:  556613
 === RUN   TestContestRejectsEmptyEvidence
 --- PASS: TestContestRejectsEmptyEvidence (0.00s)
---- GAS:  866733
+--- GAS:  905564
 === RUN   TestChallengerCannotStackContests
 --- PASS: TestChallengerCannotStackContests (0.00s)
---- GAS:  969609
+--- GAS:  1015398
 === RUN   TestSelfContestCannotBlockOthers
---- PASS: TestSelfContestCannotBlockOthers (0.01s)
---- GAS:  1427286
+--- PASS: TestSelfContestCannotBlockOthers (0.00s)
+--- GAS:  1462782
 === RUN   TestRebutClosesContest
---- PASS: TestRebutClosesContest (0.01s)
---- GAS:  1240374
+--- PASS: TestRebutClosesContest (0.00s)
+--- GAS:  1286163
 === RUN   TestOneRebuttalAnswersEveryStandingContest
---- PASS: TestOneRebuttalAnswersEveryStandingContest (0.02s)
---- GAS:  3725591
+--- PASS: TestOneRebuttalAnswersEveryStandingContest (0.00s)
+--- GAS:  3778338
 === RUN   TestRebuttalDoesNotCoverLaterContests
---- PASS: TestRebuttalDoesNotCoverLaterContests (0.02s)
---- GAS:  1686709
+--- PASS: TestRebuttalDoesNotCoverLaterContests (0.00s)
+--- GAS:  1727143
 === RUN   TestContestInSameBlock
---- PASS: TestContestInSameBlock (0.01s)
---- GAS:  1627141
+--- PASS: TestContestInSameBlock (0.00s)
+--- GAS:  1679888
 === RUN   TestRebutRejectsStranger
 --- PASS: TestRebutRejectsStranger (0.00s)
---- GAS:  1105637
+--- GAS:  1165880
 === RUN   TestRebutRejectsWhenNoContestIsOpen
 --- PASS: TestRebutRejectsWhenNoContestIsOpen (0.00s)
---- GAS:  801979
+--- GAS:  840810
 === RUN   TestSettleRejectedBeforeDeadline
 --- PASS: TestSettleRejectedBeforeDeadline (0.00s)
---- GAS:  1119069
+--- GAS:  1161379
 === RUN   TestSilenceBreaksTheSeal
 --- PASS: TestSilenceBreaksTheSeal (0.00s)
---- GAS:  1209644
+--- GAS:  1243271
 === RUN   TestSettleSustainsEveryExpiredContest
---- PASS: TestSettleSustainsEveryExpiredContest (0.01s)
---- GAS:  1380175
+--- PASS: TestSettleSustainsEveryExpiredContest (0.00s)
+--- GAS:  1415671
 === RUN   TestBrokenSealStaysBroken
---- PASS: TestBrokenSealStaysBroken (0.01s)
---- GAS:  1737508
+--- PASS: TestBrokenSealStaysBroken (0.00s)
+--- GAS:  1774614
 === RUN   TestRebutCannotUndoASettledSeal
---- PASS: TestRebutCannotUndoASettledSeal (0.01s)
---- GAS:  1847613
+--- PASS: TestRebutCannotUndoASettledSeal (0.00s)
+--- GAS:  1884067
 === RUN   TestRenderListsSeals
---- PASS: TestRenderListsSeals (0.10s)
---- GAS:  59117188
+--- PASS: TestRenderListsSeals (0.05s)
+--- GAS:  81414284
 === RUN   TestRenderShowsContestAndRebuttal
---- PASS: TestRenderShowsContestAndRebuttal (0.06s)
---- GAS:  22227412
+--- PASS: TestRenderShowsContestAndRebuttal (0.03s)
+--- GAS:  26218393
 === RUN   TestRenderUnknownTarget
 --- PASS: TestRenderUnknownTarget (0.00s)
 --- GAS:  896116
 === RUN   TestCountTracksTotals
---- PASS: TestCountTracksTotals (0.03s)
---- GAS:  2859481
+--- PASS: TestCountTracksTotals (0.00s)
+--- GAS:  2901791
 === RUN   TestRenderSnapshot
---- PASS: TestRenderSnapshot (0.08s)
---- GAS:  19396986
-ok      . 	4.92s
+--- PASS: TestRenderSnapshot (0.04s)
+--- GAS:  46024345
+=== RUN   TestRenderEscapesHostileFields
+--- PASS: TestRenderEscapesHostileFields (0.04s)
+--- GAS:  69545535
+=== RUN   TestRegisterRejectsOversizedFields
+--- PASS: TestRegisterRejectsOversizedFields (0.00s)
+--- GAS:  938013
+=== RUN   TestContestAndRebuttalAreBounded
+--- PASS: TestContestAndRebuttalAreBounded (0.00s)
+--- GAS:  2217893
+=== RUN   TestSettleClosesEveryAccusation
+--- PASS: TestSettleClosesEveryAccusation (0.02s)
+--- GAS:  13837746
+ok      . 	2.74s

@@ -1,0 +1,39 @@
+# The lifecycle transaction whose receipt the CLI never printed
+# network: onyx (onyx-1), rpc https://rpc.onyx.testnets.gno.land:443
+# date (UTC): 2026-12-17
+#
+# Step 5 of the lifecycle, the contest against the deliberately false
+# declaration, was broadcast and accepted, but the CLI timed out waiting for
+# the reply and printed an RPC error with no hash. provas-onyx.log records the
+# timeout instead of a receipt, which is why the cost line is missing there.
+#
+# The receipt was never lost, only never shown. The chain still holds it, and
+# this is it, read back with one read-only call:
+#
+#   curl -sS 'https://rpc.onyx.testnets.gno.land/tx?hash="Rvr4uHQ%2BELp2hZcW1PrWgSNUMuoHJxR1fPNt99aJwVQ%3D"'
+#
+# This file exists because the README quoted the height and the gas used for
+# this transaction and no log in this directory held the gas figure.
+
+"hash": "Rvr4uHQ+ELp2hZcW1PrWgSNUMuoHJxR1fPNt99aJwVQ="
+"height": "1907675"
+"Error": null
+"bytes_delta": "1354"
+"fee_delta": "135400ugnot"
+"pkg_path": "gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo"
+"Log": "msg:0,success:true,log:,events:[]"
+"GasWanted": "10000000"
+"GasUsed": "4589717"
+
+## the gas fee the transaction carried, decoded from the signed bytes
+max_deposit 20000000ugnot
+gas-fee        15000ugnot
+
+## the cost line the CLI never printed
+STORAGE FEE:    135400ugnot
+TOTAL TX COST:  150400ugnot   (135400 storage + 15000 gas fee)
+
+# A timeout on the reply is not a failed transaction. Every other transaction
+# in provas-onyx.log carries a TOTAL TX COST equal to its storage fee plus the
+# same 15000ugnot gas fee, so the arithmetic above is the format the CLI uses,
+# not a guess about it: step 1 there reports 269000 storage and 284000 total.

@@ -1,43 +1,52 @@
 === RUN   TestApplyAndRead
---- PASS: TestApplyAndRead (0.02s)
---- GAS:  795043
+--- PASS: TestApplyAndRead (0.01s)
+--- GAS:  845025
 === RUN   TestApplyRejectsForeignNamespace
 --- PASS: TestApplyRejectsForeignNamespace (0.00s)
---- GAS:  775292
+--- GAS:  824560
 === RUN   TestApplyRejectsRealmWithNoSeal
 --- PASS: TestApplyRejectsRealmWithNoSeal (0.00s)
---- GAS:  601131
+--- GAS:  611568
 === RUN   TestApplyRejectsEmptyName
 --- PASS: TestApplyRejectsEmptyName (0.00s)
---- GAS:  715891
+--- GAS:  754722
 === RUN   TestApplyRejectsDuplicate
 --- PASS: TestApplyRejectsDuplicate (0.00s)
---- GAS:  836914
+--- GAS:  886182
 === RUN   TestApplyRejectsBrokenSeal
---- PASS: TestApplyRejectsBrokenSeal (0.02s)
---- GAS:  1257435
+--- PASS: TestApplyRejectsBrokenSeal (0.00s)
+--- GAS:  1301499
 === RUN   TestListingGoesDarkOnItsOwn
---- PASS: TestListingGoesDarkOnItsOwn (0.01s)
---- GAS:  1997646
+--- PASS: TestListingGoesDarkOnItsOwn (0.00s)
+--- GAS:  2046002
 === RUN   TestWithdrawOnlyByOwner
 --- PASS: TestWithdrawOnlyByOwner (0.00s)
---- GAS:  1404587
+--- GAS:  1483821
 === RUN   TestWithdrawRejectsTwice
---- PASS: TestWithdrawRejectsTwice (0.02s)
---- GAS:  1091706
+--- PASS: TestWithdrawRejectsTwice (0.00s)
+--- GAS:  1140974
 === RUN   TestGetReturnsACopy
---- PASS: TestGetReturnsACopy (0.02s)
---- GAS:  1272909
+--- PASS: TestGetReturnsACopy (0.00s)
+--- GAS:  1322891
 === RUN   TestCheckUnknownPath
 --- PASS: TestCheckUnknownPath (0.00s)
 --- GAS:  399645
 === RUN   TestRenderShowsLiveStatus
---- PASS: TestRenderShowsLiveStatus (0.13s)
---- GAS:  22358680
+--- PASS: TestRenderShowsLiveStatus (0.05s)
+--- GAS:  37705751
 === RUN   TestRenderIsPaginated
---- PASS: TestRenderIsPaginated (0.81s)
---- GAS:  234874161
+--- PASS: TestRenderIsPaginated (0.26s)
+--- GAS:  343170913
 === RUN   TestRenderUnknownPath
 --- PASS: TestRenderUnknownPath (0.00s)
 --- GAS:  1329599
-ok      . 	7.55s
+=== RUN   TestRenderEscapesHostileNames
+--- PASS: TestRenderEscapesHostileNames (0.03s)
+--- GAS:  52947072
+=== RUN   TestApplyRejectsOversizedFields
+--- PASS: TestApplyRejectsOversizedFields (0.00s)
+--- GAS:  1896631
+=== RUN   TestWithdrawCannotLaunderABrokenSeal
+--- PASS: TestWithdrawCannotLaunderABrokenSeal (0.00s)
+--- GAS:  6144087
+ok      . 	2.87s

@@ -1,16 +1,16 @@
 # Published source against repository source
 network: onyx (onyx-1)
-realm:   gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v2
+realm:   gno.land/r/g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv/selo/v3
 local:   /work/realm/selo
 
 published files: gnomod.toml selo.gno 
 
-gnomod.toml: identical (83 bytes, sha256 cbfe7ed8403d016c...)
+gnomod.toml: identical (83 bytes, sha256 d8e36e26d2f57199...)
 gnomod.toml: node stamp, added by the chain and not by us:
     [addpkg]
       creator = "g1vc66p9ku036wj89lldh30khe8aas46rc5k95zv"
-      height = 1927993
+      height = 1929174
       max_deposit = "20000000ugnot"
-selo.gno: identical (16088 bytes, sha256 9f037863de97f94f...)
+selo.gno: identical (19492 bytes, sha256 4aa19651f8949404...)
 
 VERIFIED: the code the network runs is exactly this repository.
